@@ -8,6 +8,17 @@ qualification and explicitly invoked candidate publication are implemented; see 
 [roadmap](milestones.md). The [October 22 review](archive/ci-review-2026-10-22.md)
 retains the historical design rationale, failed runs and measurements.
 
+## Disposable qualification environment
+
+[Run 49605340969](https://github.com/epochgrid/epochgrid/actions/runs/49605340969/job/152764454617)
+hit the 180-second fixture build limit while downloading Ubuntu packages.
+Build the digest-pinned Ubuntu test environment once per workflow with a
+480-second watchdog. Both five-case qualification matrices depend on it.
+Each runner checks the archive against the producing job's SHA-256 before
+a bounded Docker load. Fail closed on missing or mismatched data. Keep the
+archive for one day. It is test infrastructure only and never shipped.
+Application qualification deadlines are unchanged.
+
 ## Required jobs and triggers
 
 The full suite runs on PR `opened`, `synchronize` and `reopened`. A superseding
