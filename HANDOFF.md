@@ -1,6 +1,31 @@
 # Working handoff
 
-## 2026-12-14 — milestone 35 TLS trust checks
+## 2026-12-15 — alpha remediation
+
+[PR #34](https://github.com/epochgrid/epochgrid/pull/34) passed CI and
+[rehearsal](https://github.com/epochgrid/epochgrid/actions/runs/49454532957).
+[PR #35](https://github.com/epochgrid/epochgrid/pull/35) delivered the scratch
+runtime on `0855106`. Its [rehearsal](https://github.com/epochgrid/epochgrid/actions/runs/49459621244)
+failed at the native dynamic invitation. Independent comparison of its hosted
+artifacts with Grype 0.121.3 reduced 34 distinct findings to 17 SQLite matches.
+No proposal was produced for that revision.
+
+The remediation branch upgrades SQLCipher to 4.20.0 and SQLite to 3.54.1.
+A development scan using the same database found four matches. See the
+[automated applicability review](docs/release-review.json). Recheck against
+the exact hosted build. An encrypted fixture opened and updated across
+4.10.0 and 4.20.0 with all OpenMLS migrations. The wrong key failed.
+The Rust minimum is now 1.92. The compiler pin is unchanged.
+
+The Ubuntu 24.04 fixed local series after reconnect handling and separate
+core keyrings passed units, secrets, two disconnected joins, three interactive
+messaging workflows and two short-lease Auth Callout runs. This precedes
+the explicit attachment exclusion and cannot substitute for cold hosted evidence.
+Review [TD-002 and TD-003](docs/technical-debt.md) before closing either.
+Public GHCR setup is authorized. Check actual visibility and credentials before
+publication. Track dynamic attachment support in the [post-alpha backlog](docs/milestones.md#post-alpha-feature-backlog).
+
+## Previous checkpoint — milestone 35 TLS trust checks
 
 [PR #33](https://github.com/epochgrid/epochgrid/pull/33) merged as `a2da30d`
 after all 25 [PR checks](https://github.com/epochgrid/epochgrid/actions/runs/49448672420)

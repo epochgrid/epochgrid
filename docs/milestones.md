@@ -1,6 +1,6 @@
 # Roadmap and deployment status
 
-Status reviewed against `main` at `a2da30d` (PR #33) on 2026-12-14.
+Status reviewed against `main` at `0855106` (PR #35) on 2026-12-15.
 This is the single current project-status and delivery-plan index. Merged means
 present in main; it does not imply production readiness or a qualified release.
 The GHCR candidate is private. No alpha release has been published.
@@ -19,8 +19,8 @@ The GHCR candidate is private. No alpha release has been published.
 | 31 — audit evidence | Merged, PR #26 | [Encrypted authority audit, export and explicit retention](operator/audit.md) |
 | 32 — Linux bundles | Merged, PR #27 | [Verified candidates and extracted-binary qualification](operator/linux-artifacts.md); no release publication |
 | 33 — runtime image | Merged, PR #28; hosted PR CI passed | Verified-bundle image, separate-role boundary and full image matrix; [private GHCR round trip passed](archive/milestone-33-ghcr.json) |
-| 34 — release publication and supply chain | PRs #30 and #33 merged. [Rehearsal passed on 8fa046d](https://github.com/epochgrid/epochgrid/actions/runs/49439657296). [Unit failure on a2da30d](https://github.com/epochgrid/epochgrid/actions/runs/49450466695/job/152224102243) blocks publication | [Plan](milestone-34-plan.md), [release operations](operator/releases.md); rehearsal, provenance, SPDX/scanning, consumer policy, protected publication and recovery code present. Protected environment and immutable releases configured. Public package access, settings credential, vulnerability review and signed distribution proof remain outstanding |
-| 35 — adversarial qualification | Checkpoints merged, PRs #31 and #33; acceptance and scope review pending | [Plan](milestone-35-plan.md), [qualification register](adversarial-qualification.md): 28 required security regressions, concurrent redemption/hostile IPC tests and seeded wire campaign; broader fault coverage, TD-002 investigation and cold hosted/artifact evidence remain outstanding |
+| 34 — release publication and supply chain | [Rehearsal passed on 093e1f0](https://github.com/epochgrid/epochgrid/actions/runs/49454532957). [Invitation timeout on 0855106](https://github.com/epochgrid/epochgrid/actions/runs/49459621244/job/152255051998) blocked the subsequent rehearsal | [Plan](milestone-34-plan.md), [release operations](operator/releases.md); rehearsal, provenance, SPDX/scanning, consumer policy, protected publication and recovery code present. Protected environment and immutable releases configured. Public package access, settings credential, vulnerability review and signed distribution proof remain outstanding |
+| 35 — adversarial qualification | Checkpoints merged, PRs #31 and #33; acceptance and scope review pending | [Plan](milestone-35-plan.md), [qualification register](adversarial-qualification.md): 30 required security regressions, concurrent redemption/hostile IPC tests and seeded wire campaign; broader fault coverage, TD-002 investigation and cold hosted/artifact evidence remain outstanding |
 | 36 — protocol/configuration freeze | Acceptance plan written; not implemented or frozen | [Plan](milestone-36-plan.md): independent version contracts, fixed fixtures, explicit compatibility/upgrade matrix and hosted freeze evidence |
 | 37 — first-run experience | [Plan proposed](milestone-37-plan.md) | Repeatable setup and actionable recovery without bypassing security prerequisites |
 | 38 — operator documentation set | [Plan proposed](milestone-38-plan.md) | Validate the supported install, operate, upgrade, backup/recovery and removal procedures end to end |
@@ -81,14 +81,24 @@ The production-shaped path uses [operator-owned NATS](operator/byo-nats.md),
 [verified TLS](operator/tls.md), [explicit enrollment](operator/auth-callout.md),
 [separate backend roles](backend-role-contract.md), and [deployment validation](operator/validation.md).
 It supports dynamic admission and normal CLI/TUI messaging, but the short-lease
-live workflows remain quarantined under TD-002. Dynamic attachment access is not
-qualified. A green default gate does not certify the whole development feature set.
+live workflows require more hosted evidence under TD-002. Dynamic attachments are excluded from alpha. A green default gate does not certify the whole development feature set.
 
 Runtime credentials require [Linux Secret Service](secret-storage.md). MLS private
 state, transcripts and registry data use SQLCipher. Offline access also needs the
 matching keyring. Existing plaintext homes require fresh enrollment; administration
 recovery excludes message history and MLS ratchets. Use [audit upgrade](operator/audit.md)
 for established schema-2 encrypted authority homes; never infer downgrade compatibility.
+
+## Post-alpha feature backlog
+
+**Dynamic attachments** are explicitly deferred by the owner on 2026-12-15.
+Keep the static development fixture and existing encrypted attachment tests.
+Before enabling Object Store transfers for dynamic identities, design per-group
+least-privilege upload, download and metadata permissions. Verify isolation from
+unrelated groups, expiry, removal, revocation, offline recovery and quotas across
+both NATS authorization modes and R1/R3. Exercise CLI and TUI transfers through
+the bundle and container, including tamper rejection without plaintext output.
+Do not broaden shared bucket grants to enable the feature.
 
 ## Earlier delivered scope
 

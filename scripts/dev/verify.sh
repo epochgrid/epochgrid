@@ -37,7 +37,6 @@ phase() {
 if [[ $# -gt 0 ]]; then
   phase "$@"
 else
-  echo 'SKIP TD-002: full dynamic TUI messaging smoke; run verify.sh dynamic-tui explicitly; see docs/technical-debt.md'
-  for check in harness fmt clippy build doctest unit secrets nats compose tui dynamic-join relations-tui participants-tui byo-nats; do phase "$check"; done
+  for check in harness fmt clippy build doctest unit secrets nats compose tui dynamic-join dynamic-tui relations-tui participants-tui byo-nats; do phase "$check"; done
   printf 'EpochGrid MVP and identity alpha verification passed\n'
 fi

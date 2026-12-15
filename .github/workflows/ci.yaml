@@ -87,10 +87,9 @@ jobs:
             nats-*) ./scripts/dev/verify.sh nats "${SUITE#nats-}" ;;
             smoke)
               python3 scripts/dev/run-bounded.py 120 ./scripts/dev/download-nats.sh
-              for phase in compose tui dynamic-join relations-tui participants-tui; do
+              for phase in compose tui dynamic-join dynamic-tui relations-tui participants-tui; do
                 ./scripts/dev/verify.sh "$phase"
               done
-              echo 'SKIP TD-002: full dynamic TUI messaging smoke remains opt-in'
               ;;
             *) ./scripts/dev/verify.sh "$SUITE" ;;
           esac

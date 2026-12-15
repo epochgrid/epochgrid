@@ -29,7 +29,7 @@ read-only; actions and the Rust toolchain are pinned. The PR workflow publishes
 no packages or releases; candidate publication uses a separate manual workflow. There are no automatic retries or documentation-only
 path exclusions. No new quarantine is introduced by CI restructuring.
 
-TD-001 typing assertions and the two TD-002 live workflows remain excluded as
+TD-001 typing assertions remain excluded. Both TD-002 live cases are required as
 listed in [technical debt](technical-debt.md). TD-003 remains open despite the
 shared-build and disconnect-observation improvements. A later passing rerun does
 not erase its first failure or establish reliability.
@@ -54,9 +54,9 @@ you. `byo-build` remains a compatibility alias.
 
 The suite matrix isolates units, protected-state cases, four NATS groups and the
 smoke suite. NATS ignored test names are discovered from the built harness;
-removing exactly four BYO names and the TD-002 name leaves the retained suite.
+only the four separately scheduled BYO names are removed. The short-lease case is mandatory.
 Sorted round-robin partitioning includes every new retained case exactly once;
-missing named qualification/quarantine cases and duplicate names are errors.
+missing named qualification cases and duplicate names are errors.
 The unit phase also verifies every enabled case in
 [`adversarial-cases.json`](../scripts/ci/adversarial-cases.json) before execution.
 Missing binaries, removed tests or newly ignored required security cases fail the
@@ -64,7 +64,11 @@ gate. `verify.sh adversarial AQ-PARSER-01` (or another inventory ID) selects a
 single existing regression for diagnosis with a 180-second watchdog; ordinary CI
 executes it through the unit gate. Wire and IPC mutation campaigns run once in
 dedicated processes under a hard 512 MiB address-space limit and disabled core
-dumps, without a keyring; all other units retain their existing execution policy.
+dumps, without a keyring. Each ordinary core test gets a private disposable
+D-Bus session and keyring. Parallel workers (up to eight by default) share the
+180-second suite deadline. Every discovered active case must report exactly
+one pass. A daemon failure fails its case and the gate without a rerun. This
+isolates unrelated cases while retaining concurrency inside each test.
 `verify.sh nats-security AQ-DELIVERY-01` and `AQ-DELIVERY-02` select the existing
 ambiguous-publish and lost-ACK cases; both names are mandatory in retained NATS
 discovery. See the [qualification register](adversarial-qualification.md)

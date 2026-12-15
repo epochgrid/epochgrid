@@ -454,25 +454,48 @@ pub async fn refresh_authorization(client: &async_nats::Client) -> Result<()> {
     Ok(())
 }
 
-/// Idempotent control operations can lose a response when a device lease expires.
-/// Renew authorization and retry once; callers retain an overall deadline.
+/// A response tied to the old inbox can disappear at lease expiry. Observe a
+/// successful admission while the first request is still pending, before the
+/// shorter TUI deadline cancels it. Never discard a ready rejection or success.
+/// Only read-only or explicitly idempotent operations may use this helper.
+async fn first_reply<T>(
+    request: impl Future<Output = T>,
+    admission: impl Fn() -> u64,
+) -> Option<T> {
+    let before = admission();
+    tokio::select! {
+        biased;
+        reply = request => Some(reply),
+        _ = async {
+            while admission() == before {
+                tokio::time::sleep(Duration::from_millis(50)).await;
+            }
+        } => None,
+    }
+}
+
+/// Recover once on a new connection, or explicitly renew after a timeout.
 pub async fn request_idempotent(
     client: &async_nats::Client,
     subject: &str,
     body: Body,
 ) -> Result<async_nats::Message> {
     let payload = wire::encode(body)?;
-    match client
-        .request(subject.to_owned(), payload.clone().into())
-        .await
+    let stats = client.statistics();
+    let request = client.request(subject.to_owned(), payload.clone().into());
+    match first_reply(request, || {
+        stats.connects.load(std::sync::atomic::Ordering::Relaxed)
+    })
+    .await
     {
-        Ok(message) => Ok(message),
-        Err(error) if error.kind() == async_nats::RequestErrorKind::TimedOut => {
+        Some(Ok(message)) => return Ok(message),
+        Some(Err(error)) if error.kind() == async_nats::RequestErrorKind::TimedOut => {
             refresh_authorization(client).await?;
-            Ok(client.request(subject.to_owned(), payload.into()).await?)
         }
-        Err(error) => Err(error.into()),
+        Some(Err(error)) => return Err(error.into()),
+        None => {}
     }
+    Ok(client.request(subject.to_owned(), payload.into()).await?)
 }
 
 /// Consumer INFO is read-only. A lease expiry may discard its response; renew
@@ -484,11 +507,13 @@ pub(crate) async fn device_consumer(
 ) -> Result<async_nats::jetstream::consumer::PullConsumer> {
     let js = async_nats::jetstream::new(client.clone());
     let name = format!("device_{}", store.nkey()?.public_key());
+    let stats = client.statistics();
     tokio::time::timeout(
         Duration::from_secs(15),
         consumer_read_retry(
             || js.get_consumer_from_stream(name.clone(), stream),
             || refresh_authorization(client),
+            || stats.connects.load(std::sync::atomic::Ordering::Relaxed),
         ),
     )
     .await
@@ -496,7 +521,11 @@ pub(crate) async fn device_consumer(
     .with_context(|| format!("{stream} device consumer lookup failed"))
 }
 
-async fn consumer_read_retry<T, F, Fut, R, Renew>(mut read: F, renew: R) -> Result<T>
+async fn consumer_read_retry<T, F, Fut, R, Renew>(
+    mut read: F,
+    renew: R,
+    admission: impl Fn() -> u64,
+) -> Result<T>
 where
     F: FnMut() -> Fut,
     Fut: std::future::Future<
@@ -506,15 +535,16 @@ where
     Renew: std::future::Future<Output = Result<()>>,
 {
     use async_nats::jetstream::stream::ConsumerErrorKind;
-    match read().await {
-        Ok(value) => Ok(value),
-        Err(error) if error.kind() == ConsumerErrorKind::TimedOut => {
+    match first_reply(read(), admission).await {
+        Some(Ok(value)) => Ok(value),
+        None => Ok(read().await?),
+        Some(Err(error)) if error.kind() == ConsumerErrorKind::TimedOut => {
             renew()
                 .await
                 .context("renew authorization for consumer lookup")?;
             Ok(read().await?)
         }
-        Err(error) => Err(error.into()),
+        Some(Err(error)) => Err(error.into()),
     }
 }
 
@@ -523,6 +553,44 @@ mod consumer_retry_tests {
     use super::*;
     use async_nats::jetstream::stream::{ConsumerError, ConsumerErrorKind};
     use std::cell::Cell;
+
+    #[tokio::test]
+    async fn new_admission_recovers_pending_info_inside_send_deadline() -> Result<()> {
+        let generation = Cell::new(1);
+        let calls = Cell::new(0);
+        let value = tokio::time::timeout(
+            Duration::from_secs(3),
+            consumer_read_retry(
+                || async {
+                    calls.set(calls.get() + 1);
+                    if calls.get() == 1 {
+                        generation.set(2);
+                        std::future::pending::<()>().await;
+                    }
+                    Ok(42)
+                },
+                || async { panic!("already readmitted") },
+                || generation.get(),
+            ),
+        )
+        .await??;
+        assert_eq!((value, calls.get()), (42, 2));
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn ready_rejection_wins_over_concurrent_admission() {
+        let generation = Cell::new(1);
+        let result = first_reply(
+            async {
+                generation.set(2);
+                Err::<(), _>("denied")
+            },
+            || generation.get(),
+        )
+        .await;
+        assert_eq!(result, Some(Err("denied")));
+    }
 
     #[tokio::test]
     async fn lost_consumer_response_recovers_once() -> Result<()> {
@@ -541,6 +609,7 @@ mod consumer_retry_tests {
                 renewals.set(renewals.get() + 1);
                 std::future::ready(Ok(()))
             },
+            || 1,
         )
         .await?;
         assert_eq!((value, calls.get(), renewals.get()), (42, 2, 1));
@@ -561,6 +630,7 @@ mod consumer_retry_tests {
                     std::future::ready(Err(ConsumerError::from(kind.clone())))
                 },
                 || std::future::ready(Ok(())),
+                || 1,
             )
             .await;
             assert!(result.is_err());
@@ -577,6 +647,7 @@ mod consumer_retry_tests {
                 std::future::ready(Err(ConsumerError::from(ConsumerErrorKind::TimedOut)))
             },
             || std::future::ready(Err(anyhow::anyhow!("admission denied"))),
+            || 1,
         )
         .await;
         assert!(format!("{:#}", result.unwrap_err()).contains("admission denied"));

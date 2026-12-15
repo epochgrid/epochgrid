@@ -38,7 +38,8 @@ def inside(args):
         for script, options, seconds in [('tui-smoke.py', [], 180),
                                          ('tui-smoke.py', ['--relationships-only'], 90),
                                          ('tui-smoke.py', ['--participants-only'], 120),
-                                         ('dynamic-tui-smoke.py', ['--disconnect-before-join'], 180)]:
+                                         ('dynamic-tui-smoke.py', ['--disconnect-before-join'], 180),
+                                         ('dynamic-tui-smoke.py', [], 180)]:
             run(seconds, ['python3', 'scripts/dev/' + script, *options])
     else:
         env['EPOCHGRID_PROFILE'] = 'production'

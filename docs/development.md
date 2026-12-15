@@ -74,10 +74,9 @@ as CI artifacts.
 ## Known coverage exclusions
 
 [TD-001](technical-debt.md#td-001--live-typing-indicators-deferred-until-after-alpha-milestones)
-disables live typing assertions. TD-002 excludes the full short-lease dynamic
-Auth Callout and dynamic TUI messaging checks from the default gate. The focused
-`dynamic-join` regression remains required. Explicit investigation runs still fail
-on errors:
+disables live typing assertions. TD-002 remains open. Short-lease Auth Callout,
+dynamic messaging and disconnected join are mandatory in the default gate.
+Run the short-lease cases separately for diagnosis with these commands.
 
 ```sh
 ./scripts/dev/verify.sh build
@@ -87,7 +86,7 @@ on errors:
 
 Use `--check-typing` with the TUI runner only inside its disposable test-keyring
 environment; see the debt register. Do not interpret a passing default suite or
-isolated rerun as restoration of quarantined coverage. Preserve first failures;
+isolated rerun as closure of the reliability investigation. Preserve first failures;
 classify assertion, operation timeout, watchdog and cancellation separately.
 
 ## Local application use and state
