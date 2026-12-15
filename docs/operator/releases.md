@@ -101,10 +101,10 @@ The workflow checks these settings and fails rather than changing them.
 GitHub's [immutable-release settings endpoint](https://docs.github.com/en/rest/repos/repos#check-if-immutable-releases-are-enabled-for-a-repository)
 requires administration-read access, which is unavailable through ordinary
 `GITHUB_TOKEN` workflow permissions. This is why the separate read-only credential
-is required. Its value is never written into evidence or used for publishing. On
-2026-11-11 the repository had no `release` environment, immutable releases were
-disabled, and no manually dispatched candidate run was recorded. Those are
-outstanding hosted acceptance prerequisites, not successful publication evidence.
+is required. Its value is never written into evidence or used for publishing. On 2026-12-15 immutable releases and the protected-branch
+environment were enabled. Anonymous GHCR tag and digest reads matched the
+original candidate. The repository settings secret was absent. Verify the
+short-lived credential and Actions access separately before promotion.
 Initial milestone 34 automation supports public distribution only.
 
 After reviewing rehearsal evidence and settings, explicitly dispatch `mode=publish`

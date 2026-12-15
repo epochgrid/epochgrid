@@ -1,6 +1,9 @@
 # CI execution and qualification
 
-This describes the workflow on main through milestone 33 (`57d2739`). Image
+[PR 36's initial cluster setup](https://github.com/epochgrid/epochgrid/actions/runs/49575561648/job/152658970369)
+failed when an unrelated Microsoft feed returned HTTP 403. Hosted dependency
+installation now limits both index refresh and package selection to Ubuntu
+sources. Any index error remains fatal. Image
 qualification and explicitly invoked candidate publication are implemented; see the
 [roadmap](milestones.md). The [October 22 review](archive/ci-review-2026-10-22.md)
 retains the historical design rationale, failed runs and measurements.

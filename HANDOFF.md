@@ -22,8 +22,11 @@ core keyrings passed units, secrets, two disconnected joins, three interactive
 messaging workflows and two short-lease Auth Callout runs. This precedes
 the explicit attachment exclusion and cannot substitute for cold hosted evidence.
 Review [TD-002 and TD-003](docs/technical-debt.md) before closing either.
-Public GHCR setup is authorized. Check actual visibility and credentials before
-publication. Track dynamic attachment support in the [post-alpha backlog](docs/milestones.md#post-alpha-feature-backlog).
+Anonymous GHCR access was verified by digest and tag on 2026-12-15.
+The public manifest and config match the historical private candidate. Two
+tags were visible. Immutable releases and the release environment restriction
+were verified. RELEASE_SETTINGS_TOKEN was absent. A new public Actions
+round trip and signed distribution are pending. Track dynamic attachment support in the [post-alpha backlog](docs/milestones.md#post-alpha-feature-backlog).
 
 ## Previous checkpoint — milestone 35 TLS trust checks
 
