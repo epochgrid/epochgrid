@@ -1,6 +1,6 @@
 # Roadmap and deployment status
 
-Status reviewed against `main` at `8fa046d` (PR #31) on 2026-12-14.
+Status reviewed against `main` at `a2da30d` (PR #33) on 2026-12-14.
 This is the single current project-status and delivery-plan index. Merged means
 present in main; it does not imply production readiness or a qualified release.
 The GHCR candidate is private. No alpha release has been published.
@@ -20,7 +20,7 @@ The GHCR candidate is private. No alpha release has been published.
 | 32 — Linux bundles | Merged, PR #27 | [Verified candidates and extracted-binary qualification](operator/linux-artifacts.md); no release publication |
 | 33 — runtime image | Merged, PR #28; hosted PR CI passed | Verified-bundle image, separate-role boundary and full image matrix; [private GHCR round trip passed](archive/milestone-33-ghcr.json) |
 | 34 — release publication and supply chain | Merged, PR #30; [rehearsal passed](https://github.com/epochgrid/epochgrid/actions/runs/49439657296), publication acceptance pending | [Plan](milestone-34-plan.md), [release operations](operator/releases.md); rehearsal, provenance, SPDX/scanning, consumer policy, protected publication and recovery code present. Protected environment and immutable releases configured. Public package access, settings credential, vulnerability review and signed distribution proof remain outstanding |
-| 35 — adversarial qualification | Checkpoint merged, PR #31; acceptance and scope review pending | [Plan](milestone-35-plan.md), [qualification register](adversarial-qualification.md): 28 required security regressions, concurrent redemption/hostile IPC tests and seeded wire campaign; broader fault coverage, TD-002 investigation and cold hosted/artifact evidence remain outstanding |
+| 35 — adversarial qualification | Checkpoints merged, PRs #31 and #33; acceptance and scope review pending | [Plan](milestone-35-plan.md), [qualification register](adversarial-qualification.md): 28 required security regressions, concurrent redemption/hostile IPC tests and seeded wire campaign; broader fault coverage, TD-002 investigation and cold hosted/artifact evidence remain outstanding |
 | 36 — protocol/configuration freeze | Acceptance plan written; not implemented or frozen | [Plan](milestone-36-plan.md): independent version contracts, fixed fixtures, explicit compatibility/upgrade matrix and hosted freeze evidence |
 | 37 — first-run experience | [Plan proposed](milestone-37-plan.md) | Repeatable setup and actionable recovery without bypassing security prerequisites |
 | 38 — operator documentation set | [Plan proposed](milestone-38-plan.md) | Validate the supported install, operate, upgrade, backup/recovery and removal procedures end to end |

@@ -16,6 +16,7 @@ DYNAMIC = 'auth_callout::dynamic_enrollment_inbox_isolation_revocation_without_r
 PARSER_CASES = ('AQ-PARSER-01', 'AQ-PARSER-02')
 PARSER_MEMORY_MIB = 512
 SECURITY_NATS = {
+    'AQ-TLS-02': 'tls::production_tls_enrollment_negative_trust_and_certificate_rotation',
     'AQ-DELIVERY-01': 'resume_pending_invitation_and_ambiguous_publish',
     'AQ-DELIVERY-02': 'durable_history_offline_ack_recovery_and_server_restart',
 }
@@ -208,7 +209,7 @@ def run(phase, case=None):
         else:
             raise ValueError('Unknown phase')
         for name in selected:
-            isolated = name in BYO or name == 'tls::production_tls_enrollment_negative_trust_and_certificate_rotation'
+            isolated = name in BYO or name == SECURITY_NATS['AQ-TLS-02']
             if isolated and os.environ.get('EPOCHGRID_ROLE_NATIVE') != '1':
                 case = name.removeprefix('byo_nats::') if name in BYO else 'tls'
                 subprocess.run(['python3', 'scripts/dev/test-role-isolation.py', case], check=True)
