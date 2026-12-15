@@ -1,0 +1,12 @@
+{
+  "commit": "47f3f60c60041c442cb27c0b5d2bc5b5806e8dc5",
+  "image_id": "sha256:fe5c69bf6b5dda4fa4f79c1b579932acf1517c2fc3e0a207909d893a18758ca6",
+  "package": "ghcr.io/epochgrid/epochgrid",
+  "phase": "complete",
+  "registry_digest": "sha256:a3286380b02318cadd537c0ea0748c17ebd0c2479f0e8885941172943b8a63f9",
+  "result": "qualified",
+  "schema": 1,
+  "source_sha256": "47169cf14b9dbf2f7dfc905bbf1d327cd6e04dbad89cce7128f0b7ea7ea3e19e",
+  "tag": "candidate-47f3f60c60041c442cb27c0b5d2bc5b5806e8dc5-49616319345-1",
+  "visibility": "public"
+}

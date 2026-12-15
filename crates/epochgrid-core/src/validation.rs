@@ -281,7 +281,7 @@ pub fn offline(home: &Path, auth_config: &Path, endpoint: Option<&str>) -> Repor
         None
     };
     if home_ok {
-        let manifest = report.check("local.deployment_manifest", "version-1 manifest with explicit replicas 1 or 3", "deployment_manifest_invalid", "Run deployment-export with explicit --replicas 1 or 3 for an existing M26 home; preserve established deployment choices.", || {
+        let manifest = report.check("local.deployment_manifest", "deployment manifest v1 or v2 with matching capacity policy and replicas 1 or 3", "deployment_manifest_invalid", "Run deployment-export with explicit --replicas 1 or 3 for an existing M26 home; preserve established deployment choices.", || {
             let path = home.join(crate::deployment::MANIFEST_FILE);
             private_path(&path, false)?;
             DeploymentManifest::load(home)

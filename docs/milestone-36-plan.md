@@ -1,6 +1,6 @@
 # Milestone 36 — protocol and configuration compatibility freeze
 
-**Planned; implementation and freeze acceptance have not started.** The
+**Initial [wire and IPC fixtures](compatibility.md) implemented. Freeze pending.** The
 [roadmap](milestones.md) owns delivery status. This plan defines the compatibility
 commitments needed for the supported release scope; it does not declare the
 current pre-release formats stable or close milestones 34–35.
