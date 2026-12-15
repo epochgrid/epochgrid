@@ -21,6 +21,25 @@ isolated_spec.loader.exec_module(isolated)
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_online_check_only_once_after_ipc_ready(self):
+        from subprocess import CalledProcessError, CompletedProcess
+        from unittest.mock import Mock
+        path = Path(__file__).parents[1] / 'dev/role-worker-fixture.py'
+        spec = importlib.util.spec_from_file_location('worker', path)
+        worker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(worker)
+        child = Mock()
+        child.poll.return_value = None
+        results = [CompletedProcess([], 1), CompletedProcess([], 0, b'{"readiness":"ready"}'),
+                   CalledProcessError(1, 'validate-control')]
+        with patch.object(worker.subprocess, 'run', side_effect=results) as run:
+            with self.assertRaises(CalledProcessError):
+                worker.await_worker(['service'], child, {})
+            self.assertEqual([call.args[0][1] for call in run.call_args_list],
+                             ['status', 'status', 'validate-control'])
+            self.assertTrue(run.call_args.kwargs['check'])
+            self.assertIn('--online', run.call_args.args[0])
+
     def test_isolated_core_partition(self):
         names = ['case2', 'parser', 'ignored', 'case1']
         self.assertEqual(isolated.selected_tests(names, ['ignored'], ['parser']), ['case1', 'case2'])

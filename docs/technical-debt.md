@@ -230,6 +230,14 @@ tests and assigns each its own disposable bus and daemon under the same
 180-second watchdog. No failed case is retried. Preserve explicit concurrency
 tests within each case and monitor the other shared suites separately.
 
+The [PR 36 Linux operator-JWT standalone case](https://github.com/epochgrid/epochgrid/actions/runs/49578688339/job/152670299957)
+recorded worker keyring owner loss with exit 133 during startup. Repeated
+online validation could read credentials concurrently with the starting worker.
+The fixture now waits for ready status over authenticated IPC before requiring
+one successful online validation. A failed online check ends the test.
+This avoids competing credential probes during startup. The daemon's exact
+failure mechanism remains unconfirmed. Keep owner supervision enabled.
+
 ### December 14 post-merge rehearsal
 
 The [hosted Ubuntu 24.04 unit job](https://github.com/epochgrid/epochgrid/actions/runs/49450466695/job/152224102243) on `a2da30d` recorded 41 core
