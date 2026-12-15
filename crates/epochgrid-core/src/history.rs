@@ -169,10 +169,22 @@ pub async fn catch_up(
     client: &async_nats::Client,
     name: &str,
 ) -> Result<SyncReport> {
+    catch_up_tracked(store, client, name, &mut "start").await
+}
+
+async fn catch_up_tracked(
+    store: &IdentityStore,
+    client: &async_nats::Client,
+    name: &str,
+    stage: &mut &'static str,
+) -> Result<SyncReport> {
+    *stage = "group lookup";
     store.group(name)?;
+    *stage = "consumer info";
     let consumer = consumer(store, client).await?;
     let count = consumer.cached_info().num_pending + consumer.cached_info().num_ack_pending as u64;
     for _ in 0..count {
+        *stage = "message fetch";
         let message = tokio::time::timeout(Duration::from_secs(8), async {
             loop {
                 let mut batch = consumer
@@ -197,10 +209,12 @@ pub async fn catch_up(
             message.subject.as_str(),
             &message.payload,
         )?;
+        *stage = "message ack";
         message.double_ack().await.map_err(|e| {
             anyhow!("CHAT acknowledgment failed; ciphertext is staged locally: {e}")
         })?;
     }
+    *stage = "history processing";
     let mut report = store.process_history(name)?;
     report.staged = count;
     Ok(report)
@@ -213,10 +227,37 @@ pub async fn resume(
     client: &async_nats::Client,
     name: &str,
 ) -> Result<SyncReport> {
+    resume_tracked(store, client, name, &mut "start").await
+}
+
+/// Report the interrupted operation without exposing group names or message data.
+pub async fn resume_before_send(
+    store: &IdentityStore,
+    client: &async_nats::Client,
+    name: &str,
+) -> Result<SyncReport> {
+    let mut stage = "group lookup";
+    tokio::time::timeout(
+        Duration::from_secs(3),
+        resume_tracked(store, client, name, &mut stage),
+    )
+    .await
+    .with_context(|| format!("sync before send timed out during {stage}; retry after reconnect"))?
+}
+
+async fn resume_tracked(
+    store: &IdentityStore,
+    client: &async_nats::Client,
+    name: &str,
+    stage: &mut &'static str,
+) -> Result<SyncReport> {
     store.group(name)?;
+    *stage = "outbox flush";
     crate::delivery::flush_outbox(store, client).await?;
-    let report = catch_up(store, client, name).await?;
+    let report = catch_up_tracked(store, client, name, stage).await?;
+    *stage = "revocation reconciliation";
     store.reconcile_revocations(name)?;
+    *stage = "final outbox flush";
     crate::delivery::flush_outbox(store, client).await?;
     Ok(report)
 }
