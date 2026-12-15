@@ -13,7 +13,7 @@ import time
 import uuid
 
 from artifact import ROOT, digest, output, source, write_json
-from image import check_identity, inspect_archive
+from image import check_identity, image_manifest, inspect_archive
 
 CASES = ('configuration_standalone', 'configuration_cluster',
          'operator_jwt_standalone', 'operator_jwt_cluster', 'audit-upgrade', 'smoke')
@@ -41,8 +41,7 @@ def qualify(args, report):
     # the layers; the in-image manifest is then checked against the build report.
     inspect_archive(archive, image, dict(commit=image_report['commit'], version=args.version))
     docker('load', '--input', archive, stdout=subprocess.DEVNULL, timeout=90)
-    raw = subprocess.check_output(['docker', 'run', '--rm', '--network', 'none', '--read-only',
-                 '--entrypoint', '/bin/cat', image, '/usr/share/epochgrid/BUILD.json'], timeout=30)
+    raw = image_manifest(image)
     data = json.loads(raw)
     check_identity(data, True)
     if __import__('hashlib').sha256(raw).hexdigest() != image_report['manifest_sha256']:
@@ -73,7 +72,7 @@ def qualify(args, report):
             shutil.copyfile(ROOT / 'scripts/release/image-process.py', wrappers / name)
             (wrappers / name).chmod(0o755)
         config = root / 'config.json'
-        write_json(config, dict(image=image, prefix=prefix, host=host, scratch=str(scratch)))
+        write_json(config, dict(image=image, fixture=fixture, prefix=prefix, host=host, scratch=str(scratch)))
         command = ['create', '--name', host, '--network', 'none', '--hostname', 'epochgrid-test',
                    '--add-host', 'epochgrid-test:127.0.0.1', '--user', '0:0', '--workdir', str(ROOT),
                    '-e', 'EPOCHGRID_IMAGE_BIN_DIR=/opt/image-bin', '-e', 'EPOCHGRID_ROLE_NATIVE=1',

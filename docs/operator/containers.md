@@ -10,9 +10,16 @@ See the [plan](../archive/plans/milestone-33.md).
 
 ## Local construction and proof
 
-Use a Linux amd64 Docker host with native UID mapping. The application image uses
-the pinned Ubuntu 24.04 base and the exact executables from a verified Linux
-bundle. Rootless Docker, user-namespace remapping, Docker Desktop, ARM64 and remote
+Use a Linux amd64 Docker host with native UID mapping and the classic Docker
+image store. The transport checks require a config ID and uncompressed saved
+layers. The containerd image store can export manifest IDs and compressed layers
+that fail these checks.
+
+A digest-pinned Ubuntu 24.04 stage supplies the loader, libc, libm, libgcc,
+CA bundle and package notices. The final stage starts from scratch and adds
+only these files, their inventory and the verified bundle payload. There is no
+shell, package manager or in-image diagnostic toolkit. Use the application CLI
+for diagnostics. Qualification uses a separate fixture for mount and RSS probes. Rootless Docker, user-namespace remapping, Docker Desktop, ARM64 and remote
 role placement are outside this initial proof. Run from the repository root.
 
 Build a fresh local bundle as described in the [binary guide](linux-artifacts.md).

@@ -215,14 +215,13 @@ def assemble(args):
         rust_sbom = spdx(build['components'], archive.name, digest(archive), build['source_epoch'])
         validate_spdx(rust_sbom, digest(archive))
         add('rust.spdx.json', 'sbom-rust', data=rust_sbom)
-        # Inspect the exact transported image, not the runner's installed packages.
-        subprocess.run(['docker', 'load', '--input', str(args.image / 'image.tar')], check=True,
-                       timeout=180, stdout=subprocess.DEVNULL)
-        packages = subprocess.check_output(['docker', 'run', '--rm', '--network', 'none', '--read-only',
-            '--cap-drop=ALL', '--security-opt=no-new-privileges', '--entrypoint', 'dpkg-query', built['image_id'],
-            '-W', '-f=${Package}\t${Version}\n'], text=True, timeout=30)
+        # Recheck every layer and read the exact package inventory without
+        # loading the image or running its code in the evidence job.
+        from image import inspect_archive
+        layers = inspect_archive(args.image / 'image.tar', built['image_id'], build)
+        require(layers['os_packages'] == built['os_packages'], 'Runtime package inventory differs')
         components = [dict(name=name, version=version, kind='deb', usage='runtime', license='NOASSERTION')
-                      for name, version in (line.split('\t') for line in packages.splitlines())]
+                      for name, version in (line.split('=') for line in layers['os_packages'])]
         # Runtime image also contains the statically linked Rust/native graph.
         components += [x for x in build['components'] if x['usage'] == 'runtime']
         image_sbom = spdx(components, 'epochgrid-runtime-image', built['image_id'].removeprefix('sha256:'), build['source_epoch'])

@@ -14,7 +14,38 @@ import tempfile
 from artifact import BINS, PAYLOAD, ROOT, digest, output, source, verify, write_json
 
 DEFINITION = ROOT / 'scripts/release/runtime.Dockerfile'
-BASE = 'ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852'
+BASE = 'ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391'
+
+
+OS_PACKAGES = ('ca-certificates', 'libc6', 'libgcc-s1')
+INVENTORY = 'usr/share/epochgrid/os-packages.txt'
+RUNTIME_FILES = {
+    INVENTORY, 'lib64/ld-linux-x86-64.so.2', 'etc/ssl/certs/ca-certificates.crt',
+    *(f'lib/x86_64-linux-gnu/{lib}' for lib in ('libc.so.6', 'libm.so.6', 'libgcc_s.so.1')),
+    *(f'usr/share/doc/{pkg}/copyright' for pkg in OS_PACKAGES),
+    *('usr/local/' + f if f.startswith('bin/') else 'usr/share/epochgrid/' + f for f in PAYLOAD),
+}
+
+
+def parse_inventory(raw):
+    lines = raw.decode('ascii').splitlines()
+    if (tuple(line.partition('=')[0] for line in lines) != OS_PACKAGES
+            or any(not re.fullmatch(r'[a-z0-9-]+=[0-9][a-zA-Z0-9.+:~-]*', line) for line in lines)):
+        raise ValueError('Unexpected runtime package inventory')
+    return lines
+
+
+def image_manifest(image):
+    # Read the manifest without installing utilities or executing application code.
+    container = output('docker', 'create', image)
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'BUILD.json'
+            subprocess.run(['docker', 'cp', container + ':/usr/share/epochgrid/BUILD.json', path],
+                           check=True, timeout=30)
+            return path.read_bytes()
+    finally:
+        subprocess.run(['docker', 'rm', container], check=True, stdout=subprocess.DEVNULL)
 
 
 def inspect_archive(path, image_id, data):
@@ -44,6 +75,8 @@ def inspect_archive(path, image_id, data):
         if len(layers) != len(config['rootfs']['diff_ids']):
             raise ValueError('Layer/config count mismatch')
         entries = 0
+        files = set()
+        packages = None
         for name, expected_digest in zip(layers, config['rootfs']['diff_ids']):
             with archive.extractfile(name) as stream:
                 if 'sha256:' + hashlib.file_digest(stream, 'sha256').hexdigest() != expected_digest:
@@ -54,13 +87,19 @@ def inspect_archive(path, image_id, data):
                     name = item.name.removeprefix('./').rstrip('/')
                     if name.startswith('/') or '..' in Path(name).parts:
                         raise ValueError('Unexpected image layer path')
-                    leaf = Path(name).name.removeprefix('.wh.')
-                    if (name.startswith(('root/.cargo', 'root/.rustup', 'workspace/', 'opt/nats/', 'state/'))
-                            or leaf in {'cargo', 'rustc', 'sudo', 'nats-server', 'auth.json', 'credentials.json'}
-                            or re.fullmatch(r'python[23](?:\.\d+)?', leaf)
-                            or leaf.endswith(('.sqlite', '.sqlite-wal', '.sqlite-shm', '.keyring'))):
-                        raise ValueError('Build/test/private input in image layer')
-        return dict(layers=len(layers), entries=entries)
+                    if item.isdir():
+                        continue
+                    if (not item.isfile() or name not in RUNTIME_FILES or name in files
+                            or item.mode & 0o6000 or not item.size):
+                        raise ValueError('Unexpected file in scratch runtime layer')
+                    files.add(name)
+                    if name == INVENTORY:
+                        if item.size > 4096:
+                            raise ValueError('Oversized runtime package inventory')
+                        packages = parse_inventory(layer.extractfile(item).read())
+        if files != RUNTIME_FILES:
+            raise ValueError('Incomplete scratch runtime')
+        return dict(layers=len(layers), entries=entries, os_packages=packages)
 
 
 def check_identity(data, local):
@@ -88,7 +127,7 @@ def build(args):
             data = json.loads((context / 'BUILD.json').read_text())
             check_identity(data, args.local)
             definition = DEFINITION.read_text()
-            if f'FROM {BASE}\n' not in definition:
+            if re.findall(r'^FROM (.*)$', definition, re.M) != [BASE + ' AS dependencies', 'scratch']:
                 raise ValueError('Runtime base differs from reviewed digest')
             shutil.copyfile(DEFINITION, context / 'Dockerfile')
             report.update(commit=data['commit'], version=data['version'], source_sha256=data['source_sha256'],
@@ -120,7 +159,7 @@ def build(args):
                         raise ValueError('Image payload differs from verified bundle')
                 inventory = extracted / 'os-packages.txt'
                 subprocess.run(['docker', 'cp', f'{container}:/usr/share/epochgrid/os-packages.txt', str(inventory)], check=True)
-                report['os_packages'] = inventory.read_text().splitlines()
+                report['os_packages'] = parse_inventory(inventory.read_bytes())
             finally:
                 subprocess.run(['docker', 'rm', container], check=True, stdout=subprocess.DEVNULL)
             report['phase'] = 'export'
@@ -128,6 +167,8 @@ def build(args):
             subprocess.run(['docker', 'save', '--output', str(archive), image], check=True)
             report['phase'] = 'contract'
             report['layer_inspection'] = inspect_archive(archive, image, data)
+            if report['layer_inspection']['os_packages'] != report['os_packages']:
+                raise ValueError('Transport package inventory differs from image')
             for name in BINS:
                 command = ['docker', 'run', '--rm', '--network', 'none', '--read-only',
                            '--cap-drop=ALL', '--security-opt=no-new-privileges', '--entrypoint']
@@ -135,7 +176,7 @@ def build(args):
                 if output(*command, binary, image, '--version') != f'{name} {data["version"]}':
                     raise ValueError('Image executable version mismatch')
                 subprocess.run([*command, binary, image, '--help'], check=True, stdout=subprocess.DEVNULL)
-                if 'not found' in output(*command, '/usr/bin/ldd', image, binary):
+                if 'not found' in output(*command, '/lib64/ld-linux-x86-64.so.2', image, '--list', binary):
                     raise ValueError('Unresolved image native dependency')
             check_identity(data, args.local)
             report.update(transport_sha256=digest(archive), transport_bytes=archive.stat().st_size,
