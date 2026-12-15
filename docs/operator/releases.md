@@ -11,8 +11,11 @@ The workspace prerelease version, Cargo lockfile, binaries, bundle and image mus
 agree. Version changes are reviewed source changes; promotion never stamps or
 rebuilds binaries. The initial version is `0.1.0-engineering.1`. The [2026-12-14 hosted rehearsal](../archive/milestone-34-hosted-rehearsal.json)
 for `8fa046d` recorded 22 Rust/native matches and 34 combined image matches.
-Both include the same critical SQLite match. These findings require review,
-including applicability to the vendored native sources. The [earlier local scan](../archive/milestone-34-local-scan.json)
+Those counts predate the scratch runtime and SQLCipher updates. The
+[current source review](../release-review.json) records automated applicability
+decisions for SQLite 3.54.1 and the native source digests. Compare fresh hosted
+scans and source hashes before publication. Do not roll the date forward
+without reassessment. The [earlier local scan](../archive/milestone-34-local-scan.json)
 applies only to its own build. No stable release,
 `latest`, moving major/minor alias or alternative platform is supported.
 
@@ -98,10 +101,10 @@ The workflow checks these settings and fails rather than changing them.
 GitHub's [immutable-release settings endpoint](https://docs.github.com/en/rest/repos/repos#check-if-immutable-releases-are-enabled-for-a-repository)
 requires administration-read access, which is unavailable through ordinary
 `GITHUB_TOKEN` workflow permissions. This is why the separate read-only credential
-is required. Its value is never written into evidence or used for publishing. On
-2026-11-11 the repository had no `release` environment, immutable releases were
-disabled, and no manually dispatched candidate run was recorded. Those are
-outstanding hosted acceptance prerequisites, not successful publication evidence.
+is required. Its value is never written into evidence or used for publishing. On 2026-12-15 immutable releases and the protected-branch
+environment were enabled. Anonymous GHCR tag and digest reads matched the
+original candidate. The repository settings secret was absent. Verify the
+short-lived credential and Actions access separately before promotion.
 Initial milestone 34 automation supports public distribution only.
 
 After reviewing rehearsal evidence and settings, explicitly dispatch `mode=publish`

@@ -11,10 +11,10 @@ Historical failures remain evidence; they are not erased by later passing reruns
 | ID | Status | Category | Impact |
 |----|--------|----------|--------|
 | TD-001 | Deferred | UI Reliability | Live typing indicators unreliable; disabled by default |
-| TD-002 | Quarantined | CI/Authorization | Dynamic auth callout under short lease; excluded from default CI gates |
+| TD-002 | In qualification | CI/Authorization | Short-lease checks required again. Cold evidence pending |
 | TD-003 | In progress | CI Reliability | Lock-lifetime defect repaired; daemon crash and cold-run evidence remain open |
 
-**Status reviewed**: 2026-11-06 against main through milestone 32.
+**Status reviewed** on 2026-12-15 for the alpha remediation branch.
 TD-003 updated 2026-11-12 for the bounded milestone 35 repair below.
 See the [roadmap](milestones.md) for delivery scope. Evidence dates below identify
 the revisions investigated; historical timings are not current test budgets.
@@ -63,18 +63,21 @@ Do **not** close this debt solely because a timing-sensitive smoke test passes o
 ## TD-002 — Dynamic authorization live checks (deferred during MVP work)
 
 ### Description
-The default CI/local gate excludes the following:
-1. `auth_callout::dynamic_enrollment_inbox_isolation_revocation_without_reload`
-2. The full messaging mode of `dynamic-tui-smoke.py` (`dynamic-tui`)
+The full short-lease Auth Callout integration and dynamic TUI messaging cases
+are required again. This restores coverage while reliability remains under review.
 
-This is a **coverage quarantine**, not a runtime fix. The focused `dynamic-join` reconnect regression remains required. All other 16 NATS integration cases, unit tests, static TUI modes, Compose, formatting, Clippy and build checks remain required. Both exclusions print a notice:
+The [0855106 rehearsal](https://github.com/epochgrid/epochgrid/actions/runs/49459621244/job/152255051998)
+failed after 37.732 seconds waiting for the invitation notice. Both clients
+reported network timeouts. The Ubuntu 24.04 development fixture separately
+failed Bob-to-Alice delivery with a preserved draft during consumer INFO.
+Neither result establishes a common cause.
 
-```text
-SKIP TD-002: dynamic Auth Callout integration; run verify.sh nats-dynamic explicitly
-SKIP TD-002: full dynamic TUI messaging smoke; run verify.sh dynamic-tui explicitly
-```
-
-A green gate does not certify dynamic enrollment, authorization expiry, revocation without reload, or dynamic TUI messaging end to end.
+A three-second pre-send deadline could cancel a five-second request before
+recovery. The first attempt now observes a successful new NATS connection
+while waiting. Only consumer reads and existing idempotent operations may
+repeat once. Ready rejections take priority. The original timeout, membership,
+filter, revocation and draft checks still apply. AQ-LEASE-01 and AQ-LEASE-02
+cover the pending response and concurrent rejection cases.
 
 ### Evidence Inspected (2026-10-18 to 2026-10-20)
 
@@ -103,7 +106,7 @@ A green gate does not certify dynamic enrollment, authorization expiry, revocati
 Dynamic join/send synchronization under short Auth Callout leases (three seconds in the integration case, six in the TUI). The precise remaining runtime race is unresolved; logs do not establish whether lease renewal, consumer recovery, or worker scheduling is responsible. Increasing the TUI assertion wait cannot send a draft already retained after an error.
 
 ### Investigation and Restoration
-After building the workspace, run the quarantined checks explicitly (failures still return nonzero):
+After building the workspace, run the short-lease checks explicitly (failures still return nonzero):
 
 ```bash
 ./scripts/dev/verify.sh nats-dynamic
@@ -118,13 +121,9 @@ After building the workspace, run the quarantined checks explicitly (failures st
 5. Retain the now-implemented separation of compilation and bounded execution when restoring coverage
 6. Remove the NATS skip filter, restore dynamic TUI in both CI and the default verifier, and update these docs
 
-The later pending-join fix from remote commit `bce2482` has been merged with this quarantine. Its two unit tests and focused `dynamic-join` reconnect regression remain enabled; the broader dynamic messaging failure is still unresolved.
-
-### Locations (References)
-- `.github/workflows/ci.yaml`: Skips dynamic authorization checks in default CI
-- `scripts/dev/verify.sh`: Skip notes for `nats-dynamic` and `dynamic-tui` subcommands
-- `docs/operator/auth-callout.md`: Dynamic walkthrough; TD-002 status noted
-- `docs/operator/byo-nats.md`, `README.md`, `HANDOFF.md`: References to quarantine status
+The local gate and hosted native checks now include both cases. Bundle and
+image smoke also run both dynamic TUI modes. Repeated hosted evidence is
+required before closing this item.
 
 ---
 
@@ -220,6 +219,25 @@ supported Ubuntu 24.04 sample and remaining limitations. Local container evidenc
 does not satisfy the cold hosted-run criterion below. TD-003 remains open for the
 daemon compatibility finding, retained failover investigation and broader criteria.
 
+### December 15 disposable daemon evidence
+
+On Ubuntu 26.04 the supervised daemon exited 134 (45 core passes and 74 failures).
+Ubuntu 24.04 recorded exit 133 (48 passes and 71 failures). In an isolated
+Ubuntu 24.04 diagnostic series a shared daemon emitted a fatal GLib GVariant
+type error and exited 133. This identifies one failure mode. The original
+hosted daemon's cause remains unknown. The core suite now discovers active
+tests and assigns each its own disposable bus and daemon under the same
+180-second watchdog. No failed case is retried. Preserve explicit concurrency
+tests within each case and monitor the other shared suites separately.
+
+The [PR 36 Linux operator-JWT standalone case](https://github.com/epochgrid/epochgrid/actions/runs/49578688339/job/152670299957)
+recorded worker keyring owner loss with exit 133 during startup. Repeated
+online validation could read credentials concurrently with the starting worker.
+The fixture now waits for ready status over authenticated IPC before requiring
+one successful online validation. A failed online check ends the test.
+This avoids competing credential probes during startup. The daemon's exact
+failure mechanism remains unconfirmed. Keep owner supervision enabled.
+
 ### December 14 post-merge rehearsal
 
 The [hosted Ubuntu 24.04 unit job](https://github.com/epochgrid/epochgrid/actions/runs/49450466695/job/152224102243) on `a2da30d` recorded 41 core
@@ -288,7 +306,7 @@ current references.
 The offline encrypted queue failure (TD-003 case #3 in PR #15) is **distinct from the dynamic messaging race** (TD-002). Do not merge these issues during resolution.
 
 ### Current coverage boundaries
-- Default CI gate excludes TD-002 case (`dynamic-tui` and `nats-dynamic`)
+- Default CI gate includes both TD-002 cases (`dynamic-tui` and `nats-dynamic`)
 - TUI smoke prints skip notices for TD-001 typing checks by default
 - TD-003 adds no exclusions; the milestone 35 lock repair is active while broader reliability work remains open
 - A passing green CI result does not certify complete feature coverage for any TD item

@@ -29,8 +29,7 @@ jobs:
       - name: Harness and formatting
         timeout-minutes: 3
         run: |
-          sudo apt-get update
-          sudo apt-get install -y python3-jsonschema
+          ./scripts/ci/install-ubuntu.sh python3-jsonschema
           ./scripts/dev/verify.sh harness
           ./scripts/dev/verify.sh fmt
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -87,10 +86,9 @@ jobs:
             nats-*) ./scripts/dev/verify.sh nats "${SUITE#nats-}" ;;
             smoke)
               python3 scripts/dev/run-bounded.py 120 ./scripts/dev/download-nats.sh
-              for phase in compose tui dynamic-join relations-tui participants-tui; do
+              for phase in compose tui dynamic-join dynamic-tui relations-tui participants-tui; do
                 ./scripts/dev/verify.sh "$phase"
               done
-              echo 'SKIP TD-002: full dynamic TUI messaging smoke remains opt-in'
               ;;
             *) ./scripts/dev/verify.sh "$SUITE" ;;
           esac
@@ -152,8 +150,32 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+  qualification-environment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      checksum: ${{ steps.fixture.outputs.checksum }}
+      attempt: ${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build the disposable Ubuntu qualification environment once
+        id: fixture
+        run: |
+          mkdir -p target/ci
+          python3 scripts/dev/run-bounded.py 480 docker build --target runtime -f scripts/release/qualification.Dockerfile -t epochgrid-artifact-tests:local scripts/release
+          docker save -o target/ci/fixture.tar epochgrid-artifact-tests:local
+          echo "checksum=$(sha256sum target/ci/fixture.tar | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: qualification-environment-${{ github.sha }}-${{ github.run_attempt }}
+          path: target/ci/fixture.tar
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 1
   linux-qualify:
-    needs: [build, linux-build]
+    needs: [build, linux-build, qualification-environment]
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     strategy:
@@ -169,6 +191,10 @@ jobs:
         with:
           name: linux-candidate-${{ github.sha }}
           path: target/linux-candidate
+      - uses: ./.github/actions/qualification-environment
+        with:
+          checksum: ${{ needs.qualification-environment.outputs.checksum }}
+          attempt: ${{ needs.qualification-environment.outputs.attempt }}
       - name: Verify and qualify extracted candidate
         timeout-minutes: 15
         env:
@@ -176,7 +202,6 @@ jobs:
         run: |
           python3 scripts/release/artifact.py verify --archive target/linux-candidate/*.tar.gz --checksums target/linux-candidate/SHA256SUMS --output 'target/extracted candidate' --require-candidate --commit "$GITHUB_SHA" > target/artifact-verification.json
           python3 scripts/dev/run-bounded.py 120 ./scripts/dev/download-nats.sh
-          python3 scripts/dev/run-bounded.py 180 docker build --target runtime -f scripts/release/qualification.Dockerfile -t epochgrid-artifact-tests:local .
           python3 scripts/dev/run-bounded.py 30 docker run --rm --network none --user 0:0 --mount "type=bind,src=$PWD/scripts,dst=/workspace/scripts,readonly" epochgrid-artifact-tests:local python3 scripts/release/test-qualification.py
           python3 scripts/dev/run-bounded.py 700 python3 scripts/release/qualify.py --bundle 'target/extracted candidate' --suite "$ARTIFACT_SUITE" --result "target/qualification-$ARTIFACT_SUITE.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -219,7 +244,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
   image-qualify:
-    needs: [build, image-build]
+    needs: [build, image-build, qualification-environment]
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:
@@ -235,12 +260,15 @@ jobs:
         with:
           name: runtime-image-${{ github.sha }}
           path: target/runtime-image
+      - uses: ./.github/actions/qualification-environment
+        with:
+          checksum: ${{ needs.qualification-environment.outputs.checksum }}
+          attempt: ${{ needs.qualification-environment.outputs.attempt }}
       - name: Qualify the transported image
         env:
           IMAGE_SUITE: ${{ matrix.suite }}
         run: |
           python3 scripts/dev/run-bounded.py 120 ./scripts/dev/download-nats.sh
-          python3 scripts/dev/run-bounded.py 180 docker build --target runtime -f scripts/release/qualification.Dockerfile -t epochgrid-artifact-tests:local .
           python3 scripts/dev/run-bounded.py 390 python3 scripts/release/qualify-image.py --image-report target/runtime-image/image.json --suite "$IMAGE_SUITE" --result "target/image-results/qualification-$IMAGE_SUITE.json"
           if [ "$IMAGE_SUITE" = smoke ]; then
             python3 scripts/dev/run-bounded.py 90 python3 scripts/release/prove-image-boundary.py --image "$(cat target/runtime-image/image.id)" --result target/image-results/boundary.json

@@ -179,6 +179,33 @@ async fn workflow(root: &Path) -> Result<()> {
         "device appears in static NATS configuration"
     );
     let client = transport::connect(&url, &alice).await?;
+    // Reject unsupported transfers before file access, manifest lookup or Object Store I/O.
+    use epochgrid_core::attachments::{self, Limits};
+    let output = root.join("excluded-attachment");
+    let upload = attachments::send_file(
+        &alice,
+        &client,
+        "missing",
+        &output,
+        "application/octet-stream",
+        Limits::default(),
+    )
+    .await
+    .unwrap_err();
+    let download = attachments::save_file(
+        &alice,
+        &client,
+        "missing",
+        "missing",
+        &output,
+        Limits::default(),
+    )
+    .await
+    .unwrap_err();
+    for error in [upload, download] {
+        ensure!(error.to_string() == "dynamic attachment transfers are unavailable in alpha");
+    }
+    ensure!(!output.exists());
     let found =
         epochgrid_core::transparency::lookup(&client, &alice, &b.user_id, &b.device_id).await?;
     ensure!(found.payload.nats_public_key == b.nats_public_key);

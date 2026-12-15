@@ -18,6 +18,24 @@ import tempfile
 import time
 
 
+def await_worker(command, child, env):
+    deadline = time.monotonic() + 10
+    while True:
+        # Poll authenticated local IPC without racing the worker's
+        # startup credential read against another keyring client.
+        if child.poll() is not None or time.monotonic() >= deadline:
+            raise RuntimeError('worker IPC readiness failed')
+        status = subprocess.run(
+            command + ['status', '--role', 'control', '--format', 'json'],
+            env=env, capture_output=True, timeout=7)
+        if status.returncode == 0 and json.loads(status.stdout)['readiness'] == 'ready':
+            break
+        time.sleep(.05)
+    # Require the full credential-backed online check exactly once.
+    subprocess.run(command + ['validate-control', '--online', '--format', 'json'],
+                   env=env, capture_output=True, check=True, timeout=10)
+
+
 def check_diagnostics(command, bindings, env):
     # Actual worker UID with deliberately unusable dependencies: status only needs
     # public bindings and authenticated local IPC.
@@ -188,15 +206,7 @@ def main():
                             env = os.environ.copy()
                             env['EPOCHGRID_TLS_FIRST'] = 'true' if request.get('tls_first') else 'false'
                             child = subprocess.Popen(command + ['serve-control'], env=env)
-                            deadline = time.monotonic() + 10
-                            while True:
-                                checked = subprocess.run(command + ['validate-control', '--online', '--format', 'json'],
-                                                         env=env, capture_output=True, timeout=10)
-                                if checked.returncode == 0:
-                                    break
-                                if child.poll() is not None or time.monotonic() >= deadline:
-                                    raise RuntimeError('worker readiness validation failed')
-                                time.sleep(.05)
+                            await_worker(command, child, env)
                             probe = Path(args.binary).parent / 'examples/backend-role-probe'
                             subprocess.run([str(probe), '--disposable-fixture', 'worker', home, args.url],
                                            env=env, check=True, timeout=30)

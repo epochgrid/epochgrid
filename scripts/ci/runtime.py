@@ -107,8 +107,8 @@ def listed(path, ignored=False):
 
 def partition(names):
     if len(names) != len(set(names)) or not set(BYO + [DYNAMIC] + list(SECURITY_NATS.values())).issubset(names):
-        raise ValueError('Duplicate or missing qualification/quarantine cases')
-    retained = sorted(set(names) - set(BYO + [DYNAMIC]))
+        raise ValueError('Duplicate or missing qualification cases')
+    retained = sorted(set(names) - set(BYO))
     # Discover, then distribute every retained test exactly once, including new tests.
     return [retained[index::4] for index in range(4)]
 
@@ -166,6 +166,11 @@ def run(phase, case=None):
     elif phase == 'unit':
         cases = required_security_cases(data)
         for test in data['tests']:
+            if test['name'] == 'epochgrid_core':
+                separate = [cases[key][1] for key in PARSER_CASES if cases[key][0] == test['name']]
+                bounded(180, ['python3', 'scripts/ci/isolated-units.py', str(ROOT / test['path']), *separate],
+                        EPOCHGRID_CHECK_LABEL='unit-epochgrid_core')
+                continue
             args = [str(ROOT / test['path']), '--exact']
             # Execute campaigns once, separately below, with their own resource
             # budgets. This is a partition, not an ignored/quarantined case.
@@ -203,7 +208,6 @@ def run(phase, case=None):
                 raise ValueError('Select an ID from SECURITY_NATS in scripts/ci/runtime.py')
             selected = [SECURITY_NATS[case]]
         elif phase == 'nats':
-            print('SKIP TD-002: dynamic Auth Callout; use nats-dynamic explicitly', flush=True)
             if case is not None and case not in ('0', '1', '2', '3'):
                 raise ValueError('NATS group must be 0, 1, 2 or 3')
             selected = sum(groups, []) if case is None else groups[int(case)]

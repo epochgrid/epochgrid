@@ -348,6 +348,10 @@ pub async fn send_file(
 ) -> Result<String> {
     limits.validate()?;
     store.ensure_messaging_identity()?;
+    ensure!(
+        !store.dynamic_authorization()?,
+        "dynamic attachment transfers are unavailable in alpha"
+    );
     let gid = store.group(name)?.gid;
     ensure!(
         store.members(name)?.len() >= 2,
@@ -394,6 +398,10 @@ pub async fn download(
 ) -> Result<Zeroizing<Vec<u8>>> {
     limits.validate()?;
     store.ensure_messaging_identity()?;
+    ensure!(
+        !store.dynamic_authorization()?,
+        "dynamic attachment transfers are unavailable in alpha"
+    );
     let manifest = store.attachment(name, id)?;
     ensure!(
         manifest.size <= limits.max_bytes as u64 && now()? < manifest.expires_at,

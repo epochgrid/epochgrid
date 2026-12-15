@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Coverage and artifact trust-boundary regressions; no broker/keyring needed."""
 import copy
+import io
 import importlib.util
 import json
 from pathlib import Path
@@ -14,7 +15,51 @@ runtime = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runtime)
 
 
+isolated_spec = importlib.util.spec_from_file_location('isolated', Path(__file__).with_name('isolated-units.py'))
+isolated = importlib.util.module_from_spec(isolated_spec)
+isolated_spec.loader.exec_module(isolated)
+
+
 class RuntimeTests(unittest.TestCase):
+    def test_online_check_only_once_after_ipc_ready(self):
+        from subprocess import CalledProcessError, CompletedProcess
+        from unittest.mock import Mock
+        path = Path(__file__).parents[1] / 'dev/role-worker-fixture.py'
+        spec = importlib.util.spec_from_file_location('worker', path)
+        worker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(worker)
+        child = Mock()
+        child.poll.return_value = None
+        results = [CompletedProcess([], 1), CompletedProcess([], 0, b'{"readiness":"ready"}'),
+                   CalledProcessError(1, 'validate-control')]
+        with patch.object(worker.subprocess, 'run', side_effect=results) as run:
+            with self.assertRaises(CalledProcessError):
+                worker.await_worker(['service'], child, {})
+            self.assertEqual([call.args[0][1] for call in run.call_args_list],
+                             ['status', 'status', 'validate-control'])
+            self.assertTrue(run.call_args.kwargs['check'])
+            self.assertIn('--online', run.call_args.args[0])
+
+    def test_isolated_core_partition(self):
+        names = ['case2', 'parser', 'ignored', 'case1']
+        self.assertEqual(isolated.selected_tests(names, ['ignored'], ['parser']), ['case1', 'case2'])
+        for invalid in (names + ['case2'], ['case1', 'ignored'], ['parser', 'ignored']):
+            with self.assertRaises(ValueError):
+                isolated.selected_tests(invalid, ['ignored'], ['parser'])
+
+    def test_owner_loss_and_empty_selection_fail_without_retry(self):
+        from subprocess import CompletedProcess
+        for status, count in [(1, 1), (0, 0)]:
+            result = CompletedProcess([], status, f'test result: ok. {count} passed;'.encode())
+            with patch('sys.stdout', new_callable=lambda: io.TextIOWrapper(io.BytesIO())), \
+                 patch.object(isolated, 'listed', side_effect=[[], ['one']]), \
+                 patch.object(isolated.subprocess, 'run', return_value=result) as execute:
+                with self.assertRaises(SystemExit):
+                    isolated.run('binary', [])
+                execute.assert_called_once_with([runtime.ROOT / 'scripts/dev/with-test-keyring.sh',
+                                                 'binary', '--exact', 'one'],
+                                                stdout=isolated.subprocess.PIPE, stderr=isolated.subprocess.STDOUT)
+
     def test_unit_campaigns_run_once_under_memory_budget_and_fail_gate(self):
         cases = json.loads((runtime.ROOT / 'scripts/ci/adversarial-cases.json').read_text())
         names = {value[0] for value in cases.values()} | {'registration'}
@@ -34,8 +79,12 @@ class RuntimeTests(unittest.TestCase):
                 self.assertIn(test, campaign[0].args[1])
                 unit = next(call for call in calls if call.kwargs['EPOCHGRID_CHECK_LABEL'] == 'unit-' + name)
                 args = unit.args[1]
-                self.assertIn('--exact', args)
-                self.assertEqual(args[args.index(test) - 1], '--skip')
+                if name == 'epochgrid_core':
+                    self.assertEqual(args, ['python3', 'scripts/ci/isolated-units.py',
+                                            str(runtime.ROOT / name), test])
+                else:
+                    self.assertIn('--exact', args)
+                    self.assertEqual(args[args.index(test) - 1], '--skip')
             def fail_campaign(*args, **kwargs):
                 if kwargs['EPOCHGRID_CHECK_LABEL'] == runtime.PARSER_CASES[-1]:
                     raise RuntimeError('campaign failed')
@@ -67,13 +116,13 @@ class RuntimeTests(unittest.TestCase):
         groups = runtime.partition(names)
         selected = sum(groups, [])
         self.assertEqual(len(selected), len(set(selected)))
-        self.assertEqual(set(selected), set(required) | {f'case-{i}' for i in range(17)})
+        self.assertEqual(set(selected), set(required) | {runtime.DYNAMIC} | {f'case-{i}' for i in range(17)})
         self.assertLessEqual(max(map(len, groups)) - min(map(len, groups)), 1)
         with self.assertRaises(ValueError):
             runtime.partition(names + [names[0]])
         with self.assertRaises(ValueError):
             runtime.partition(names[1:])
-        for name in required:
+        for name in required + [runtime.DYNAMIC]:
             with self.assertRaises(ValueError):
                 runtime.partition([item for item in names if item != name])
 

@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "reviewed_on": "2026-12-15",
+  "reviewer": "OpenAI Codex (automated source and applicability review)",
+  "native_review": [
+    {
+      "name": "OpenSSL",
+      "version": "3.6.3",
+      "source_sha256": "ff7458826442f4a4af143895019845eb0da9f2474066ca0a3c04ee72022b299b",
+      "rationale": "The locked openssl-src 300.6.1 supplies 3.6.3 to the SQLCipher provider. Examined the provider and https://openssl-library.org/news/openssl-3.6-notes/ for later fixes. The database uses AES-256-CBC, HMAC, PBKDF2 and random bytes. The TLS client uses rustls. OpenSSL TLS, QUIC, CMS, certificate processing, AEAD and CFB are outside this usage. Revisit on provider or binding changes."
+    },
+    {
+      "name": "ring-vendored-crypto",
+      "version": "0.17.14",
+      "source_sha256": "0e2d29672ad147541a69234d9f086e767ac42d1ef358431f41b5f1f2463206a2",
+      "rationale": "The ring 0.17.14 source includes BoringSSL-derived and fiat-crypto code. Checked https://rustsec.org/packages/ring.html and RUSTSEC-2025-0009, patched from 0.17.12. The selected rustls ring profile provides classical key exchange only."
+    },
+    {
+      "name": "SQLCipher",
+      "version": "4.20.0",
+      "source_sha256": "bf268f140499ea4f911af0c87f370c07f0ac8bb444b0f56d9d2bb8a90cbeaa46",
+      "rationale": "The locked sqlcipher-src 420.0.0 amalgamation reports 4.20.0. libsqlite3-sys builds it with vendored OpenSSL for Linux. Wrong-key rejection, integrity and cross-version reads with 4.10.0 and the existing migrations passed in a disposable database."
+    },
+    {
+      "name": "SQLite",
+      "version": "3.54.1",
+      "source_sha256": "bf268f140499ea4f911af0c87f370c07f0ac8bb444b0f56d9d2bb8a90cbeaa46",
+      "rationale": "SQLCipher embeds SQLite 3.54.1. The application ships the library only. See the four scanner dispositions and https://sqlite.org/cves.html for the applicable interfaces and fixed releases."
+    }
+  ],
+  "dispositions": [
+    {
+      "id": "BIT-sqlite-2025-6965",
+      "package": "SQLite",
+      "version": "3.54.1",
+      "decision": "not-affected",
+      "rationale": "SQLite lists the aggregate-term bounds correction in 3.50.2. The embedded version is 3.54.1. Grype reports no version constraint for this match. https://sqlite.org/cves.html"
+    },
+    {
+      "id": "BIT-sqlite-2026-119586",
+      "package": "SQLite",
+      "version": "3.54.1",
+      "decision": "not-affected",
+      "rationale": "The affected .recover operation belongs to the SQLite CLI. Neither shipped application invokes that command and the allowlisted runtime contains no SQLite shell. https://sqlite.org/cves.html"
+    },
+    {
+      "id": "BIT-sqlite-2024-0232",
+      "package": "SQLite",
+      "version": "3.54.1",
+      "decision": "not-affected",
+      "rationale": "SQLite lists the JSON parser lifetime correction in 3.43.2. The embedded 3.54.1 is later than that fix. The scanner range omits the upper bound. https://sqlite.org/cves.html"
+    },
+    {
+      "id": "BIT-sqlite-2025-29088",
+      "package": "SQLite",
+      "version": "3.54.1",
+      "decision": "not-affected",
+      "rationale": "SQLite lists the lookaside configuration correction in 3.49.1. The embedded 3.54.1 is later than the affected 3.49.0. The scanner range omits the upper bound. https://sqlite.org/cves.html"
+    }
+  ]
+}

@@ -163,6 +163,7 @@ def main():
             (90, ['python3', 'scripts/dev/test-secrets-live.py']),
             (60, [sys.argv[2], 'artifact_audit_upgrade', '--exact', '--nocapture']),
             (180, ['python3', 'scripts/dev/dynamic-tui-smoke.py', '--disconnect-before-join']),
+            (180, ['python3', 'scripts/dev/dynamic-tui-smoke.py']),
         ]:
             subprocess.run(['python3', 'scripts/dev/run-bounded.py', str(seconds),
                             'scripts/dev/with-test-keyring.sh', *command], check=True)

@@ -18,14 +18,14 @@ Keep the proposed five independent first-attempt cold hosted runs, subject to
 review before execution. The initial local runs below are diagnostics on Ubuntu
 26.04. The separate [lock-repair record](archive/td-003-lock-validation.md) includes
 warm Ubuntu 24.04 container verification. Neither counts as the cold hosted
-sample. TD-002 remains quarantined even when an individual local run passes.
+sample. TD-002 remains open. Both short-lease gates are active again.
 
 ## Alpha acceptance boundary
 
 The [plan's bounded acceptance rules](milestone-35-plan.md#bounded-alpha-acceptance)
 own the stopping criterion. Qualify named invariants with representative hostile
 inputs and recovery schedules. Do not promise all-scenario resistance or make every
-possible test expansion an alpha gate. The 28 cases below remain required but are
+possible test expansion an alpha gate. The 30 unit cases remain required but are
 not the final acceptance manifest; inventory the required gaps before freezing it.
 
 | Work class | Alpha obligation | Stopping rule |
@@ -106,8 +106,9 @@ Retain the existing integration commands, each after `verify.sh build`:
 | Configuration R3 | `./scripts/dev/verify.sh byo-nats configuration_cluster` | 260s case; includes broker failover, not backend HA |
 | Operator JWT R1 | `./scripts/dev/verify.sh byo-nats operator_jwt_standalone` | 260s case; account/resource and role separation assertions |
 | Operator JWT R3 | `./scripts/dev/verify.sh byo-nats operator_jwt_cluster` | 260s case; retained failover-readiness failure remains TD-003 |
-| Short leases, development fixture | `./scripts/dev/verify.sh nats-dynamic` | 120s download + 180s execution; admission/isolation/revocation/expiry, intentionally quarantined |
-| Short leases, interactive client | `./scripts/dev/verify.sh dynamic-tui` | 180s execution; join, bidirectional send, offline history and ciphertext-only storage; intentionally quarantined |
+| AQ-LEASE-01/02 | `./scripts/dev/verify.sh adversarial AQ-LEASE-01` and `AQ-LEASE-02` | First INFO reply lost across admission and ready denial at reconnect. Recover within the original send deadline or return the denial. Required unit checks |
+| Short leases, development fixture | `./scripts/dev/verify.sh nats-dynamic` | 120s download + 180s execution; admission/isolation/revocation/expiry, required again |
+| Short leases, interactive client | `./scripts/dev/verify.sh dynamic-tui` | 180s execution; join, bidirectional send, offline history and ciphertext-only storage; required again |
 | AQ-DELIVERY-01: lost publish confirmation | `./scripts/dev/verify.sh nats-security AQ-DELIVERY-01` | 180s case; reuses `resume_pending_invitation_and_ambiguous_publish`: publish before local sent marker, restart after broker dedup expiry, byte-identical resend and single transcript effect |
 | AQ-DELIVERY-02: lost ACK | `./scripts/dev/verify.sh nats-security AQ-DELIVERY-02` | 180s case; reuses `durable_history_offline_ack_recovery_and_server_restart`: durable staging before deliberately omitted ACK, reopen/redelivery, no duplicate decryption and no pending ACK |
 | Locked/unavailable Secret Service | `./scripts/dev/verify.sh secrets` | Independently bounded 30/60/120s cases; actual keyring boundary |
@@ -203,7 +204,7 @@ missing required result, never success.
 
 The existing CI `tests` job now requires the deterministic inventory through its
 unit gate, so the existing milestone 34 aggregate gate also requires these cases.
-TD-002 exclusions remain visible; this does not turn ordinary green CI into full
+Historical TD-002 exclusions remain visible; this does not turn ordinary green CI into full
 milestone 35 qualification. Final native, five bundle suites, five image suites and
 image role-boundary proof plus the reviewed hosted sample remain outstanding.
 

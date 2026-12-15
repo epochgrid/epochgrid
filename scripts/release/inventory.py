@@ -50,15 +50,19 @@ def compiled_inventory(metadata, compiled):
         directory = Path(package['manifest_path']).parent
         if name == 'openmls_sqlite_storage' and package['source'] is None:
             result[-1].update(source='vendor/openmls_sqlite_storage', source_sha256=tree_digest(directory))
-        if name == 'libsqlite3-sys':
-            sql = (directory / 'sqlcipher/sqlite3.c').read_text()
+        if name == 'libsqlite3-sys' and 'bundled-sqlcipher-vendored-openssl' not in nodes[identifier]['features']:
+            raise ValueError('SQLCipher with vendored OpenSSL required')
+        if name == 'sqlcipher-src':
+            # The source crate builds the amalgamation into libsqlite3-sys.
+            # This Linux target uses OpenSSL, not the optional WASM provider.
+            sql = (directory / 'sqlcipher/sqlcipher.c').read_text()
             for component, pattern in [('SQLCipher', r'#define CIPHER_VERSION_NUMBER ([0-9.]+)'),
                                        ('SQLite', r'#define SQLITE_VERSION\s+"([0-9.]+)"')]:
                 match = re.search(pattern, sql)
                 if not match:
                     raise ValueError('Native dependency version missing: ' + component)
                 result.append(dict(name=component, version=match[1], kind='native', usage='runtime',
-                                   license='NOASSERTION', source='libsqlite3-sys@' + version,
+                                   license='NOASSERTION', source='sqlcipher-src@' + version,
                                    source_sha256=tree_digest(directory / 'sqlcipher')))
         if name == 'openssl-src':
             result.append(dict(name='OpenSSL', version=version.split('+', 1)[1], kind='native',
