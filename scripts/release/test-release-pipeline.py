@@ -338,6 +338,32 @@ class RecoveryTests(unittest.TestCase):
                  self.assertRaisesRegex(ValueError, 'read-only'):
                 p.main()
 
+    def test_read_only_draft_verifies_exact_transfer_without_listing_drafts(self):
+        directory = self.root / 'assets'
+        directory.mkdir()
+        target = self.root / 'downloaded-release'
+        target.mkdir()
+        original = directory / 'RELEASE.json'
+        original.write_text('{}')
+        copy = target / original.name
+        with patch.object(p, 'assets', return_value={original.name: original}), \
+             patch.object(p, 'release_state', side_effect=AssertionError('draft API access')), \
+             patch.object(p, 'verify_payload') as verify:
+            with self.assertRaisesRegex(ValueError, 'inventory'):
+                p.verify_draft_copy(directory, self.data)
+            copy.write_text('[]')
+            with self.assertRaisesRegex(ValueError, 'transfer'):
+                p.verify_draft_copy(directory, self.data)
+            copy.unlink()
+            copy.symlink_to(original)
+            with self.assertRaisesRegex(ValueError, 'transfer'):
+                p.verify_draft_copy(directory, self.data)
+            verify.assert_not_called()
+            copy.unlink()
+            copy.write_text('{}')
+            p.verify_draft_copy(directory, self.data)
+            verify.assert_called_once_with(target, self.data, execute=True)
+
     def test_changed_download_rejected_before_execution(self):
         directory = self.root / 'assets'
         directory.mkdir()

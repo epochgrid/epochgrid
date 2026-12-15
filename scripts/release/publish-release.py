@@ -220,7 +220,7 @@ def promote_image(data, resume):
     journal('registry-tag-verified', tag=tag, digest=wanted)
 
 
-def retrieve(directory, data, *, execute=False):
+def download_release(directory, data):
     release = release_state(data['identity']['tag'])
     require(release is not None and release['body'] == marker(data, directory), 'Release ownership differs')
     expected = assets(directory, data)
@@ -230,15 +230,35 @@ def retrieve(directory, data, *, execute=False):
     for name, asset in remote.items():
         download_asset(asset, target / name)
         require(digest(target / name) == digest(expected[name]), 'Downloaded release asset differs')
+    return release, target
+
+
+def retrieve(directory, data, *, execute=False):
+    release, target = download_release(directory, data)
+    verify_payload(target, data, execute=execute)
+    return release
+
+
+def verify_draft_copy(directory, data):
+    target = directory.parent / 'downloaded-release'
+    expected = assets(directory, data)
+    require({path.name for path in target.iterdir()} == set(expected), 'Draft inventory differs')
+    for name, original in expected.items():
+        path = target / name
+        require(path.is_file() and not path.is_symlink() and digest(path) == digest(original),
+                'Draft transfer differs')
+    verify_payload(target, data, execute=True)
+
+
+def verify_payload(target, data, *, execute):
     consumer.verify_release(target, data['identity']['commit'], data['identity']['version'], execute=execute)
     # Fresh pull must prove the registry payload, not just its signature.
-    built = read_json(directory / 'image.json')
+    built = read_json(target / 'image.json')
     reference = data['image']['repository'] + '@' + data['image']['registry_digest']
     subprocess.run(['docker', 'pull', reference], check=True, timeout=180)
     require(output('docker', 'image', 'inspect', reference, '--format', '{{.Id}}') == built['image_id'],
             'Pulled image config differs')
     candidate.payload(os.environ.copy(), reference, built, execute=execute)
-    return release
 
 
 def main():
@@ -265,16 +285,24 @@ def main():
     data = consumer.verify_release(args.assets, os.environ['GITHUB_SHA'], os.environ['RELEASE_VERSION'])
     current(data)
     if args.command == 'verify':
+        if not args.published:
+            require(args.execute and os.environ.get('GITHUB_JOB') == 'verify-draft',
+                    'Draft execution requires the read-only draft runner')
+            verify_draft_copy(args.assets, data)
+            return
         release = retrieve(args.assets, data, execute=args.execute)
-        if args.published:
-            require(release['draft'] is False and release['immutable'] is True, 'Release is not published and immutable')
+        require(release['draft'] is False and release['immutable'] is True, 'Release is not published and immutable')
         write_json(ROOT / 'target/release-state.json', dict(result='verified', release_id=release['id'],
                    immutable=release.get('immutable', False), draft=release['draft'], identity=data['identity']))
         return
     settings()
     if args.command == 'draft':
         # Ownership is established before adding a versioned registry reference.
-        prepare(args.assets, data, args.resume)
+        prepared = prepare(args.assets, data, args.resume)
+        downloaded, _ = download_release(args.assets, data)
+        require(downloaded['id'] == prepared['id'] and downloaded['draft'] is True
+                and downloaded['prerelease'] is True and downloaded['author']['login'] == 'github-actions[bot]'
+                and downloaded['target_commitish'] == data['identity']['commit'], 'Unexpected draft identity')
         promote_image(data, args.resume)
     else:
         release = retrieve(args.assets, data)
