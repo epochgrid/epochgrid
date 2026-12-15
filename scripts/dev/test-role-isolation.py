@@ -38,6 +38,6 @@ for case in selected:
                 'os.execvp(sys.argv[2], sys.argv[2:])', str(ROOT),
                 'python3', 'scripts/dev/run-bounded.py', '300',
                 'scripts/dev/with-test-keyring.sh', harness, '--ignored', '--exact',
-                ('tls::production_tls_enrollment_negative_trust_and_certificate_rotation'
+                (runtime.SECURITY_NATS['AQ-TLS-02']
                  if case == 'tls' else 'byo_nats::' + case), '--nocapture']
     subprocess.run(command, check=True)

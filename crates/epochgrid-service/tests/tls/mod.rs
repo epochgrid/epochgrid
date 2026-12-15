@@ -235,28 +235,225 @@ pub(super) fn success(output: Output) -> Result<()> {
     );
     Ok(())
 }
+// One-shot TLS-first NATS peers let the test observe the exact client alert.
+// A connection refusal or a hung reconnect must never count as a trust rejection.
+fn tls_peer(
+    root: &Path,
+    leaf: &str,
+    versions: &[&'static async_nats::rustls::SupportedProtocolVersion],
+) -> Result<async_nats::rustls::ServerConnection> {
+    use async_nats::rustls::{
+        self,
+        pki_types::{CertificateDer, PrivateKeyDer, pem::PemObject},
+    };
+    let certs = CertificateDer::pem_file_iter(root.join(format!("{leaf}.pem")))?
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    let key = PrivateKeyDer::from_pem_file(root.join("server.key"))?;
+    let config = rustls::ServerConfig::builder_with_provider(std::sync::Arc::new(
+        rustls::crypto::ring::default_provider(),
+    ))
+    .with_protocol_versions(versions)?
+    .with_no_client_auth()
+    .with_single_cert(certs, key)?;
+    Ok(rustls::ServerConnection::new(std::sync::Arc::new(config))?)
+}
+
+fn accept_peer(listener: TcpListener) -> Result<std::net::TcpStream> {
+    listener.set_nonblocking(true)?;
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    let socket = loop {
+        match listener.accept() {
+            Ok((socket, _)) => break socket,
+            Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                ensure!(
+                    std::time::Instant::now() < deadline,
+                    "TLS peer accept deadline"
+                );
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            Err(error) => return Err(error.into()),
+        }
+    };
+    socket.set_read_timeout(Some(Duration::from_secs(3)))?;
+    socket.set_write_timeout(Some(Duration::from_secs(3)))?;
+    Ok(socket)
+}
+
+fn expect_alert(
+    listener: TcpListener,
+    mut peer: async_nats::rustls::ServerConnection,
+    expected: async_nats::rustls::AlertDescription,
+) -> Result<()> {
+    let mut socket = accept_peer(listener)?;
+    let error = peer
+        .complete_io(&mut socket)
+        .expect_err("untrusted TLS handshake succeeded");
+    ensure!(
+        matches!(error.get_ref().and_then(|e| e.downcast_ref::<async_nats::rustls::Error>()),
+            Some(async_nats::rustls::Error::AlertReceived(alert)) if *alert == expected),
+        "expected TLS alert {expected:?}, received {error}"
+    );
+    Ok(())
+}
+
+fn greet(
+    mut connection: async_nats::rustls::ServerConnection,
+    mut socket: std::net::TcpStream,
+    expected: async_nats::rustls::ProtocolVersion,
+    discovered: &[String],
+    done: std::sync::mpsc::Receiver<()>,
+) -> Result<()> {
+    use std::io::{BufRead, BufReader};
+    connection.complete_io(&mut socket)?;
+    ensure!(
+        connection.protocol_version() == Some(expected),
+        "unexpected negotiated TLS version"
+    );
+    let info = serde_json::json!({
+        "server_id": "test", "server_name": "trust-test", "version": "2.14.5",
+        "host": "localhost", "port": socket.local_addr()?.port(), "max_payload": 65536,
+        "proto": 1, "headers": true, "connect_urls": discovered
+    });
+    let mut stream = async_nats::rustls::StreamOwned::new(connection, socket);
+    write!(stream, "INFO {info}\r\n")?;
+    stream.flush()?;
+    let mut stream = BufReader::new(stream);
+    for _ in 0..3 {
+        let mut line = String::new();
+        ensure!(stream.read_line(&mut line)? > 0, "TLS fixture EOF");
+        if line == "PING\r\n" {
+            stream.get_mut().write_all(b"PONG\r\n")?;
+            stream.get_mut().flush()?;
+            done.recv_timeout(Duration::from_secs(5))?;
+            return Ok(());
+        }
+    }
+    anyhow::bail!("TLS fixture did not receive PING")
+}
+
+async fn trust_probe(root: &Path) -> Result<()> {
+    use async_nats::rustls::{AlertDescription, version::TLS13};
+    // Fixed past validity avoids sleeps, clock changes and a zero-day leaf race.
+    std::fs::write(root.join("index.txt"), "")?;
+    std::fs::write(root.join("serial"), "1000\n")?;
+    std::fs::write(
+        root.join("fixture-ca.cnf"),
+        "[ca]
+default_ca=fixture
+[fixture]
+database=index.txt
+serial=serial
+new_certs_dir=.
+certificate=ca.pem
+private_key=ca.key
+default_md=sha256
+policy=subject
+[subject]
+commonName=supplied
+",
+    )?;
+    openssl(
+        root,
+        &[
+            "ca",
+            "-batch",
+            "-config",
+            "fixture-ca.cnf",
+            "-in",
+            "server.csr",
+            "-startdate",
+            "200101000000Z",
+            "-enddate",
+            "200102000000Z",
+            "-extfile",
+            "extensions",
+            "-notext",
+            "-out",
+            "expired.pem",
+        ],
+    )
+    .await?;
+    openssl(
+        root,
+        &[
+            "x509",
+            "-req",
+            "-in",
+            "server.csr",
+            "-CA",
+            "wrong.pem",
+            "-CAkey",
+            "wrong.key",
+            "-CAcreateserial",
+            "-days",
+            "2",
+            "-extfile",
+            "extensions",
+            "-out",
+            "untrusted.pem",
+        ],
+    )
+    .await?;
+    let policy = TlsConfig {
+        ca_path: Some(root.join("ca.pem")),
+        first: true,
+        ..Default::default()
+    };
+    let expired = TcpListener::bind("127.0.0.1:0")?;
+    let url = format!("tls://localhost:{}", expired.local_addr()?.port());
+    let leaf = tls_peer(root, "expired", &[&TLS13])?;
+    let serving = tokio::task::spawn_blocking(move || {
+        expect_alert(expired, leaf, AlertDescription::CertificateExpired)
+    });
+    let result = policy
+        .apply(&url, async_nats::ConnectOptions::new())?
+        .connect(&url)
+        .await;
+    serving.await??;
+    ensure!(result.is_err(), "expired TLS leaf accepted");
+
+    let initial = TcpListener::bind("127.0.0.1:0")?;
+    let url = format!("tls://localhost:{}", initial.local_addr()?.port());
+    let other = TcpListener::bind("127.0.0.1:0")?;
+    let advertised = format!("localhost:{}", other.local_addr()?.port());
+    let trusted = tls_peer(root, "server", &[&TLS13])?;
+    let untrusted = tls_peer(root, "untrusted", &[&TLS13])?;
+    let (finish, done) = std::sync::mpsc::channel();
+    let serving = tokio::task::spawn_blocking(move || {
+        greet(
+            trusted,
+            accept_peer(initial)?,
+            async_nats::rustls::ProtocolVersion::TLSv1_3,
+            &[advertised],
+            done,
+        )?;
+        expect_alert(other, untrusted, AlertDescription::UnknownCA)
+    });
+    let client = policy
+        .apply(&url, async_nats::ConnectOptions::new().max_reconnects(4))?
+        .connect(&url)
+        .await?;
+    finish.send(())?;
+    serving.await??;
+    ensure!(
+        client
+            .statistics()
+            .connects
+            .load(std::sync::atomic::Ordering::Relaxed)
+            == 1,
+        "untrusted discovered peer admitted"
+    );
+    Ok(())
+}
+
 // A tiny TLS-1.2-only NATS greeting fixture checks negotiation, not just parsing
 // the minimum-version option. Every socket and synchronization wait is bounded.
 async fn minimum_version_probe(
     root: &Path,
     minimum: epochgrid_core::tls::MinimumVersion,
 ) -> Result<()> {
-    use async_nats::rustls::{
-        self,
-        pki_types::{CertificateDer, PrivateKeyDer, pem::PemObject},
-    };
-    use std::io::{BufRead, BufReader};
-    let certs = CertificateDer::pem_file_iter(root.join("server.pem"))?
-        .collect::<std::result::Result<Vec<_>, _>>()?;
-    let key = PrivateKeyDer::from_pem_file(root.join("server.key"))?;
-    let server = rustls::ServerConfig::builder_with_provider(std::sync::Arc::new(
-        rustls::crypto::ring::default_provider(),
-    ))
-    .with_protocol_versions(&[&rustls::version::TLS12])?
-    .with_no_client_auth()
-    .with_single_cert(certs, key)?;
+    let server = tls_peer(root, "server", &[&async_nats::rustls::version::TLS12])?;
     let listener = TcpListener::bind("127.0.0.1:0")?;
-    listener.set_nonblocking(true)?;
     let url = format!("tls://localhost:{}", listener.local_addr()?.port());
     let options = TlsConfig {
         ca_path: Some(root.join("ca.pem")),
@@ -269,44 +466,14 @@ async fn minimum_version_probe(
         async_nats::ConnectOptions::new().connection_timeout(Duration::from_secs(3)),
     )?;
     let (finish, done) = std::sync::mpsc::channel();
-    let serving = tokio::task::spawn_blocking(move || -> Result<()> {
-        let deadline = std::time::Instant::now() + Duration::from_secs(5);
-        let mut socket = loop {
-            match listener.accept() {
-                Ok((socket, _)) => break socket,
-                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
-                    ensure!(
-                        std::time::Instant::now() < deadline,
-                        "TLS version fixture accept deadline"
-                    );
-                    std::thread::sleep(Duration::from_millis(10));
-                }
-                Err(error) => return Err(error.into()),
-            }
-        };
-        socket.set_read_timeout(Some(Duration::from_secs(3)))?;
-        socket.set_write_timeout(Some(Duration::from_secs(3)))?;
-        let mut connection = rustls::ServerConnection::new(std::sync::Arc::new(server))?;
-        connection.complete_io(&mut socket)?;
-        ensure!(
-            connection.protocol_version() == Some(rustls::ProtocolVersion::TLSv1_2),
-            "unexpected negotiated TLS version"
-        );
-        let mut stream = rustls::StreamOwned::new(connection, socket);
-        stream.write_all(b"INFO {\"server_id\":\"test\",\"server_name\":\"tls12-test\",\"version\":\"2.14.5\",\"host\":\"localhost\",\"port\":4222,\"max_payload\":65536,\"proto\":1,\"headers\":true}\r\n")?;
-        stream.flush()?;
-        let mut stream = BufReader::new(stream);
-        for _ in 0..3 {
-            let mut line = String::new();
-            ensure!(stream.read_line(&mut line)? > 0, "TLS fixture EOF");
-            if line == "PING\r\n" {
-                stream.get_mut().write_all(b"PONG\r\n")?;
-                stream.get_mut().flush()?;
-                done.recv_timeout(Duration::from_secs(5))?;
-                return Ok(());
-            }
-        }
-        anyhow::bail!("TLS fixture did not receive PING")
+    let serving = tokio::task::spawn_blocking(move || {
+        greet(
+            server,
+            accept_peer(listener)?,
+            async_nats::rustls::ProtocolVersion::TLSv1_2,
+            &[],
+            done,
+        )
     });
     let connected = options.connect(&url).await;
     let _ = finish.send(());
@@ -337,6 +504,7 @@ async fn workflow() -> Result<()> {
     let temp = tempfile::tempdir()?;
     let root = temp.path();
     certificates(root).await?;
+    trust_probe(root).await?;
     minimum_version_probe(root, epochgrid_core::tls::MinimumVersion::Tls13).await?;
     minimum_version_probe(root, epochgrid_core::tls::MinimumVersion::Tls12).await?;
     let ca = root.join("ca.pem");

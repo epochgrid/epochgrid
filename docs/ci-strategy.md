@@ -109,7 +109,10 @@ Bounded commands emit JSON timing records with label, duration, exit code and
 `passed`, `command_failure`, `watchdog_timeout` or `cancelled` classification.
 Operation-level timeouts remain command failures, with the assertion explaining
 which operation failed; they are not misreported as outer watchdog expiry.
-Keyring failures report the failed operation and status, without listing credentials.
+The wrapper checks the foreground daemon's PID against the D-Bus Secret Service
+owner at startup and teardown. Losing the owner fails a successful command
+and preserves an existing failure. Diagnostics include the operation and exit
+statuses without exposing credentials or raw daemon output. No retry is added.
 Execution jobs upload sanitized timing JSON (seven-day retention). The build jobs
 also distribute the executable bundles described here, and Linux qualification
 retains sanitized identity/result reports. Raw fixture files, keyring

@@ -100,3 +100,11 @@ trust loading, wrong CA and wrong hostname rejection on both binaries, productio
 plaintext/development-setting rejection, preserved trust checks in development,
 TLS-1.2-only peer rejection by the default TLS 1.3 minimum, explicit TLS 1.2
 negotiation, retained-connection leaf rotation, and TLS-first client/service restart.
+
+The AQ-TLS-02 fixture uses a trusted TLS-first peer to advertise a second
+localhost endpoint, then disconnects. The second peer serves a matching-name
+certificate from an unrelated CA. The test requires an explicit unknown-CA
+alert and exactly one successful admission. A separate expired leaf signed by
+the trusted CA must produce a certificate-expired alert. Refusal, EOF and
+timeouts cannot satisfy either assertion. These are local test peers and do
+not require changes to operator trust stores or the system clock.

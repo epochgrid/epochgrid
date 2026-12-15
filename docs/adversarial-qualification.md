@@ -111,11 +111,11 @@ Retain the existing integration commands, each after `verify.sh build`:
 | AQ-DELIVERY-01: lost publish confirmation | `./scripts/dev/verify.sh nats-security AQ-DELIVERY-01` | 180s case; reuses `resume_pending_invitation_and_ambiguous_publish`: publish before local sent marker, restart after broker dedup expiry, byte-identical resend and single transcript effect |
 | AQ-DELIVERY-02: lost ACK | `./scripts/dev/verify.sh nats-security AQ-DELIVERY-02` | 180s case; reuses `durable_history_offline_ack_recovery_and_server_restart`: durable staging before deliberately omitted ACK, reopen/redelivery, no duplicate decryption and no pending ACK |
 | Locked/unavailable Secret Service | `./scripts/dev/verify.sh secrets` | Independently bounded 30/60/120s cases; actual keyring boundary |
-| TLS certificate rotation/trust | `./scripts/dev/verify.sh nats` | Retained exact TLS integration case, independently bounded 180s |
+| AQ-TLS-02: production TLS trust | `./scripts/dev/verify.sh nats-security AQ-TLS-02` | Existing production TLS case with explicit expiry and discovered-peer alerts, CA/name checks, rotation and TLS-first restart. The workflow has a 120s inner deadline |
 
-AQ-DELIVERY-01/02 are now required by retained-NATS discovery: removing either
-case fails the partition check. They still execute once in the ordinary NATS gate.
-These development fixtures establish local persistence/replay invariants; they do
+AQ-TLS-02 and AQ-DELIVERY-01/02 are required by retained-NATS discovery. Removing
+any case fails the partition check. Each executes once in the ordinary NATS gate.
+The two delivery fixtures establish local persistence/replay invariants; they do
 not establish production dynamic admission across modes. The four BYO cases cover
 that different boundary and already include bounded 512-request pressure, explicit
 loss/rejection, broker CHAT/KV quota exhaustion, accepted-history preservation and
@@ -130,7 +130,7 @@ assertions and recorded evidence establish it.
 | R3 quorum loss/restoration | Implemented in both existing R3 BYO cases: stop two nodes, authenticate to the survivor, require bounded publish failure, restore quorum, flush retained work and check exactly one transcript entry | Every node/route failure ordering and long network-chaos soak |
 | Publish/ACK response loss | Mapped to AQ-DELIVERY-01/02 above; retain exact-case evidence on the candidate | Exhaustive timing offsets and simultaneous unrelated faults |
 | Short leases | Named join/send/catch-up/revocation assertions and TD-002 investigation/restoration or reviewed enforceable scope decision | Every TTL and reconnect schedule |
-| TLS trust | Expired certificate and untrusted discovered endpoint rejection through the actual connector; retain existing CA/name/rotation cases | Every certificate extension, CA product or rotation ordering |
+| TLS trust | AQ-TLS-02 exercises the production connector against expired and discovered untrusted endpoints. Retain candidate evidence alongside CA/name/rotation cases | Every certificate extension, CA product or rotation ordering |
 | Quota/overload | Already implemented in all four BYO cases as described above; retain candidate evidence | Load-to-destruction benchmarking and every quota combination |
 | Sensitive output | Fixed synthetic markers checked in broker payload/header/subject, service logs, encrypted DB/WAL/stopped files and captured diagnostics; terminal-control regression | Every output string, encoding transformation or side channel |
 | Shipped runtime | A named hostile enrollment/request case and worker/role-boundary case through exact bundle/image entry points, with matched native semantic regressions | Repeating all topology-independent unit cases through packaged binaries |

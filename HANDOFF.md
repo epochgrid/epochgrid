@@ -1,6 +1,34 @@
 # Working handoff
 
-## 2026-12-14 — main at `8fa046d`
+## 2026-12-14 — milestone 35 TLS trust checks
+
+[PR #33](https://github.com/epochgrid/epochgrid/pull/33) merged as `a2da30d`
+after all 25 [PR checks](https://github.com/epochgrid/epochgrid/actions/runs/49448672420)
+passed on the prospective merge. The private GHCR and rehearsal evidence below
+belongs to the earlier `8fa046d` revision.
+
+On `feature/m35-tls-trust-qualification`, AQ-TLS-02 adds explicit expired-leaf
+and untrusted discovered-peer rejection to the existing live TLS workflow.
+Both use the production connector and test-only loopback peers. Required NATS
+discovery checks that the named case exists. Production TLS policy is unchanged.
+The Ubuntu 24.04 isolated run passed in 26.349 s using the cached toolchain,
+disposable keyrings, separate worker UID and verified NATS binary. Formatting,
+warnings-denied Clippy, build and 83 harness tests passed. This is local
+evidence, pending hosted qualification. See the [register](docs/adversarial-qualification.md)
+for the remaining M35 gates.
+
+The [post-merge rehearsal](https://github.com/epochgrid/epochgrid/actions/runs/49450466695/job/152224102243) on `a2da30d` failed in the core unit
+suite. Qualification blocked rehearsal and no release was created. Keep M34
+publication on hold. See [TD-003](docs/technical-debt.md) for the keyring evidence.
+
+The follow-up branch now checks the disposable Secret Service owner's PID.
+All 84 harness tests, Ubuntu 24.04 unit and live credential checks, and
+AQ-TLS-02 (26.094 s) passed locally with supervision enabled. Next, exercise
+this branch in hosted CI and investigate any daemon loss before repeating
+qualification on merged main. The vulnerability review and signed consumer
+verification remain outstanding.
+
+## Previous checkpoint — main at `8fa046d`
 
 [PR #30](https://github.com/epochgrid/epochgrid/pull/30) merged release tooling.
 [PR #31](https://github.com/epochgrid/epochgrid/pull/31) merged the milestone 35
