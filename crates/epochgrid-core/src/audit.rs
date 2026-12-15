@@ -311,9 +311,17 @@ pub(crate) fn repair(db: &Connection, event: Event, capacity: &crate::capacity::
     let _ = db.execute_batch("RELEASE audit_repair");
 }
 impl crate::identity_model::AuthRegistry {
+    // Reserve the WAL writer before reading audit state. Upgrading an existing
+    // snapshot can fail immediately despite the registry's bounded busy timeout.
+    fn audit_write(&self) -> Result<rusqlite::Transaction<'_>> {
+        Ok(rusqlite::Transaction::new_unchecked(
+            &self.db,
+            rusqlite::TransactionBehavior::Immediate,
+        )?)
+    }
     pub fn audit_batch(&self, events: &[Event]) -> Result<()> {
         ensure!(events.len() <= 256, "audit batch exceeds bound");
-        let tx = self.db.unchecked_transaction()?;
+        let tx = self.audit_write()?;
         for event in events {
             append(&tx, event.clone(), false)?;
         }
@@ -325,14 +333,14 @@ impl crate::identity_model::AuthRegistry {
         info(&self.db)
     }
     pub(crate) fn audit_correlated(&self, event: Event, operation: &str) -> Result<()> {
-        let tx = self.db.unchecked_transaction()?;
+        let tx = self.audit_write()?;
         append_operation(&tx, event, false, operation)?;
         self.capacity.check_database(&tx, false)?;
         tx.commit()?;
         Ok(())
     }
     pub fn audit_event(&self, event: Event) -> Result<u64> {
-        let tx = self.db.unchecked_transaction()?;
+        let tx = self.audit_write()?;
         let sequence = append(&tx, event, false)?;
         self.capacity.check_database(&tx, false)?;
         tx.commit()?;
@@ -340,7 +348,7 @@ impl crate::identity_model::AuthRegistry {
     }
     /// Records a repair attempt without preventing the repair if storage is unavailable.
     pub fn audit_repair(&self, event: Event) {
-        if let Ok(tx) = self.db.unchecked_transaction() {
+        if let Ok(tx) = self.audit_write() {
             repair(&tx, event, &self.capacity);
             if tx.commit().is_err() {
                 tracing::error!("audit coverage degraded");
@@ -752,13 +760,62 @@ pub fn recover(home: &Path) -> Result<()> {
 mod tests {
     use super::*;
     fn database() -> Result<Connection> {
-        let db = Connection::open_in_memory()?;
+        initialize(Connection::open_in_memory()?)
+    }
+    fn initialize(db: Connection) -> Result<Connection> {
         db.execute_batch("CREATE TABLE auth_migrations(version INTEGER PRIMARY KEY); INSERT INTO auth_migrations VALUES(1),(2);
 CREATE TABLE users(id TEXT PRIMARY KEY,enabled INTEGER);
 CREATE TABLE devices(nkey TEXT PRIMARY KEY);
 CREATE TABLE authorization_groups(gid TEXT PRIMARY KEY);")?;
         migrate(&db)?;
         Ok(db)
+    }
+    #[test]
+    fn admission_audit_serializes_before_reading_sequence() -> Result<()> {
+        use std::{sync::mpsc, time::Duration};
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("test.db");
+        let mut db = initialize(Connection::open(&path)?)?;
+        db.execute_batch("PRAGMA journal_mode=WAL")?;
+        let writer = Connection::open(&path)?;
+        writer.execute_batch("BEGIN IMMEDIATE")?;
+        append(&writer, Event::committed(Kind::TokenIssued), false)?;
+        // Release the writer only when SQLite invokes the contender's busy
+        // handler. A deferred read-to-write upgrade can bypass that handler.
+        let (release, wait) = mpsc::channel();
+        let (finished, committed) = mpsc::channel();
+        let other = std::thread::spawn(move || -> Result<()> {
+            wait.recv_timeout(Duration::from_secs(3))?;
+            writer.execute_batch("COMMIT")?;
+            finished.send(())?;
+            Ok(())
+        });
+        db.busy_handler(Some(move |count: i32| {
+            count == 0
+                && release.send(()).is_ok()
+                && committed.recv_timeout(Duration::from_secs(3)).is_ok()
+        }))?;
+        let registry = crate::identity_model::AuthRegistry {
+            db,
+            capacity: Default::default(),
+            principal_rates: Default::default(),
+        };
+        registry.audit_correlated(Event::committed(Kind::Admission), &opaque()?)?;
+        other.join().unwrap()?;
+        let state = registry.audit_info()?;
+        assert_eq!((state.events, state.upper_sequence), (2, 2));
+
+        // Persistent contention still denies the admission without a partial event.
+        let blocker = Connection::open(&path)?;
+        blocker.execute_batch("BEGIN IMMEDIATE")?;
+        registry.db.busy_timeout(Duration::ZERO)?;
+        assert!(
+            registry
+                .audit_correlated(Event::committed(Kind::Admission), &opaque()?)
+                .is_err()
+        );
+        assert_eq!(registry.audit_info()?.events, 2);
+        Ok(())
     }
     #[test]
     fn rollback_reserve_sequence_and_schema() -> Result<()> {
