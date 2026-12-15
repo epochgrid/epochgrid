@@ -37,6 +37,7 @@ def digest(path):
 def source_digest():
     # Includes uncommitted local edits; excludes runtime state and generated files.
     paths = sorted({*ROOT.glob('Cargo.*'), *ROOT.glob('rust-toolchain.toml'),
+                    *(p for p in ROOT.glob('vendor/**/*') if p.is_file()),
                     *ROOT.glob('crates/**/Cargo.toml'), *ROOT.glob('crates/**/*.rs')})
     return hashlib.sha256(''.join(str(p.relative_to(ROOT)) + digest(p) for p in paths).encode()).hexdigest()
 

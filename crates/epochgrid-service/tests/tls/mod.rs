@@ -250,6 +250,7 @@ fn tls_peer(
         .collect::<std::result::Result<Vec<_>, _>>()?;
     let key = PrivateKeyDer::from_pem_file(root.join("server.key"))?;
     let config = rustls::ServerConfig::builder_with_provider(std::sync::Arc::new(
+        #[allow(deprecated, reason = "Explicit ring provider for the reviewed TLS profile, without post-quantum groups")]
         rustls::crypto::ring::default_provider(),
     ))
     .with_protocol_versions(versions)?

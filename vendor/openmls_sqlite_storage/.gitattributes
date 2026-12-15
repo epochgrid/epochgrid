@@ -1,0 +1,2 @@
+# Preserve upstream migration checksums, including whitespace.
+migrations/*.sql -text -whitespace
