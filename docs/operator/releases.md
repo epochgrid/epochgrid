@@ -9,7 +9,7 @@ dynamic attachments and short-lease messaging remain outside qualified scope.
 
 The workspace prerelease version, Cargo lockfile, binaries, bundle and image must
 agree. Version changes are reviewed source changes; promotion never stamps or
-rebuilds binaries. The initial version is `0.1.0-engineering.1`. The [2026-12-14 hosted rehearsal](../archive/milestone-34-hosted-rehearsal.json)
+rebuilds binaries. The selected version is `0.1.0-engineering.2`. The [2026-12-14 hosted rehearsal](../archive/milestone-34-hosted-rehearsal.json)
 for `8fa046d` recorded 22 Rust/native matches and 34 combined image matches.
 Those counts predate the scratch runtime and SQLCipher updates. The
 [current source review](../release-review.json) records automated applicability
@@ -112,8 +112,12 @@ with `confirm_public_distribution=true`. This rebuilds and requalifies the selec
 main SHA in that publication run; it does not consume arbitrary prior artifacts.
 Within the run, qualified bytes are only transported and promoted. Protected jobs
 push the unique candidate tag, verify its digest on a fresh runner, sign archive,
-image digest and release metadata, create a draft and verify downloaded draft
-assets on another runner before publishing. Only read-only consumer jobs run
+image digest and release metadata, create a draft and download every asset again.
+[GitHub restricts draft listing to push access](https://docs.github.com/en/rest/releases/releases#list-releases).
+The protected draft job checks ownership and every downloaded digest, then
+transfers the downloaded files to a fresh read-only runner for comparison
+with the signed inventory and execution. The publisher downloads and
+verifies again immediately before promotion. Only read-only consumer jobs run
 the downloaded binaries and image for help/version checks. Native smoke tests
 receive a minimal environment without runner tokens. The publishing job rechecks
 signatures and payload hashes, publishes the immutable prerelease and checks
@@ -146,7 +150,7 @@ Do not execute the downloaded binaries before verification. Run:
 python3 scripts/release/verify-release.py \
   --assets /path/to/downloaded/assets \
   --commit FULL_REVIEWED_SOURCE_SHA \
-  --version 0.1.0-engineering.1
+  --version 0.1.0-engineering.2
 ```
 
 Online verification uses GitHub's attestation service and trust roots. Authenticate
