@@ -220,6 +220,20 @@ supported Ubuntu 24.04 sample and remaining limitations. Local container evidenc
 does not satisfy the cold hosted-run criterion below. TD-003 remains open for the
 daemon compatibility finding, retained failover investigation and broader criteria.
 
+### December 14 post-merge rehearsal
+
+The [hosted Ubuntu 24.04 unit job](https://github.com/epochgrid/epochgrid/actions/runs/49450466695/job/152224102243) on `a2da30d` recorded 41 core
+passes and 78 failures. D-Bus reactivated Secret Service after a refused
+control socket connection. Of the 78 errors, 76 reported a locked keyring,
+one an unavailable service and one a denied or failed operation. The original
+daemon exit status was unavailable. The cause remains unknown and the earlier
+Ubuntu 26.04 finding does not establish it.
+
+In a disposable Ubuntu 24.04 environment, killing the supervised test daemon
+produced `owner_lost=1 daemon_exit=137` and changed an otherwise successful
+command's result to 1. A failing command retained exit 42. Hosted validation
+and root cause investigation remain open.
+
 ### Work and Completion Criteria
 
 PR #31's 2026-11-12 hosted Linux bundle configuration-cluster case failed on

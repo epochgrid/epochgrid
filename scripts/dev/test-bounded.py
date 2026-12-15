@@ -67,6 +67,45 @@ class DatabaseReadTests(unittest.TestCase):
             self.assertEqual(tui.query(root, 'alice', 'SELECT COUNT(*) FROM sample'), 1)
 
 
+class KeyringOwnerTests(unittest.TestCase):
+    def test_disposable_owner_loss_cannot_be_hidden_by_success(self):
+        # Stub the private bus and its single foreground daemon. Never contact
+        # the caller's login session or require a desktop in the offline gate.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            def stub(name, text):
+                path = root / name
+                path.write_text('#!/bin/bash\nset -eu\n' + text)
+                path.chmod(0o700)
+            stub('dbus-run-session', 'shift; exec "$@"')
+            stub('secret-tool', 'cat >/dev/null')
+            stub('gnome-keyring-daemon', """
+                [[ "$1" == --foreground ]]
+                cat >/dev/null
+                echo "$$" > "$GNOME_KEYRING_CONTROL/pid"
+                exec sleep 15
+            """)
+            stub('gdbus', """
+                pidfile=$GNOME_KEYRING_CONTROL/pid
+                if [[ "$1" == wait ]]; then
+                    until [[ -s "$pidfile" ]]; do sleep 0.01; done
+                else
+                    echo "(uint32 $(cat "$pidfile"),)"
+                fi
+            """)
+            env = dict(os.environ, PATH=directory + os.pathsep + os.environ['PATH'])
+            runner = Path(__file__).with_name('with-test-keyring.sh')
+            for command, status in [('true', 0), ('exit 42', 42),
+                                    ('echo 0 > "$GNOME_KEYRING_CONTROL/pid"', 1),
+                                    ('echo 0 > "$GNOME_KEYRING_CONTROL/pid"; exit 42', 42)]:
+                with self.subTest(command=command):
+                    result = subprocess.run([runner, 'bash', '-c', command], env=env,
+                                            capture_output=True, timeout=5, stdin=subprocess.DEVNULL)
+                    self.assertEqual(result.returncode, status, result.stderr)
+                    self.assertEqual(b'owner_lost=1' in result.stderr, 'echo 0' in command)
+                    self.assertNotIn(directory.encode(), result.stderr)
+
+
 class BoundedTests(unittest.TestCase):
     def test_memory_budget_is_hard_and_allocation_failure_is_not_success(self):
         limiter = str(Path(__file__).with_name('limit-memory.py'))
