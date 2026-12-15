@@ -99,7 +99,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ always() }}
         with:
-          name: release-proposal-${{ github.sha }}
+          name: release-proposal-${{ github.sha }}-${{ github.run_attempt }}
           path: target/release-assets/
           if-no-files-found: error
           retention-days: 7
@@ -134,7 +134,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ always() }}
         with:
-          name: release-candidate-push-${{ github.sha }}
+          name: release-candidate-push-${{ github.sha }}-${{ github.run_attempt }}
           path: target/candidate-push.json
           retention-days: 7
   candidate-pull:
@@ -155,7 +155,7 @@ jobs:
           path: target/runtime-image
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: release-candidate-push-${{ github.sha }}
+          name: release-candidate-push-${{ github.sha }}-${{ github.run_attempt }}
           path: target/candidate
       - name: Verify candidate on a fresh runner
         env:
@@ -163,7 +163,7 @@ jobs:
         run: python3 scripts/release/publish-image.py verify --image-report target/runtime-image/image.json --publication-report target/candidate/candidate-push.json --visibility public --result target/candidate-pull.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: release-candidate-pull-${{ github.sha }}
+          name: release-candidate-pull-${{ github.sha }}-${{ github.run_attempt }}
           path: target/candidate-pull.json
           retention-days: 7
   attest:
@@ -182,11 +182,11 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: release-proposal-${{ github.sha }}
+          name: release-proposal-${{ github.sha }}-${{ github.run_attempt }}
           path: target/release-assets
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: release-candidate-pull-${{ github.sha }}
+          name: release-candidate-pull-${{ github.sha }}-${{ github.run_attempt }}
           path: target/candidate
       - name: Bind the qualified registry digest and reviewed inventory
         id: identity
@@ -198,11 +198,13 @@ jobs:
           data = json.loads(Path('target/release-assets/RELEASE.json').read_text())
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
               out.write('digest=' + data['image']['registry_digest'] + '\n')
+              archive = next(a for a in data['assets'] if a['role'] == 'archive')
+              out.write('archive=' + archive['name'] + '\n')
           PY
       - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
         id: archive
         with:
-          subject-path: target/release-assets/*.tar.gz
+          subject-path: target/release-assets/${{ steps.identity.outputs.archive }}
       - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
         id: image
         with:
@@ -288,7 +290,7 @@ jobs:
       - name: Download draft assets and verify on fresh runner
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/release/publish-release.py verify --assets target/release-assets
+        run: python3 scripts/release/publish-release.py verify --execute --assets target/release-assets
   publish:
     needs: verify-draft
     environment: release
@@ -348,7 +350,7 @@ jobs:
       - name: Verify the published release on a fresh consumer runner
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/release/publish-release.py verify --assets target/release-assets --published
+        run: python3 scripts/release/publish-release.py verify --execute --assets target/release-assets --published
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: release-consumer-proof-${{ github.run_attempt }}
@@ -392,8 +394,10 @@ jobs:
           spec.loader.exec_module(consumer)
           data = consumer.verify_release(Path('target/release-assets'), os.environ['GITHUB_SHA'], os.environ['RELEASE_VERSION'])
           proof = json.loads(Path('target/release-state.json').read_text())
-          assert proof['identity'] == data['identity'] and proof['result'] == 'verified'
-          assert proof['immutable'] is True and proof['draft'] is False and type(proof['release_id']) is int
+          if not (proof['identity'] == data['identity'] and proof['result'] == 'verified'
+                  and proof['immutable'] is True and proof['draft'] is False
+                  and type(proof['release_id']) is int and proof['release_id'] > 0):
+              raise ValueError('Invalid immutable release receipt')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
               out.write('digest=' + data['image']['registry_digest'] + '\n')
           PY

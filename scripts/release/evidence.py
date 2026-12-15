@@ -55,11 +55,44 @@ def qualifications(native, linux, images, built, build_manifest, identity, expec
             require(report['suite'] == suite, 'Image suite identity mismatch')
 
 
-def assessment(scans, review, native=()):
+def verify_release_evidence(directory, data, *, signing=False):
+    """Check the same run and payload bindings before signing and on receipt."""
+    identity = data['identity']
+    commit = identity['commit']
+    required_assets = {'BUILD.json', 'image.json', 'rust.spdx.json', 'image.spdx.json',
+                       'vulnerability-assessment.json', 'qualification-native.json', 'candidate-pull.json',
+                       *(f'qualification-bundle-{s}.json' for s in SUITES),
+                       *(f'qualification-image-{s}.json' for s in (*SUITES, 'boundary'))}
+    require(required_assets <= {x['name'] for x in data['assets']}, 'Unbound or missing release evidence')
+    run = dict(GITHUB_REPOSITORY_ID=identity['repository_id'], GITHUB_SHA=commit,
+               GITHUB_RUN_ID=identity['run_id'], GITHUB_RUN_ATTEMPT=identity['run_attempt'])
+    built = read_json(directory / 'BUILD.json')
+    image_build = read_json(directory / 'image.json')
+    qualifications(read_json(directory / 'qualification-native.json'),
+                   {s: read_json(directory / f'qualification-bundle-{s}.json') for s in SUITES},
+                   {s: read_json(directory / f'qualification-image-{s}.json') for s in (*SUITES, 'boundary')},
+                   image_build, built, identity, data['source_sha256'], run)
+    require(digest(directory / 'BUILD.json') == data['build']['manifest_sha256']
+            and image_build['image_id'] == data['image']['config_id']
+            and image_build['transport_sha256'] == data['image']['transport_sha256'], 'Evidence/payload identity differs')
+    pulled = read_json(directory / 'candidate-pull.json')
+    candidate_tag = f"candidate-{commit}-{identity['run_id']}-{identity['run_attempt']}"
+    require(pulled['tag'] == candidate_tag and pulled['phase'] == 'complete'
+            and pulled['result'] == 'qualified' and pulled['visibility'] == 'public'
+            and pulled['package'] == data['image']['repository'] and pulled['registry_digest'] == data['image']['registry_digest']
+            and pulled['commit'] == commit and pulled['source_sha256'] == data['source_sha256']
+            and pulled['image_id'] == data['image']['config_id'], 'Missing or foreign registry round-trip evidence')
+    archive = next(x for x in data['assets'] if x['role'] == 'archive')
+    require(image_build['bundle_sha256'] == archive['sha256'], 'Archive/image binding differs')
+    verify_assessment(directory, built['components'], signing=signing)
+    return archive
+
+
+def assessment(scans, review, native=(), *, as_of=None):
     fields(review, 'schema reviewed_on reviewer dispositions native_review')
     require(type(review['schema']) is int and review['schema'] == 1 and isinstance(review['reviewer'], str) and review['reviewer'].strip(),
             'Missing vulnerability review identity')
-    age = (datetime.date.today() - datetime.date.fromisoformat(review['reviewed_on'])).days
+    age = ((as_of or datetime.datetime.now(datetime.timezone.utc).date()) - datetime.date.fromisoformat(review['reviewed_on'])).days
     require(0 <= age <= 7, 'Vulnerability review must be dated within seven days')
     observed = set()
     for scan in scans:
@@ -86,6 +119,38 @@ def assessment(scans, review, native=()):
     require(reviewed_native == {x['name']: (x['version'], x['source_sha256']) for x in native},
             'Native source coverage differs from reviewed assessment')
     return dict(schema=1, result='reviewed', review=review, findings=len(observed))
+
+
+def verify_assessment(directory, components, *, signing=False):
+    """Reconstruct the signed decision from the two exact SPDX inputs."""
+    scans = []
+    timestamps = []
+    now = datetime.datetime.now(datetime.timezone.utc)
+    for kind in ('rust', 'image'):
+        scan = read_json(directory / f'{kind}-vulnerabilities.json')
+        require(type(scan['schema']) is int and scan['schema'] == 1
+                and scan['sbom_sha256'] == digest(directory / f'{kind}.spdx.json'),
+                'Scan does not bind the expected SPDX inventory')
+        descriptor = scan['descriptor']
+        timestamp = datetime.datetime.fromisoformat(descriptor['timestamp'].replace('Z', '+00:00'))
+        built = datetime.datetime.fromisoformat(descriptor['db']['status']['built'].replace('Z', '+00:00'))
+        week = datetime.timedelta(days=7)
+        require(timestamp.tzinfo and built.tzinfo and datetime.timedelta(0) <= timestamp - built <= week,
+                'Invalid scan time or database age')
+        if signing:
+            require(built <= timestamp <= now and now - built <= week, 'Stale or future scan at signing')
+        timestamps.append(timestamp.astimezone(datetime.timezone.utc))
+        scans.append(scan)
+    recorded = read_json(directory / 'vulnerability-assessment.json')
+    require(recorded.get('result') == 'reviewed' and type(recorded.get('findings')) is int
+            and type(recorded.get('schema')) is int, 'Missing vulnerability decision')
+    if signing:
+        require(recorded['review'] == read_json(ROOT / 'docs/release-review.json'),
+                'Assessment differs from the selected source review')
+    # Preserve historical verification after the publication freshness window.
+    expected = assessment(scans, recorded['review'], [c for c in components if c['kind'] == 'native'],
+                          as_of=(now if signing else max(timestamps)).date())
+    require(recorded == expected, 'Assessment differs from the reviewed findings')
 
 
 def sanitize_scan(raw, sbom):

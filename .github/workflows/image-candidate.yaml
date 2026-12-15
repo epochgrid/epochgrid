@@ -46,6 +46,8 @@ jobs:
       contents: read
   push:
     needs: qualify
+    outputs:
+      attempt: ${{ steps.receipt.outputs.attempt }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -64,6 +66,8 @@ jobs:
           pattern: image-results-*-${{ github.sha }}
           merge-multiple: true
           path: target/image-results
+      - id: receipt
+        run: echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - name: Push only the qualified candidate bytes
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -77,7 +81,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ always() }}
         with:
-          name: publication-${{ github.sha }}
+          name: publication-${{ github.sha }}-${{ github.run_attempt }}
           path: target/publication.json
           if-no-files-found: warn
           retention-days: 7
@@ -98,19 +102,20 @@ jobs:
           path: target/runtime-image
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: publication-${{ github.sha }}
+          name: publication-${{ github.sha }}-${{ needs.push.outputs.attempt }}
           path: target
       - name: Pull by registry digest on a fresh runner
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REF_PROTECTED: ${{ github.ref_protected }}
           VISIBILITY: ${{ inputs.visibility }}
+          PUSH_ATTEMPT: ${{ needs.push.outputs.attempt }}
         run: |
-          python3 scripts/release/publish-image.py verify --image-report target/runtime-image/image.json --publication-report target/publication.json --visibility "$VISIBILITY" --result target/registry-verification.json
+          python3 scripts/release/publish-image.py verify --push-attempt "$PUSH_ATTEMPT" --image-report target/runtime-image/image.json --publication-report target/publication.json --visibility "$VISIBILITY" --result target/registry-verification.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ always() }}
         with:
-          name: registry-verification-${{ github.sha }}
+          name: registry-verification-${{ github.sha }}-${{ github.run_attempt }}
           path: target/registry-verification.json
           if-no-files-found: warn
           retention-days: 7

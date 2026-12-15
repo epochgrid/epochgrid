@@ -121,6 +121,9 @@ def validate_manifest(data, expected, directory):
     require(isinstance(data['assets'], list) and 1 <= len(data['assets']) <= 100, 'Invalid asset inventory')
     roles = {'archive', 'qualification', 'sbom-rust', 'sbom-image', 'notices', 'vulnerability-assessment'}
     optional_roles = {'build-manifest', 'image-build', 'checksums', 'attestation', 'scan'}
+    required_files = {'rust-vulnerabilities.json': 'scan', 'image-vulnerabilities.json': 'scan',
+                      'rust.spdx.json': 'sbom-rust', 'image.spdx.json': 'sbom-image',
+                      'BUILD.json': 'build-manifest', 'vulnerability-assessment.json': 'vulnerability-assessment'}
     names, found = set(), []
     for asset in data['assets']:
         fields(asset, 'name role size sha256')
@@ -131,6 +134,8 @@ def validate_manifest(data, expected, directory):
         names.add(name.casefold())
         require(asset['role'] in roles | optional_roles and type(asset['size']) is int and asset['size'] > 0
                 and matches(HEX, asset['sha256']), 'Invalid asset metadata')
+        if name in required_files:
+            require(asset['role'] == required_files.pop(name), 'Incorrect evidence role')
         found.append(asset['role'])
         path = directory / name
         require(not path.is_symlink() and path.is_file(), 'Missing or linked asset')
@@ -138,6 +143,7 @@ def validate_manifest(data, expected, directory):
         if asset['role'] == 'archive':
             require(name == f'epochgrid-{expected["version"]}-candidate.{expected["commit"]}-{TARGET}.tar.gz',
                     'Archive must retain the qualified candidate filename')
+    require(not required_files and found.count('scan') == 2, 'Missing or ambiguous scan evidence')
     require(roles <= set(found) and all(found.count(role) == 1 for role in roles - {'qualification'}),
             'Missing or ambiguous release assets')
     return data

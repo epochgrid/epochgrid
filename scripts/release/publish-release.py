@@ -11,7 +11,7 @@ import urllib.parse
 import urllib.request
 
 from artifact import ROOT, digest, output, source, write_json
-from evidence import assessment
+from evidence import verify_release_evidence
 from release import checkout, read_json, require, selection, validate_manifest
 
 
@@ -78,16 +78,15 @@ def finalize(directory, publication):
     data = read_json(directory / 'PROPOSAL.json')
     expected = selection(os.environ, data['identity']['version'])
     require(data['identity'] == expected, 'Proposal belongs to another run')
-    checkout(expected)
+    selected = checkout(expected)
+    require(data['source_sha256'] == selected['source_sha256']
+            and data['build']['lock_sha256'] == selected['lock_sha256'],
+            'Proposal differs from the selected source or lockfile')
     require(publication['result'] == 'qualified' and publication['commit'] == expected['commit']
             and publication['source_sha256'] == data['source_sha256']
             and publication['image_id'] == data['image']['config_id']
             and publication['package'] == data['image']['repository']
             and publication['visibility'] == 'public', 'Fresh candidate pull is not qualified')
-    review = read_json(directory / 'vulnerability-assessment.json')
-    require(review['result'] == 'reviewed', 'Vulnerabilities have not been reviewed')
-    assessment([read_json(directory / (kind + '-vulnerabilities.json')) for kind in ('rust', 'image')], review['review'],
-               [x for x in read_json(directory / 'BUILD.json')['components'] if x['kind'] == 'native'])
     data['image']['registry_digest'] = publication['registry_digest']
     pull_report = directory / 'candidate-pull.json'
     require(not pull_report.exists(), 'Candidate pull report already exists')
@@ -95,6 +94,7 @@ def finalize(directory, publication):
     data['assets'].append(dict(name=pull_report.name, role='qualification',
                                size=pull_report.stat().st_size, sha256=digest(pull_report)))
     validate_manifest(data, expected, directory)
+    verify_release_evidence(directory, data, signing=True)
     target = directory / 'RELEASE.json'
     require(not target.exists(), 'Release manifest already exists')
     write_json(target, data)
@@ -167,7 +167,7 @@ def compare_remote_assets(release, expected, complete=False):
         path = expected[item['name']]
         require(item['state'] == 'uploaded' and item['size'] == path.stat().st_size
                 and item.get('digest') == 'sha256:' + digest(path), 'Existing asset differs; do not overwrite')
-    return set(names)
+    return {item['name']: item for item in remote}
 
 
 def prepare(directory, data, resume):
@@ -187,7 +187,7 @@ def prepare(directory, data, resume):
         release = api(REPO + '/releases', 'POST', dict(tag_name=tag, target_commitish=data['identity']['commit'],
                       name=tag + ' engineering prerelease', body=record, draft=True, prerelease=True, make_latest='false'))
     expected = assets(directory, data)
-    present = compare_remote_assets(release, expected)
+    present = set(compare_remote_assets(release, expected))
     require(release['draft'] is True or present == set(expected), 'Published release cannot be repaired')
     for name in sorted(set(expected) - present):
         # gh refuses collisions unless --clobber is explicitly supplied; never use it.
@@ -220,23 +220,24 @@ def promote_image(data, resume):
     journal('registry-tag-verified', tag=tag, digest=wanted)
 
 
-def retrieve(directory, data):
+def retrieve(directory, data, *, execute=False):
     release = release_state(data['identity']['tag'])
     require(release is not None and release['body'] == marker(data, directory), 'Release ownership differs')
     expected = assets(directory, data)
-    compare_remote_assets(release, expected, complete=True)
+    remote = compare_remote_assets(release, expected, complete=True)
     target = directory.parent / 'downloaded-release'
     target.mkdir(exist_ok=False)
-    for asset in api(REPO + '/releases/' + str(release['id']) + '/assets?per_page=100'):
-        download_asset(asset, target / asset['name'])
-    consumer.verify_release(target, data['identity']['commit'], data['identity']['version'], execute=True)
+    for name, asset in remote.items():
+        download_asset(asset, target / name)
+        require(digest(target / name) == digest(expected[name]), 'Downloaded release asset differs')
+    consumer.verify_release(target, data['identity']['commit'], data['identity']['version'], execute=execute)
     # Fresh pull must prove the registry payload, not just its signature.
     built = read_json(directory / 'image.json')
     reference = data['image']['repository'] + '@' + data['image']['registry_digest']
     subprocess.run(['docker', 'pull', reference], check=True, timeout=180)
     require(output('docker', 'image', 'inspect', reference, '--format', '{{.Id}}') == built['image_id'],
             'Pulled image config differs')
-    candidate.payload(os.environ.copy(), reference, built)
+    candidate.payload(os.environ.copy(), reference, built, execute=execute)
     return release
 
 
@@ -247,7 +248,11 @@ def main():
     parser.add_argument('--publication', type=Path)
     parser.add_argument('--resume', action='store_true')
     parser.add_argument('--published', action='store_true')
+    parser.add_argument('--execute', action='store_true', help='Smoke-test only on read-only verification runners')
     args = parser.parse_args()
+    if args.execute:
+        require(args.command == 'verify' and os.environ.get('GITHUB_JOB') in {'verify-draft', 'verify-published'},
+                'Release payload execution requires a read-only verification job')
     os.chdir(ROOT)
     if args.command == 'settings':
         settings()
@@ -260,7 +265,7 @@ def main():
     data = consumer.verify_release(args.assets, os.environ['GITHUB_SHA'], os.environ['RELEASE_VERSION'])
     current(data)
     if args.command == 'verify':
-        release = retrieve(args.assets, data)
+        release = retrieve(args.assets, data, execute=args.execute)
         if args.published:
             require(release['draft'] is False and release['immutable'] is True, 'Release is not published and immutable')
         write_json(ROOT / 'target/release-state.json', dict(result='verified', release_id=release['id'],
