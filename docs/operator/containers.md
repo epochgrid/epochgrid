@@ -3,9 +3,10 @@
 Milestone 33 implements verified-bundle image construction, separate-container
 role/keyring isolation, the four-case BYO matrix, protected-state/client smoke,
 PR image gates and a manually dispatched GHCR candidate workflow. Local reports
-are recorded in [handoff](../../HANDOFF.md). Cold hosted CI and an explicitly
-invoked registry round trip remain completion gates; no published runtime image
-is advertised. See the [plan](../archive/plans/milestone-33.md).
+are recorded in [handoff](../../HANDOFF.md). Hosted qualification and the
+[private GHCR digest round trip](../archive/milestone-33-ghcr.json) passed for
+`8fa046d`. The candidate has no public release or signed distribution claim.
+See the [plan](../archive/plans/milestone-33.md).
 
 ## Local construction and proof
 
@@ -269,6 +270,12 @@ main SHA anew, pushes only those image bytes under
 digest on a fresh runner and verifies payload and execution. Only the final
 `registry-verification.json` result `qualified` establishes a successful round trip;
 a `pushed` report alone does not.
+
+Publication and verification artifact names include the workflow attempt. A
+verification-only rerun reads the successful push job's attempt from its output
+and requires that exact candidate tag, commit, source and image ID. Retain the
+failed receipts for diagnosis. If the original workflow lacks attempt-qualified
+receipt names, use a new dispatch instead of reusing an ambiguous receipt.
 
 For a private package, authenticate using your organization's approved GHCR pull
 credentials through `docker login ghcr.io --password-stdin`. Use the qualified

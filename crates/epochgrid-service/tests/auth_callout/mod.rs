@@ -198,10 +198,18 @@ async fn workflow(root: &Path) -> Result<()> {
     let desktop_client = transport::connect(&url, &desktop).await?;
     let bob_chat = transport::connect(&url, &bob).await?;
     alice.create_group("engineering")?;
-    delivery::invite(&alice, &client, "engineering", &b.user_id, &b.device_id).await?;
-    delivery::join_next(&bob, &bob_chat, &a.user_id, &a.device_id).await?;
-    delivery::invite(&alice, &client, "engineering", &d.user_id, &d.device_id).await?;
-    delivery::join_next(&desktop, &desktop_client, &a.user_id, &a.device_id).await?;
+    delivery::invite(&alice, &client, "engineering", &b.user_id, &b.device_id)
+        .await
+        .context("invite bob")?;
+    delivery::join_next(&bob, &bob_chat, &a.user_id, &a.device_id)
+        .await
+        .context("join bob")?;
+    delivery::invite(&alice, &client, "engineering", &d.user_id, &d.device_id)
+        .await
+        .context("invite desktop")?;
+    delivery::join_next(&desktop, &desktop_client, &a.user_id, &a.device_id)
+        .await
+        .context("join desktop")?;
     resume(&bob, &bob_chat, "engineering").await?;
     let secret = b"EPOCHGRID_DYNAMIC_SECRET_91F3";
     let encrypted = alice.encrypt_message("engineering", secret)?;
@@ -249,8 +257,12 @@ async fn workflow(root: &Path) -> Result<()> {
     let phone = IdentityStore::open(&root.join("phone"))?;
     let p = phone.registration()?.payload;
     let phone_client = transport::connect(&url, &phone).await?;
-    delivery::invite(&alice, &client, "engineering", &p.user_id, &p.device_id).await?;
-    delivery::join_next(&phone, &phone_client, &a.user_id, &a.device_id).await?;
+    delivery::invite(&alice, &client, "engineering", &p.user_id, &p.device_id)
+        .await
+        .context("invite phone")?;
+    delivery::join_next(&phone, &phone_client, &a.user_id, &a.device_id)
+        .await
+        .context("join phone")?;
     resume(&bob, &bob_chat, "engineering").await?;
     let mut unknown = IdentityStore::open(&root.join("unknown"))?;
     unknown.init(&a.user_id, "unknown")?;
@@ -283,7 +295,8 @@ async fn workflow(root: &Path) -> Result<()> {
             SUBJECT,
             wire::encode(Body::GroupPolicy(policy.clone()))?.into(),
         )
-        .await?;
+        .await
+        .context("create group policy")?;
     ensure!(matches!(
         wire::decode(&reply.payload)?,
         Body::PolicyApplied { generation: 1 }
@@ -302,7 +315,8 @@ async fn workflow(root: &Path) -> Result<()> {
             SUBJECT,
             wire::encode(Body::GroupPolicy(takeover.sign(&bob.nkey()?)?))?.into(),
         )
-        .await?;
+        .await
+        .context("submit unauthorized takeover")?;
     ensure!(matches!(wire::decode(&reply.payload)?, Body::Rejected));
     let group_client = transport::connect(&url, &alice).await?;
     let allowed = format!("epochgrid.v1.group.{gid}.ephemeral");
@@ -328,7 +342,8 @@ async fn workflow(root: &Path) -> Result<()> {
             SUBJECT,
             wire::encode(Body::GroupPolicy(shared.clone().sign(&alice.nkey()?)?))?.into(),
         )
-        .await?;
+        .await
+        .context("grant group membership")?;
     ensure!(matches!(
         wire::decode(&response.payload)?,
         Body::PolicyApplied { generation: 2 }
@@ -366,7 +381,8 @@ async fn workflow(root: &Path) -> Result<()> {
             SUBJECT,
             wire::encode(Body::GroupPolicy(shared.sign(&alice.nkey()?)?))?.into(),
         )
-        .await?;
+        .await
+        .context("remove group membership")?;
     ensure!(matches!(
         wire::decode(&response.payload)?,
         Body::PolicyApplied { generation: 3 }
@@ -460,7 +476,9 @@ async fn workflow(root: &Path) -> Result<()> {
     bob_live.flush().await?;
     let control = IdentityStore::open(&root.join("backend/control"))?;
     let admin = transport::connect(&url, &control).await?;
-    epochgrid_core::revocation::revoke(&admin, &control, &b.user_id, &b.device_id).await?;
+    epochgrid_core::revocation::revoke(&admin, &control, &b.user_id, &b.device_id)
+        .await
+        .context("revoke bob")?;
     ensure!(
         transport::connect(&url, &bob).await.is_err(),
         "revoked device reconnected"

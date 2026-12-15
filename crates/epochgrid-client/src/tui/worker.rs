@@ -495,14 +495,9 @@ impl Session {
                 let synced = if let Some(client) = self.client.as_ref().filter(|client| {
                     client.connection_state() == async_nats::connection::State::Connected
                 }) {
-                    tokio::time::timeout(
-                        Duration::from_secs(3),
-                        history::resume(&self.store, client, &name),
-                    )
-                    .await
-                    .context("sync before send timed out; retry after reconnect")
-                    .and_then(|result| result)
-                    .map(|_| ())
+                    history::resume_before_send(&self.store, client, &name)
+                        .await
+                        .map(|_| ())
                 } else {
                     Ok(())
                 };

@@ -9,10 +9,11 @@ dynamic attachments and short-lease messaging remain outside qualified scope.
 
 The workspace prerelease version, Cargo lockfile, binaries, bundle and image must
 agree. Version changes are reviewed source changes; promotion never stamps or
-rebuilds binaries. The initial version is `0.1.0-engineering.1`. The 2026-11-11 local scans found
-11 Rust/native findings and 19 combined image findings; these are unreviewed
-scanner results, not exploitability conclusions or accepted release risk. See the
-[dated local scan](../archive/milestone-34-local-scan.json) for the sanitized findings. No stable release,
+rebuilds binaries. The initial version is `0.1.0-engineering.1`. The [2026-12-14 hosted rehearsal](../archive/milestone-34-hosted-rehearsal.json)
+for `8fa046d` recorded 22 Rust/native matches and 34 combined image matches.
+Both include the same critical SQLite match. These findings require review,
+including applicability to the vendored native sources. The [earlier local scan](../archive/milestone-34-local-scan.json)
+applies only to its own build. No stable release,
 `latest`, moving major/minor alias or alternative platform is supported.
 
 The workflow `.github/workflows/release.yaml` accepts manual dispatch on protected
@@ -25,7 +26,7 @@ A failed, skipped, cancelled, missing or foreign report blocks progress.
 First dispatch with `mode=rehearse` and the exact workspace version. This path
 has read-only repository credentials. It builds the bundle and image once,
 assembles sanitized qualification reports, generates SPDX inventories, scans them
-with the pinned Grype version and retains `release-proposal-SHA` for seven days.
+with the pinned Grype version and retains `release-proposal-SHA-ATTEMPT` for seven days.
 `PROPOSAL.json` has no registry digest and is deliberately not a signed release
 manifest. Rehearsal never creates registry tags, Git tags or Releases.
 
@@ -109,9 +110,11 @@ main SHA in that publication run; it does not consume arbitrary prior artifacts.
 Within the run, qualified bytes are only transported and promoted. Protected jobs
 push the unique candidate tag, verify its digest on a fresh runner, sign archive,
 image digest and release metadata, create a draft and verify downloaded draft
-assets on another runner before publishing. The final job rechecks signatures,
-help/version and image payload, publishes the immutable prerelease and checks
-public asset retrieval. A final signed distribution receipt is persisted in GHCR
+assets on another runner before publishing. Only read-only consumer jobs run
+the downloaded binaries and image for help/version checks. Native smoke tests
+receive a minimal environment without runner tokens. The publishing job rechecks
+signatures and payload hashes, publishes the immutable prerelease and checks
+public asset retrieval. A separate read-only job repeats consumer verification. A final signed distribution receipt is persisted in GHCR
 and checked through the consumer policy, so that evidence survives Actions artifact
 expiry. The release run is incomplete until this receipt verifies. No publish job compiles or repackages application bytes.
 
@@ -150,7 +153,19 @@ expected repository ID, issuer, protected-main source ref, workflow/source SHA,
 GitHub-hosted runner, predicate type, subject digest and original signing run.
 It checks signed bundle/image provenance, the durable immutable-distribution
 receipt, asset hashes, qualification reports,
-SPDX subjects and extracted bundle metadata. On supported Linux, `--execute`
+SPDX subjects and extracted bundle metadata. Both Grype reports must be
+included in the authenticated manifest and match the exact SPDX file hashes.
+The verifier reconstructs the finding count and requires a disposition for
+every distinct advisory, package and version, plus matching native source hashes.
+It evaluates database freshness at scan time and the review date against the
+latest scan. The signing job also checks freshness at signing and compares the
+review with the selected source revision. A historical pass does not cover
+advisories disclosed since publication. Read the accepted risks and rescan both
+inventories before deploying an older build.
+
+A private GHCR candidate and its pull receipt establish registry transport only.
+Recipients should wait for the signed release and the immutable distribution
+attestation. On supported Linux, `--execute`
 also checks both verified executables' help/version. Failure is nonzero; never
 bypass a failed policy check with an unsigned checksum file.
 

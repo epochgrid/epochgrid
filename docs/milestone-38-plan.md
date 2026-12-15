@@ -1,0 +1,30 @@
+# Milestone 38 — operator documentation acceptance proposal
+
+Review before implementation. Validate the shipped instructions against the
+frozen [compatibility matrix](milestone-36-plan.md) and the
+[first-run walkthrough](milestone-37-plan.md). A successful rehearsal alone
+does not establish support for a version, platform or recovery path.
+
+## Operator exercises
+
+Use a disposable deployment with synthetic identities, separate Linux accounts
+and a broker controlled by the operator. Have a second operator follow only the
+published instructions. Record every undocumented dependency or manual repair.
+
+| ID | Procedure | Evidence required |
+| --- | --- | --- |
+| OP-01 | Verify and install the [bundle](operator/linux-artifacts.md) and [digest-pinned image](operator/containers.md) | Consumer verification succeeds on clean hosts and rejects a mismatched artifact before execution. Reproduce FR-01 through FR-06 |
+| OP-02 | Provision [NATS](operator/byo-nats.md), rotate [TLS trust](operator/tls.md) and restart roles | Record the operator handoff for both authorization modes and R1/R3. Wrong trust fails closed. Correct trust restores authenticated readiness and preserves accepted work |
+| OP-03 | Investigate a capacity limit and a broker outage with [diagnostics](operator/diagnostics.md) | Identify the failing dependency, apply the documented remedy and demonstrate recovery without losing acknowledged history or exposing credentials |
+| OP-04 | Exercise each supported upgrade edge and an unsupported input | Preserve the original fixture. Verify identity, history, grants and [audit continuity](operator/audit.md) after upgrade. Unsupported transitions must refuse safely. Demonstrate only documented rollback paths |
+| OP-05 | Export audit evidence, exercise retention and restore [administration recovery](encrypted-recovery.md) into a fresh home | Verify export integrity, wrong-key rejection and restored administrative identity. Document separate broker backup ownership. Never promise transcript or MLS ratchet restoration |
+| OP-06 | Stop, revoke and remove a disposable installation | Distinguish reversible shutdown from deletion. Verify denied access after revocation and account for keyring entries, homes, exports and broker resources. Preserve unrelated tenants and retained evidence |
+
+## Sign-off
+
+For every row record the document revision, exact release digests, tested matrix
+cells, observed result, sanitized evidence and reviewer. Review any exclusions
+against the supported scope. Rerun failed procedures after edits. Block sign-off
+on contradictory instructions, accidental data loss, undocumented trust changes,
+secret disclosure or missing recovery evidence. The release decision separately
+requires the [roadmap](milestones.md) gates and explicit publication approval.

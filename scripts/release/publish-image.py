@@ -24,13 +24,17 @@ SUITES = ('smoke', 'configuration_standalone', 'configuration_cluster',
 ACCEPT = 'application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json'
 
 
-def context(env):
+def context(env, push_attempt=None):
     if (env.get('GITHUB_REPOSITORY'), env.get('GITHUB_REF'), env.get('GITHUB_REF_PROTECTED'),
         env.get('GITHUB_EVENT_NAME')) != (REPOSITORY, 'refs/heads/main', 'true', 'workflow_dispatch'):
         raise ValueError('Publication requires manual dispatch from protected main')
     sha, run, attempt = (env.get(key, '') for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT'))
     if not re.fullmatch('[0-9a-f]{40}', sha) or not run.isdecimal() or not attempt.isdecimal():
         raise ValueError('Invalid candidate identity')
+    if push_attempt is not None:
+        if not re.fullmatch('[1-9][0-9]*', push_attempt) or int(push_attempt) > int(attempt):
+            raise ValueError('Invalid original push attempt')
+        attempt = push_attempt
     return 'candidate-' + sha + '-' + run + '-' + attempt
 
 
@@ -97,11 +101,32 @@ def manifest(reference, token, missing=False):
     return digest_value, value['config']['digest']
 
 
+def failure_category(error):
+    # Docker errors may contain registry URLs, credentials or response text.
+    # Keep only a fixed category and never print raw argv, stdout or stderr.
+    if isinstance(error, urllib.error.HTTPError):
+        return 'registry_http_' + str(error.code)
+    if isinstance(error, subprocess.CalledProcessError):
+        text = (error.stderr or b'').lower()
+        if isinstance(text, str):
+            text = text.encode()
+        for category, markers in (
+                ('package_creation_denied', (b'create organization package', b'create_organization_package')),
+                ('access_denied', (b'denied', b'forbidden', b'unauthorized', b'insufficient_scope')),
+                ('rate_limited', (b'too many requests', b'toomanyrequests', b'429 too many')),
+                ('transport_timeout', (b'timed out', b'timeout', b'deadline exceeded')),
+                ('registry_unavailable', (b'bad gateway', b'service unavailable', b'internal server error')),
+                ('connection_failed', (b'connection reset', b'unexpected eof', b'connection refused'))):
+            if any(marker in text for marker in markers):
+                return category
+    return type(error).__name__
+
+
 def docker(env, *command, **kwargs):
     return subprocess.run(['docker', *map(str, command)], env=env, check=True, timeout=180, **kwargs)
 
 
-def payload(env, image, built):
+def payload(env, image, built, *, execute=True):
     container = subprocess.check_output(['docker', 'create', image], env=env, text=True, timeout=30).strip()
     try:
         with tempfile.TemporaryDirectory() as directory:
@@ -115,6 +140,8 @@ def payload(env, image, built):
             check_identity(data, False)
     finally:
         docker(env, 'rm', container, stdout=subprocess.DEVNULL)
+    if not execute:
+        return
     for binary in BINS:
         command = ['run', '--rm', '--network', 'none', '--read-only', '--cap-drop=ALL',
                    '--security-opt=no-new-privileges', '--entrypoint', '/usr/local/bin/' + binary, image]
@@ -125,7 +152,7 @@ def payload(env, image, built):
 
 
 def transport(args, result):
-    tag = context(os.environ)
+    tag = context(os.environ, args.push_attempt if args.mode == 'verify' else None)
     built = json.loads(args.image_report.read_text())
     if (built['schema'] != 1 or built['result'] != 'passed' or built['local'] or built['commit'] != os.environ['GITHUB_SHA']
             or built['source_sha256'] != source()):
@@ -150,10 +177,12 @@ def transport(args, result):
                 raise ValueError('Qualified image transport checksum mismatch')
             inspect_archive(archive, built['image_id'], built)
             docker(env, 'load', '--input', archive, stdout=subprocess.DEVNULL)
-            payload(env, built['image_id'], built)
-            result['phase'] = 'push'
+            payload(env, built['image_id'], built, execute=False)
+            result['phase'] = 'tag'
             docker(env, 'tag', built['image_id'], PACKAGE + ':' + tag)
+            result['phase'] = 'push'
             docker(env, 'push', PACKAGE + ':' + tag, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+            result['phase'] = 'registry_readback'
             remote = manifest(tag, registry_token(actor, token))
             if remote[1] != built['image_id']:
                 raise ValueError('Published manifest references a different image config')
@@ -162,6 +191,7 @@ def transport(args, result):
             # Only the separate fresh-runner verification may report qualified.
             result.update(result='pushed', phase='awaiting_fresh_pull')
         else:
+            result['phase'] = 'receipt_identity'
             pushed = json.loads(args.publication_report.read_text())
             if (pushed.get('result') != 'pushed' or any(pushed.get(key) != result[key] for key in
                     ('tag', 'package', 'image_id', 'commit', 'source_sha256', 'visibility'))):
@@ -190,12 +220,15 @@ def main():
     parser.add_argument('--image-report', type=Path, required=True)
     parser.add_argument('--qualifications', type=Path)
     parser.add_argument('--publication-report', type=Path)
+    parser.add_argument('--push-attempt', help='Original successful push job attempt for a verification rerun')
     parser.add_argument('--visibility', choices=['private', 'public'], required=True)
     parser.add_argument('--create-private', action='store_true')
     parser.add_argument('--result', type=Path, required=True)
     args = parser.parse_args()
     if args.mode == 'push' and args.qualifications is None or args.mode == 'verify' and args.publication_report is None:
         parser.error('push requires qualification reports; verify requires a publication report')
+    if args.mode != 'verify' and args.push_attempt is not None:
+        parser.error('Only verification can reference an earlier attempt')
     os.chdir(ROOT)
     args.result.parent.mkdir(parents=True, exist_ok=True)
     if args.result.exists():
@@ -205,7 +238,8 @@ def main():
         transport(args, report)
     except Exception as error:
         report['error_type'] = type(error).__name__
-        print(f'Candidate transport failed in {report["phase"]}: {type(error).__name__}', file=sys.stderr)
+        report['category'] = failure_category(error)
+        print(f'Candidate transport failed in {report["phase"]}: {report["category"]}', file=sys.stderr)
         return 1
     finally:
         write_json(args.result, report)

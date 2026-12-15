@@ -1,0 +1,974 @@
+{
+  "recorded_on": "2026-12-14",
+  "note": "Read-only hosted rehearsal. Findings are unreviewed. No risk acceptance or publication.",
+  "proposal_sha256": "261682ed281f38f32fe9ee3ff29705dc9961602e824e5ae6be63374d9a43a8de",
+  "proposal": {
+    "assets": [
+      {
+        "name": "epochgrid-0.1.0-engineering.1-candidate.8fa046d73cd0117bb0a650be783eede346d57c37-x86_64-unknown-linux-gnu.tar.gz",
+        "role": "archive",
+        "sha256": "6ffb187e208dc0973ffe7509c9660804479c5f39e30b5dc6351a79354674c272",
+        "size": 19077857
+      },
+      {
+        "name": "SHA256SUMS",
+        "role": "checksums",
+        "sha256": "92dd1457703a0b5391b7b13bdcb14228db1bf7b3509081a226a9da4972ec732a",
+        "size": 179
+      },
+      {
+        "name": "BUILD.json",
+        "role": "build-manifest",
+        "sha256": "001bfdac4e47599add1e708433f991fc15dcd9cd52622a4989116cf7b6b338fd",
+        "size": 118592
+      },
+      {
+        "name": "THIRD_PARTY_NOTICES",
+        "role": "notices",
+        "sha256": "0b7856f1d3ab4792f057446d632f0dbfd1c9a4a2883301ce36940267c8746cc8",
+        "size": 3342415
+      },
+      {
+        "name": "image.json",
+        "role": "image-build",
+        "sha256": "2012c2247cb044f0f99e6471200fd47f4479c009638b5b50fd521f83a28e658e",
+        "size": 4477
+      },
+      {
+        "name": "qualification-native.json",
+        "role": "qualification",
+        "sha256": "71dbd5fa51f5d1cb7bcc626badfa3ba33305bbaaf0f58c40c9c1da435fb7a68e",
+        "size": 843
+      },
+      {
+        "name": "qualification-bundle-smoke.json",
+        "role": "qualification",
+        "sha256": "f24965ea141d5bda47834a888073146062554700568bc26116540ce0d74e75e5",
+        "size": 494
+      },
+      {
+        "name": "qualification-bundle-configuration_standalone.json",
+        "role": "qualification",
+        "sha256": "906c52f0de12bf4f6ffc74838fa26a80749f9a49ebdf84af75a86ea862caccfc",
+        "size": 513
+      },
+      {
+        "name": "qualification-bundle-configuration_cluster.json",
+        "role": "qualification",
+        "sha256": "d36184da0328d8eec0aaa0cea30ab99b5e0c2c8b3adfd4b5d669c4436effaa55",
+        "size": 510
+      },
+      {
+        "name": "qualification-bundle-operator_jwt_standalone.json",
+        "role": "qualification",
+        "sha256": "ab21bceb11c8a1e2e197082c0c9e201c8b8e4ff63ee4963cb4c77df1899cf8c4",
+        "size": 512
+      },
+      {
+        "name": "qualification-bundle-operator_jwt_cluster.json",
+        "role": "qualification",
+        "sha256": "75263eb79f50f2c6b952fa2a959d64ddd9757dca44c2bbc1bb88e0b3a94ad242",
+        "size": 509
+      },
+      {
+        "name": "qualification-image-smoke.json",
+        "role": "qualification",
+        "sha256": "d31916781f2bed8946ca105db26e24cdd255ed28e7f258fa0fc6b42f51c08f1f",
+        "size": 535
+      },
+      {
+        "name": "qualification-image-configuration_standalone.json",
+        "role": "qualification",
+        "sha256": "e0f014ed3a71a98c1a242592c1e5f6c0c7098b2b3ec453344465ecaaedc81e37",
+        "size": 553
+      },
+      {
+        "name": "qualification-image-configuration_cluster.json",
+        "role": "qualification",
+        "sha256": "6f62a0ea7cdafd40cfff3129db0a38bf1e72d172bccd63952699d2be69a0809a",
+        "size": 551
+      },
+      {
+        "name": "qualification-image-operator_jwt_standalone.json",
+        "role": "qualification",
+        "sha256": "55e6842a650d72cdac5ed69a5c4fd23fcdd96df181e722c14c56bbc4b3fa5c54",
+        "size": 553
+      },
+      {
+        "name": "qualification-image-operator_jwt_cluster.json",
+        "role": "qualification",
+        "sha256": "2e741f42fb2c51e95e235c5e24c4eb0b9d745e7dd4403df109934a7caec0fc9a",
+        "size": 551
+      },
+      {
+        "name": "qualification-image-boundary.json",
+        "role": "qualification",
+        "sha256": "4b9baeb486491fda0b9afb3fce62d84cc3df481c2babdfda62c781b9fb02a026",
+        "size": 877
+      },
+      {
+        "name": "rust.spdx.json",
+        "role": "sbom-rust",
+        "sha256": "4b48f75976061b31a1629a318c1e5e0607f7769ee6eb832b6b1cc4645c9e6a1d",
+        "size": 331802
+      },
+      {
+        "name": "image.spdx.json",
+        "role": "sbom-image",
+        "sha256": "1025b906192e2c79762a150b593edd2757d9f1edf6d6d4109d8a93b54657d5f0",
+        "size": 361518
+      },
+      {
+        "name": "rust-vulnerabilities.json",
+        "role": "scan",
+        "sha256": "e170fb33aadf556dcc6c289314bbc0d1d1d21baa420e7eb6e36e0cb509e12b0e",
+        "size": 7442
+      },
+      {
+        "name": "image-vulnerabilities.json",
+        "role": "scan",
+        "sha256": "f1556d855fd6ec1910b33e1255a628925bda7fb84d300055bacd804fdd1dd94f",
+        "size": 12007
+      },
+      {
+        "name": "vulnerability-assessment.json",
+        "role": "vulnerability-assessment",
+        "sha256": "3ed84963615561dc5ce48cc378c636ba1a4126e9c9ca9651d12f0eb6f79d0433",
+        "size": 44
+      }
+    ],
+    "build": {
+      "binary_sha256": {
+        "epochgrid": "3fe5ae294d17d82aab78315c90dcd8c10a099bc3dc213fd0fb4fe5ff442b9edc",
+        "epochgrid-service": "274e474f8a831ed7c3d3963d876f80ca05f5a120f411217130f63f4ec9af60bb"
+      },
+      "lock_sha256": "b7eec61c2522f1b38d784e068c9ab31ce4ded28a631561ba057021717876ed0c",
+      "manifest_sha256": "001bfdac4e47599add1e708433f991fc15dcd9cd52622a4989116cf7b6b338fd"
+    },
+    "identity": {
+      "commit": "8fa046d73cd0117bb0a650be783eede346d57c37",
+      "repository": "epochgrid/epochgrid",
+      "repository_id": "1360374944",
+      "run_attempt": "1",
+      "run_id": "49439657296",
+      "tag": "v0.1.0-engineering.1",
+      "version": "0.1.0-engineering.1",
+      "workflow": ".github/workflows/release.yaml"
+    },
+    "image": {
+      "base": "ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852",
+      "config_id": "sha256:2d5a93bff0252d8857ac0b6c0aa486595efe85bd6741bdffd9d691bf3a710097",
+      "platform": "linux/amd64",
+      "registry_digest": null,
+      "repository": "ghcr.io/epochgrid/epochgrid",
+      "transport_sha256": "234287eeea6bfb90dcf61d534ed82a38c4307eea438303e47de17b6075cbd141"
+    },
+    "policy_version": 1,
+    "schema": 1,
+    "source_sha256": "811a36db07c19b18b9aa1d33d8f218e852e15c9d49806563a2d830dcbcbfe4ce",
+    "support": {
+      "limitations": [
+        "Unaudited engineering prerelease",
+        "TD-001/002/003 remain open",
+        "Dynamic attachments and short-lease messaging are not qualified"
+      ],
+      "readiness": "engineering-prerelease",
+      "scope": [
+        "Ubuntu 24.04 x86-64; operator-owned NATS; separate Linux roles/keyrings"
+      ]
+    },
+    "target": "x86_64-unknown-linux-gnu"
+  },
+  "native": [
+    {
+      "name": "SQLCipher",
+      "version": "4.6.1",
+      "source_sha256": "20b315c9b38c2d125385354f5c78b7f836890ceeade904d2a64d1a689b006f1c"
+    },
+    {
+      "name": "SQLite",
+      "version": "3.46.1",
+      "source_sha256": "20b315c9b38c2d125385354f5c78b7f836890ceeade904d2a64d1a689b006f1c"
+    },
+    {
+      "name": "OpenSSL",
+      "version": "3.6.3",
+      "source_sha256": "ff7458826442f4a4af143895019845eb0da9f2474066ca0a3c04ee72022b299b"
+    },
+    {
+      "name": "ring-vendored-crypto",
+      "version": "0.17.14",
+      "source_sha256": "0e2d29672ad147541a69234d9f086e767ac42d1ef358431f41b5f1f2463206a2"
+    }
+  ],
+  "scans": {
+    "rust": {
+      "descriptor": {
+        "db": {
+          "status": {
+            "built": "2026-12-14T06:33:18Z",
+            "schemaVersion": "v6.1.10",
+            "valid": true
+          }
+        },
+        "name": "grype",
+        "timestamp": "2026-12-15T01:47:56.563982225Z",
+        "version": "0.121.3"
+      },
+      "matches": [
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2025-6965",
+            "id": "BIT-sqlite-2025-6965",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-cli-recover",
+            "id": "BIT-sqlite-2026-119586",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2025-3277",
+            "id": "BIT-sqlite-2025-3277",
+            "severity": "Critical"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://gist.github.com/cnwangjihe/f496393f30f5ecec5b18c8f5ab072054",
+            "id": "BIT-sqlite-2025-70873",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://gist.github.com/ylwango613/a44a29f1ef074fa783e29f04a0afd62a",
+            "id": "BIT-sqlite-2025-29087",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-rtree-rowid0",
+            "id": "BIT-sqlite-2026-119378",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-fts5-rowidmerge",
+            "id": "BIT-sqlite-2026-119373",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-11824",
+            "id": "BIT-sqlite-2026-11824",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-values-union",
+            "id": "BIT-sqlite-2026-119591",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-session-ncol",
+            "id": "BIT-sqlite-2026-119379",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-wal-pagesize",
+            "id": "BIT-sqlite-2026-119375",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-collate-depth",
+            "id": "BIT-sqlite-2026-119376",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://access.redhat.com/security/cve/CVE-2024-0232",
+            "id": "BIT-sqlite-2024-0232",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-fts5-securedel",
+            "id": "BIT-sqlite-2026-119374",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-cte-nest",
+            "id": "BIT-sqlite-2026-119371",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-11822",
+            "id": "BIT-sqlite-2026-11822",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-fts3-snippet",
+            "id": "BIT-sqlite-2026-119372",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-fj-using-auth",
+            "id": "BIT-sqlite-2026-119377",
+            "severity": "Low"
+          }
+        },
+        {
+          "artifact": {
+            "name": "rustls",
+            "purl": "pkg:cargo/rustls@0.23.43",
+            "type": "rust-crate",
+            "version": "0.23.43"
+          },
+          "vulnerability": {
+            "dataSource": "https://github.com/advisories/GHSA-2mjx-qc3c-rqvc",
+            "id": "GHSA-2mjx-qc3c-rqvc",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "rustls",
+            "purl": "pkg:cargo/rustls@0.23.43",
+            "type": "rust-crate",
+            "version": "0.23.43"
+          },
+          "vulnerability": {
+            "dataSource": "https://github.com/advisories/GHSA-c8m5-c952-6cm4",
+            "id": "GHSA-c8m5-c952-6cm4",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "rustls",
+            "purl": "pkg:cargo/rustls@0.23.43",
+            "type": "rust-crate",
+            "version": "0.23.43"
+          },
+          "vulnerability": {
+            "dataSource": "https://github.com/advisories/GHSA-h2v8-394m-p7vv",
+            "id": "GHSA-h2v8-394m-p7vv",
+            "severity": "Low"
+          }
+        },
+        {
+          "artifact": {
+            "name": "rustls",
+            "purl": "pkg:cargo/rustls@0.23.43",
+            "type": "rust-crate",
+            "version": "0.23.43"
+          },
+          "vulnerability": {
+            "dataSource": "https://github.com/advisories/GHSA-w44r-93j7-qv28",
+            "id": "GHSA-w44r-93j7-qv28",
+            "severity": "Low"
+          }
+        }
+      ],
+      "sbom_sha256": "4b48f75976061b31a1629a318c1e5e0607f7769ee6eb832b6b1cc4645c9e6a1d",
+      "schema": 1
+    },
+    "image": {
+      "descriptor": {
+        "db": {
+          "status": {
+            "built": "2026-12-14T06:33:18Z",
+            "schemaVersion": "v6.1.10",
+            "valid": true
+          }
+        },
+        "name": "grype",
+        "timestamp": "2026-12-15T01:47:58.142564739Z",
+        "version": "0.121.3"
+      },
+      "matches": [
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2025-6965",
+            "id": "BIT-sqlite-2025-6965",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-cli-recover",
+            "id": "BIT-sqlite-2026-119586",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "apt",
+            "purl": "pkg:deb/ubuntu/apt@2.8.3?arch=amd64&distro=ubuntu-24.04",
+            "type": "deb",
+            "version": "2.8.3"
+          },
+          "vulnerability": {
+            "dataSource": "https://ubuntu.com/security/CVE-2026-109518",
+            "id": "CVE-2026-109518",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2025-3277",
+            "id": "BIT-sqlite-2025-3277",
+            "severity": "Critical"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://gist.github.com/cnwangjihe/f496393f30f5ecec5b18c8f5ab072054",
+            "id": "BIT-sqlite-2025-70873",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://gist.github.com/ylwango613/a44a29f1ef074fa783e29f04a0afd62a",
+            "id": "BIT-sqlite-2025-29087",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "openssl",
+            "purl": "pkg:deb/ubuntu/openssl@3.0.13-0ubuntu3.18?arch=amd64&distro=ubuntu-24.04",
+            "type": "deb",
+            "version": "3.0.13-0ubuntu3.18"
+          },
+          "vulnerability": {
+            "dataSource": "https://ubuntu.com/security/CVE-2026-121481",
+            "id": "CVE-2026-121481",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-rtree-rowid0",
+            "id": "BIT-sqlite-2026-119378",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-fts5-rowidmerge",
+            "id": "BIT-sqlite-2026-119373",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-11824",
+            "id": "BIT-sqlite-2026-11824",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-values-union",
+            "id": "BIT-sqlite-2026-119591",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-session-ncol",
+            "id": "BIT-sqlite-2026-119379",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "openssl",
+            "purl": "pkg:deb/ubuntu/openssl@3.0.13-0ubuntu3.18?arch=amd64&distro=ubuntu-24.04",
+            "type": "deb",
+            "version": "3.0.13-0ubuntu3.18"
+          },
+          "vulnerability": {
+            "dataSource": "https://ubuntu.com/security/CVE-2026-120666",
+            "id": "CVE-2026-120666",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-wal-pagesize",
+            "id": "BIT-sqlite-2026-119375",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-collate-depth",
+            "id": "BIT-sqlite-2026-119376",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://access.redhat.com/security/cve/CVE-2024-0232",
+            "id": "BIT-sqlite-2024-0232",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-fts5-securedel",
+            "id": "BIT-sqlite-2026-119374",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-cte-nest",
+            "id": "BIT-sqlite-2026-119371",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "openssl",
+            "purl": "pkg:deb/ubuntu/openssl@3.0.13-0ubuntu3.18?arch=amd64&distro=ubuntu-24.04",
+            "type": "deb",
+            "version": "3.0.13-0ubuntu3.18"
+          },
+          "vulnerability": {
+            "dataSource": "https://ubuntu.com/security/CVE-2026-95690",
+            "id": "CVE-2026-95690",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "coreutils",
+            "purl": "pkg:deb/ubuntu/coreutils@9.4-3ubuntu6.3?arch=amd64&distro=ubuntu-24.04",
+            "type": "deb",
+            "version": "9.4-3ubuntu6.3"
+          },
+          "vulnerability": {
+            "dataSource": "https://ubuntu.com/security/CVE-2016-2781",
+            "id": "CVE-2016-2781",
+            "severity": "Low"
+          }
+        },
+        {
+          "artifact": {
+            "name": "dpkg",
+            "purl": "pkg:deb/ubuntu/dpkg@1.22.6ubuntu6.6?arch=amd64&distro=ubuntu-24.04",
+            "type": "deb",
+            "version": "1.22.6ubuntu6.6"
+          },
+          "vulnerability": {
+            "dataSource": "https://ubuntu.com/security/CVE-2026-91094",
+            "id": "CVE-2026-91094",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-11822",
+            "id": "BIT-sqlite-2026-11822",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-fts3-snippet",
+            "id": "BIT-sqlite-2026-119372",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "util-linux",
+            "purl": "pkg:deb/ubuntu/util-linux@2.39.3-9ubuntu6.6?arch=amd64&distro=ubuntu-24.04",
+            "type": "deb",
+            "version": "2.39.3-9ubuntu6.6"
+          },
+          "vulnerability": {
+            "dataSource": "https://ubuntu.com/security/CVE-2026-76642",
+            "id": "CVE-2026-76642",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "util-linux",
+            "purl": "pkg:deb/ubuntu/util-linux@2.39.3-9ubuntu6.6?arch=amd64&distro=ubuntu-24.04",
+            "type": "deb",
+            "version": "2.39.3-9ubuntu6.6"
+          },
+          "vulnerability": {
+            "dataSource": "https://ubuntu.com/security/CVE-2026-78410",
+            "id": "CVE-2026-78410",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "tar",
+            "purl": "pkg:deb/ubuntu/tar@1.35%2Bdfsg-3ubuntu0.4?arch=amd64&distro=ubuntu-24.04",
+            "type": "deb",
+            "version": "1.35+dfsg-3ubuntu0.4"
+          },
+          "vulnerability": {
+            "dataSource": "https://ubuntu.com/security/CVE-2026-18508",
+            "id": "CVE-2026-18508",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "dash",
+            "purl": "pkg:deb/ubuntu/dash@0.5.12-6ubuntu5?arch=amd64&distro=ubuntu-24.04",
+            "type": "deb",
+            "version": "0.5.12-6ubuntu5"
+          },
+          "vulnerability": {
+            "dataSource": "https://ubuntu.com/security/CVE-2026-102474",
+            "id": "CVE-2026-102474",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "tar",
+            "purl": "pkg:deb/ubuntu/tar@1.35%2Bdfsg-3ubuntu0.4?arch=amd64&distro=ubuntu-24.04",
+            "type": "deb",
+            "version": "1.35+dfsg-3ubuntu0.4"
+          },
+          "vulnerability": {
+            "dataSource": "https://ubuntu.com/security/CVE-2026-18477",
+            "id": "CVE-2026-18477",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "dash",
+            "purl": "pkg:deb/ubuntu/dash@0.5.12-6ubuntu5?arch=amd64&distro=ubuntu-24.04",
+            "type": "deb",
+            "version": "0.5.12-6ubuntu5"
+          },
+          "vulnerability": {
+            "dataSource": "https://ubuntu.com/security/CVE-2026-102473",
+            "id": "CVE-2026-102473",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.46.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-fj-using-auth",
+            "id": "BIT-sqlite-2026-119377",
+            "severity": "Low"
+          }
+        },
+        {
+          "artifact": {
+            "name": "rustls",
+            "purl": "pkg:cargo/rustls@0.23.43",
+            "type": "rust-crate",
+            "version": "0.23.43"
+          },
+          "vulnerability": {
+            "dataSource": "https://github.com/advisories/GHSA-2mjx-qc3c-rqvc",
+            "id": "GHSA-2mjx-qc3c-rqvc",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "rustls",
+            "purl": "pkg:cargo/rustls@0.23.43",
+            "type": "rust-crate",
+            "version": "0.23.43"
+          },
+          "vulnerability": {
+            "dataSource": "https://github.com/advisories/GHSA-c8m5-c952-6cm4",
+            "id": "GHSA-c8m5-c952-6cm4",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "rustls",
+            "purl": "pkg:cargo/rustls@0.23.43",
+            "type": "rust-crate",
+            "version": "0.23.43"
+          },
+          "vulnerability": {
+            "dataSource": "https://github.com/advisories/GHSA-h2v8-394m-p7vv",
+            "id": "GHSA-h2v8-394m-p7vv",
+            "severity": "Low"
+          }
+        },
+        {
+          "artifact": {
+            "name": "rustls",
+            "purl": "pkg:cargo/rustls@0.23.43",
+            "type": "rust-crate",
+            "version": "0.23.43"
+          },
+          "vulnerability": {
+            "dataSource": "https://github.com/advisories/GHSA-w44r-93j7-qv28",
+            "id": "GHSA-w44r-93j7-qv28",
+            "severity": "Low"
+          }
+        }
+      ],
+      "sbom_sha256": "1025b906192e2c79762a150b593edd2757d9f1edf6d6d4109d8a93b54657d5f0",
+      "schema": 1
+    }
+  },
+  "assessment": {
+    "result": "unreviewed",
+    "schema": 1
+  }
+}

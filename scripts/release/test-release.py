@@ -30,9 +30,12 @@ class ReleaseTests(unittest.TestCase):
                                         base='ubuntu:24.04@sha256:' + '3' * 64, transport_sha256='4' * 64),
                              support=dict(scope=['Ubuntu 24.04 x86-64'], limitations=['TD-001/002/003 open'],
                                           readiness='engineering-prerelease'), assets=[])
-        for role in ('archive', 'qualification', 'sbom-rust', 'sbom-image', 'notices', 'vulnerability-assessment'):
-            name = (f'epochgrid-0.1.0-alpha.1-candidate.{"a" * 40}-{r.TARGET}.tar.gz'
-                    if role == 'archive' else role + '.json')
+        for role, name in (
+                ('archive', f'epochgrid-0.1.0-alpha.1-candidate.{"a" * 40}-{r.TARGET}.tar.gz'),
+                ('qualification', 'qualification.json'), ('notices', 'THIRD_PARTY_NOTICES'),
+                ('build-manifest', 'BUILD.json'), ('vulnerability-assessment', 'vulnerability-assessment.json'),
+                ('sbom-rust', 'rust.spdx.json'), ('sbom-image', 'image.spdx.json'),
+                ('scan', 'rust-vulnerabilities.json'), ('scan', 'image-vulnerabilities.json')):
             path = self.root / name
             path.write_text('fixture ' + role)
             self.manifest['assets'].append(dict(name=name, role=role, size=path.stat().st_size,

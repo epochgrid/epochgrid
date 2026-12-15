@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 from artifact import BINS, digest, verify
-from evidence import SUITES, qualifications
+from evidence import verify_release_evidence
 from inventory import validate_spdx
 from release import HEX, REPOSITORY, SHA, WORKFLOW, matches, prerelease, read_json, require, validate_manifest
 
@@ -70,7 +70,8 @@ def verify_release(directory, commit, version, execute=False, distribution=False
     prerelease(version)
     manifest_path = directory / 'RELEASE.json'
     require(not manifest_path.is_symlink(), 'Linked release manifest')
-    statement = attest(manifest_path, commit, METADATA, digest(manifest_path))
+    manifest_digest = digest(manifest_path)
+    attest(manifest_path, commit, METADATA, manifest_digest)
     data = read_json(manifest_path)
     identity = data['identity']
     require(identity['repository'] == REPOSITORY and identity['repository_id'] == REPOSITORY_ID
@@ -80,35 +81,14 @@ def verify_release(directory, commit, version, execute=False, distribution=False
     require(matches(r'[1-9][0-9]*', identity['run_id']) and matches(r'[1-9][0-9]*', identity['run_attempt']),
             'Invalid release run identity')
     # Verify the run again now that its identity is read from authenticated bytes.
-    attest(manifest_path, commit, METADATA, digest(manifest_path), identity)
+    statement = attest(manifest_path, commit, METADATA, manifest_digest, identity)
+    require(digest(manifest_path) == manifest_digest, 'Manifest changed during verification')
     require(statement['predicate'] == {'identity': identity, 'kind': 'release-metadata',
                                       'policy_version': 1}, 'Release predicate mismatch')
     validate_manifest(data, identity, directory)
-    required_assets = {'BUILD.json', 'image.json', 'rust.spdx.json', 'image.spdx.json',
-                       'vulnerability-assessment.json', 'qualification-native.json', 'candidate-pull.json',
-                       *(f'qualification-bundle-{s}.json' for s in SUITES),
-                       *(f'qualification-image-{s}.json' for s in (*SUITES, 'boundary'))}
-    require(required_assets <= {x['name'] for x in data['assets']}, 'Unbound or missing release evidence')
-    run = dict(GITHUB_REPOSITORY_ID=identity['repository_id'], GITHUB_SHA=commit,
-               GITHUB_RUN_ID=identity['run_id'], GITHUB_RUN_ATTEMPT=identity['run_attempt'])
-    built = read_json(directory / 'BUILD.json')
-    image_build = read_json(directory / 'image.json')
-    qualifications(read_json(directory / 'qualification-native.json'),
-                   {s: read_json(directory / f'qualification-bundle-{s}.json') for s in SUITES},
-                   {s: read_json(directory / f'qualification-image-{s}.json') for s in (*SUITES, 'boundary')},
-                   image_build, built, identity, data['source_sha256'], run)
-    require(digest(directory / 'BUILD.json') == data['build']['manifest_sha256']
-            and image_build['image_id'] == data['image']['config_id']
-            and image_build['transport_sha256'] == data['image']['transport_sha256'], 'Evidence/payload identity differs')
-    pulled = read_json(directory / 'candidate-pull.json')
-    require(pulled['result'] == 'qualified' and pulled['registry_digest'] == data['image']['registry_digest']
-            and pulled['commit'] == commit and pulled['source_sha256'] == data['source_sha256']
-            and pulled['image_id'] == data['image']['config_id'], 'Missing or foreign registry round-trip evidence')
-    archive = next(x for x in data['assets'] if x['role'] == 'archive')
-    require(image_build['bundle_sha256'] == archive['sha256'], 'Archive/image binding differs')
+    archive = verify_release_evidence(directory, data)
     validate_spdx(read_json(directory / 'rust.spdx.json'), archive['sha256'])
     validate_spdx(read_json(directory / 'image.spdx.json'), data['image']['config_id'].removeprefix('sha256:'))
-    require(read_json(directory / 'vulnerability-assessment.json')['result'] == 'reviewed', 'Missing vulnerability decision')
     attest(directory / archive['name'], commit, PROVENANCE, archive['sha256'], identity)
     image = data['image']
     attest('oci://' + image['repository'] + '@' + image['registry_digest'], commit, PROVENANCE,
@@ -132,10 +112,13 @@ def verify_release(directory, commit, version, execute=False, distribution=False
                 and built['lock_sha256'] == data['build']['lock_sha256'], 'Verified bundle identity mismatch')
         for name in BINS:
             require(digest(bundle / 'bin' / name) == data['build']['binary_sha256'][name], 'Binary digest mismatch')
-            if execute:
-                require(subprocess.check_output([str(bundle / 'bin' / name), '--version'], text=True,
+        if execute:
+            # Keep runner credentials and tool configuration out of the payload.
+            env = {'PATH': '/usr/bin:/bin', 'HOME': str(root), 'LANG': 'C.UTF-8'}
+            for name in BINS:
+                require(subprocess.check_output([str(bundle / 'bin' / name), '--version'], text=True, env=env,
                                                 timeout=30).strip() == name + ' ' + version, 'Binary version mismatch')
-                subprocess.run([str(bundle / 'bin' / name), '--help'], check=True, timeout=30,
+                subprocess.run([str(bundle / 'bin' / name), '--help'], check=True, timeout=30, env=env,
                                stdout=subprocess.DEVNULL)
     return data
 

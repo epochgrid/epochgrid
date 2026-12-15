@@ -160,6 +160,37 @@ class EvidenceTests(unittest.TestCase):
                 self.check()
             obj[key] = old
 
+    def test_candidate_receipt_bound_to_release_run(self):
+        identity = dict(self.identity, repository_id='1360374944', run_id='123', run_attempt='2')
+        self.native['run'] = dict(GITHUB_REPOSITORY_ID=identity['repository_id'], GITHUB_SHA=identity['commit'],
+                                  GITHUB_RUN_ID='123', GITHUB_RUN_ATTEMPT='2')
+        image = dict(repository='ghcr.io/epochgrid/epochgrid', registry_digest='sha256:' + '1'*64,
+                     config_id=self.built['image_id'], transport_sha256='2'*64)
+        self.built.update(bundle_sha256='3'*64, transport_sha256=image['transport_sha256'])
+        pull = dict(tag='candidate-' + identity['commit'] + '-123-2', phase='complete', result='qualified',
+                    visibility='public', package=image['repository'], registry_digest=image['registry_digest'],
+                    commit=identity['commit'], source_sha256=self.source, image_id=image['config_id'])
+        files = {'BUILD.json': dict(self.build, components=[]), 'image.json': self.built,
+                 'qualification-native.json': self.native, 'candidate-pull.json': pull,
+                 'rust.spdx.json': {}, 'image.spdx.json': {}, 'vulnerability-assessment.json': {}}
+        for kind, reports in [('bundle', self.linux), ('image', self.images)]:
+            files.update({f'qualification-{kind}-{name}.json': report for name, report in reports.items()})
+        with tempfile.TemporaryDirectory() as tmp, patch.object(e, 'verify_assessment') as review:
+            root = Path(tmp)
+            for name, contents in files.items():
+                (root / name).write_text(json.dumps(contents))
+            archive = dict(name='archive', role='archive', sha256=self.built['bundle_sha256'])
+            data = dict(identity=identity, image=image, build=dict(manifest_sha256=e.digest(root / 'BUILD.json')),
+                        source_sha256=self.source, assets=[archive] + [dict(name=n, role='test') for n in files])
+            self.assertEqual(e.verify_release_evidence(root, data, signing=True), archive)
+            review.assert_called_once_with(root, [], signing=True)
+            for key, value in [('tag', pull['tag'][:-1] + '1'), ('phase', 'awaiting_fresh_pull'),
+                               ('visibility', 'private'), ('package', 'ghcr.io/other/image'),
+                               ('registry_digest', 'sha256:' + '4'*64), ('result', 'pushed')]:
+                (root / 'candidate-pull.json').write_text(json.dumps({**pull, key: value}))
+                with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'round-trip'):
+                    e.verify_release_evidence(root, data)
+
     def test_vulnerability_dispositions(self):
         scan = dict(descriptor=dict(name='grype', version='0.121.3', db={'status': {'valid': True}}),
                     matches=[dict(vulnerability={'id': 'CVE-1'}, artifact=dict(name='openssl', version='1'))])
@@ -171,6 +202,42 @@ class EvidenceTests(unittest.TestCase):
         review['reviewed_on'] = '2000-01-01'
         with self.assertRaises(ValueError):
             e.assessment([scan], review)
+
+    def test_recipient_reconstructs_historical_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            review = dict(schema=1, reviewer='reviewer', reviewed_on='2025-01-02',
+                          dispositions=[], native_review=[])
+            decision = dict(schema=1, result='reviewed', findings=0, review=review)
+            def save(name, value):
+                (root / name).write_text(json.dumps(value))
+            save('vulnerability-assessment.json', decision)
+            for kind in ('rust', 'image'):
+                sbom = root / (kind + '.spdx.json')
+                sbom.write_text(kind)
+                scan = dict(schema=1, sbom_sha256=e.digest(sbom), matches=[],
+                            descriptor=dict(name='grype', version='0.121.3', timestamp='2025-01-03T00:00:00Z',
+                                            db={'status': dict(valid=True, built='2025-01-01T00:00:00Z')}))
+                save(kind + '-vulnerabilities.json', scan)
+            e.verify_assessment(root, [])
+            with self.assertRaisesRegex(ValueError, 'Stale'):
+                e.verify_assessment(root, [], signing=True)
+            with self.assertRaisesRegex(ValueError, 'Native source'):
+                e.verify_assessment(root, [dict(kind='native', name='SQLite', version='1', source_sha256='a'*64)])
+            for key, value in [('findings', 1), ('result', 'unreviewed')]:
+                save('vulnerability-assessment.json', {**decision, key: value})
+                with self.assertRaises(ValueError):
+                    e.verify_assessment(root, [])
+            save('vulnerability-assessment.json', decision)
+            for key, value in [('sbom_sha256', '0'*64),
+                               ('matches', [dict(vulnerability={'id': 'CVE-1'}, artifact=dict(name='lib', version='1'))])]:
+                save('image-vulnerabilities.json', {**scan, key: value})
+                with self.assertRaises(ValueError):
+                    e.verify_assessment(root, [])
+            scan['descriptor']['db']['status']['built'] = '2024-01-01T00:00:00Z'
+            save('image-vulnerabilities.json', scan)
+            with self.assertRaisesRegex(ValueError, 'database age'):
+                e.verify_assessment(root, [])
 
     def test_spdx_schema_subject_and_relationships(self):
         data = i.spdx([dict(name='crate', version='1.2', kind='rust', usage='build', license='MIT')], 'test', 'a' * 64, 0)
@@ -263,6 +330,29 @@ class RecoveryTests(unittest.TestCase):
                 p.compare_remote_assets(self.release, {'payload': path})
         with patch.object(p, 'api', return_value=[]), self.assertRaises(ValueError):
             p.compare_remote_assets(self.release, {'payload': path}, complete=True)
+
+    def test_payload_execution_refused_in_privileged_jobs(self):
+        for job in ('publish', 'retain-distribution-proof', 'draft', 'attest', ''):
+            with self.subTest(job=job), patch.dict(os.environ, GITHUB_JOB=job), \
+                 patch('sys.argv', ['publish-release.py', 'verify', '--execute']), \
+                 self.assertRaisesRegex(ValueError, 'read-only'):
+                p.main()
+
+    def test_changed_download_rejected_before_execution(self):
+        directory = self.root / 'assets'
+        directory.mkdir()
+        path = directory / 'RELEASE.json'
+        path.write_text('{}')
+        remote = dict(name=path.name, state='uploaded', size=2, digest='sha256:' + p.digest(path))
+        with patch.object(p, 'release_state', return_value=self.release), \
+             patch.object(p, 'assets', return_value={path.name: path}), \
+             patch.object(p, 'api', return_value=[remote]) as listing, \
+             patch.object(p, 'download_asset', side_effect=lambda _, dest: dest.write_text('[]')), \
+             patch.object(p.consumer, 'verify_release') as verify:
+            with self.assertRaisesRegex(ValueError, 'Downloaded release asset differs'):
+                p.retrieve(directory, self.data, execute=True)
+            listing.assert_called_once()
+            verify.assert_not_called()
 
     def test_lost_tag_response_does_not_continue(self):
         with patch.object(p, 'release_state', return_value=None), patch.object(p, 'tag_state', return_value=None), \

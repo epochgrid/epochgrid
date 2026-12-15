@@ -5,11 +5,13 @@ use crate::{
     wire::{self, Body, DeviceRegistration},
 };
 use anyhow::{Context, Result, anyhow, ensure};
+use async_nats::jetstream::context::PublishErrorKind;
 use futures_util::StreamExt;
 use openmls::prelude::tls_codec::Deserialize as _;
 use openmls::prelude::*;
 use openmls_traits::OpenMlsProvider;
 use rusqlite::OptionalExtension;
+use std::sync::atomic::Ordering;
 
 impl IdentityStore {
     pub(crate) fn queue(&self, subject: &str, payload: &[u8]) -> Result<()> {
@@ -163,6 +165,29 @@ impl IdentityStore {
     }
 }
 pub async fn flush_outbox(store: &IdentityStore, client: &async_nats::Client) -> Result<()> {
+    // A lease can end after JetStream stores a message but before its ACK
+    // reaches this connection. Replay only after admission on a new connection.
+    // Recheck revocations and reload unsent rows, retaining ciphertext and IDs.
+    match flush_once(store, client, true).await? {
+        FlushOutcome::Complete => Ok(()),
+        FlushOutcome::LostAck => flush_once(store, client, false).await.map(|_| ()),
+    }
+}
+
+enum FlushOutcome {
+    Complete,
+    LostAck,
+}
+
+fn lost_ack_after_reconnect(kind: PublishErrorKind, before: u64, after: u64) -> bool {
+    kind == PublishErrorKind::TimedOut && after > before
+}
+
+async fn flush_once(
+    store: &IdentityStore,
+    client: &async_nats::Client,
+    allow_replay: bool,
+) -> Result<FlushOutcome> {
     let snapshot = crate::transparency::audit(client, store).await?;
     ensure!(
         !store.is_revoked(&store.nkey()?.public_key())?,
@@ -210,10 +235,26 @@ pub async fn flush_outbox(store: &IdentityStore, client: &async_nats::Client) ->
                 "Nats-Msg-Id",
                 format!("{}:{id}", store.nkey()?.public_key()),
             );
-            let ack = js
+            let stats = client.statistics();
+            let before = stats.connects.load(Ordering::Relaxed);
+            let pending = js
                 .publish_with_headers(subject, headers, payload.clone().into())
-                .await?
                 .await?;
+            let ack = match pending.await {
+                Ok(ack) => ack,
+                Err(error)
+                    if allow_replay
+                        && lost_ack_after_reconnect(
+                            error.kind(),
+                            before,
+                            stats.connects.load(Ordering::Relaxed),
+                        )
+                        && store.dynamic_authorization()? =>
+                {
+                    return Ok(FlushOutcome::LostAck);
+                }
+                Err(error) => return Err(error.into()),
+            };
             store.transaction(|| {
             store.connection.execute("UPDATE outbox SET sent=1 WHERE id=?1", [id])?;
             if ack.stream == "CHAT" {
@@ -223,7 +264,7 @@ pub async fn flush_outbox(store: &IdentityStore, client: &async_nats::Client) ->
         })?;
         }
     }
-    Ok(())
+    Ok(FlushOutcome::Complete)
 }
 pub async fn invite(
     store: &IdentityStore,
@@ -286,6 +327,18 @@ pub async fn join_next(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ack_recovery_requires_timeout_and_new_admission() {
+        assert!(lost_ack_after_reconnect(PublishErrorKind::TimedOut, 1, 2));
+        assert!(!lost_ack_after_reconnect(PublishErrorKind::TimedOut, 1, 1));
+        assert!(!lost_ack_after_reconnect(PublishErrorKind::Other, 1, 2));
+        assert!(!lost_ack_after_reconnect(
+            PublishErrorKind::StreamNotFound,
+            1,
+            2
+        ));
+    }
+
     #[test]
     fn welcome_authentication_rollback_and_retry() -> Result<()> {
         let a = tempfile::tempdir()?;
