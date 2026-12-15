@@ -14,6 +14,7 @@
   "AQ-STATE-01": ["epochgrid_core", "database::tests::wrong_binding_corruption_and_plaintext_are_rejected_without_data_changes"],
   "AQ-CAPACITY-01": ["epochgrid_core", "capacity::integration_tests::pending_byte_boundary_recovery_reserve_and_sqlite_full_preserve_state"],
   "AQ-AUDIT-01": ["epochgrid_core", "audit::tests::activation_policy_and_revocation_under_write_failure"],
+  "AQ-AUDIT-03": ["epochgrid_core", "audit::tests::admission_audit_serializes_before_reading_sequence"],
   "AQ-AUDIT-02": ["epochgrid_core", "audit::tests::incomplete_effect_survives_restart_and_denials_are_bounded"],
   "AQ-DIAGNOSTICS-01": ["epochgrid-service", "roles::tests::diagnostics_are_bounded_private_and_do_not_renew_the_lease"],
   "AQ-CONFIDENTIALITY-01": ["epochgrid_core", "database::tests::encrypted_pages_wal_journal_restart_and_independent_keys"],

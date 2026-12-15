@@ -10,9 +10,9 @@ TD-001/002/003. No risk disposition or narrower support scope is accepted here.
 The plan remains viable. Milestone 34 supplies exact-byte bundle/image qualification,
 source-bound native executables, bounded runners, qualification receipts and a
 strict aggregate job gate. Reuse those mechanisms; signing and vulnerability scans
-cannot qualify runtime behavior. Its pending protected environment, candidate
-transport, vulnerability review and publication gates do not prevent local work
-or qualification of unpublished candidates. No publication is part of this work.
+cannot qualify runtime behavior. The [engineering.2 run](https://github.com/epochgrid/epochgrid/actions/runs/49672204618)
+verified distribution at `5215927`. Its reports predate AQ-RUNTIME-01 and
+cannot establish that check or count toward the prospective sample.
 
 Keep the proposed five independent first-attempt cold hosted runs, subject to
 review before execution. The initial local runs below are diagnostics on Ubuntu
@@ -25,7 +25,7 @@ sample. TD-002 remains open. Both short-lease gates are active again.
 The [plan's bounded acceptance rules](milestone-35-plan.md#bounded-alpha-acceptance)
 own the stopping criterion. Qualify named invariants with representative hostile
 inputs and recovery schedules. Do not promise all-scenario resistance or make every
-possible test expansion an alpha gate. The 30 unit cases remain required but are
+possible test expansion an alpha gate. The 31 unit cases remain required but are
 not the final acceptance manifest; inventory the required gaps before freezing it.
 
 | Work class | Alpha obligation | Stopping rule |
@@ -78,6 +78,7 @@ an assertion failure, timeout or fixture failure is not an expected rejection.
 | AQ-CAPACITY-01 | Capacity exhaustion; pending bytes and SQLite full injection | Preserve accepted state and recovery reserve; explicit rejection |
 | AQ-AUDIT-01 | Storage failure during activation/policy/revocation | Atomic state/audit behavior; no unaudited grant broadening |
 | AQ-AUDIT-02 | Interrupted effect recording; reopen registry and flood denials | Pending evidence survives restart; denial storage stays bounded |
+| AQ-AUDIT-03 | Competing WAL writer during admission | Serialize before reading the audit sequence, commit both events exactly once and reject persistent contention without partial evidence |
 | AQ-DIAGNOSTICS-01 | Status requester; slow/unauthorized reader and status traffic | Private bounded reports; status never renews worker lease |
 | AQ-CONFIDENTIALITY-01 | Stopped-file observer; synthetic markers in encrypted pages/WAL/journal | No plaintext markers; independent keys and restart behavior preserved |
 | AQ-RECOVERY-01 | Process crash at existing test-only barriers | Invitation, ratchets, transcript and device lock recover without stale-state rollback |
@@ -113,6 +114,22 @@ Retain the existing integration commands, each after `verify.sh build`:
 | AQ-DELIVERY-02: lost ACK | `./scripts/dev/verify.sh nats-security AQ-DELIVERY-02` | 180s case; reuses `durable_history_offline_ack_recovery_and_server_restart`: durable staging before deliberately omitted ACK, reopen/redelivery, no duplicate decryption and no pending ACK |
 | Locked/unavailable Secret Service | `./scripts/dev/verify.sh secrets` | Independently bounded 30/60/120s cases; actual keyring boundary |
 | AQ-TLS-02: production TLS trust | `./scripts/dev/verify.sh nats-security AQ-TLS-02` | Existing production TLS case with explicit expiry and discovered-peer alerts, CA/name checks, rotation and TLS-first restart. The workflow has a 120s inner deadline |
+
+### AQ-RUNTIME-01 — consumed invitation replay
+
+Each of the four BYO commands above invokes the selected client again
+with Alice's spent invitation on a fresh home and second device. Require
+a nonzero exit, a distinct key, an explicit TLS broker authorization denial
+for the replay pair, no new registration or authorization, and continued
+original-key access and retry eligibility. Check captured CLI output and
+the service log at that point for the exact token. The subsequent exchange
+checks live access. A timeout alone cannot satisfy the broker assertion.
+
+Run this same assertion through the extracted bundle and image matrices.
+Look for `AQ-RUNTIME-01 passed` and require the enclosing case to pass.
+Pair with AQ-ENROLL-01/02 for native state and concurrent redemption.
+The existing worker shutdown and role isolation checks remain required.
+This token check does not cover other sensitive values or broker storage.
 
 AQ-TLS-02 and AQ-DELIVERY-01/02 are required by retained-NATS discovery. Removing
 any case fails the partition check. Each executes once in the ordinary NATS gate.

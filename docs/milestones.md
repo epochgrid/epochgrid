@@ -1,11 +1,11 @@
 # Roadmap and deployment status
 
-Status reviewed against `main` at `47f3f60` (PR #36) on 2026-12-15.
+Status reviewed against `main` at `5215927` (PR #39) on 2026-12-15.
 This is the single current project-status and delivery-plan index. Merged means
 present in main; it does not imply production readiness or a qualified release.
 GHCR is public. On 2026-12-15 the anonymous manifest for the original candidate
 matched its [archived digest and image ID](archive/milestone-33-ghcr.json).
-These unsigned engineering candidates are not releases. No alpha is published.
+The signed engineering prerelease is available below. No alpha is published.
 
 ## Current delivery
 
@@ -21,8 +21,8 @@ These unsigned engineering candidates are not releases. No alpha is published.
 | 31 — audit evidence | Merged, PR #26 | [Encrypted authority audit, export and explicit retention](operator/audit.md) |
 | 32 — Linux bundles | Merged, PR #27 | [Verified candidates and extracted-binary qualification](operator/linux-artifacts.md); no release publication |
 | 33 — runtime image | Merged, PR #28; hosted PR CI passed | Verified-bundle image, separate-role boundary and full image matrix; [private GHCR round trip passed](archive/milestone-33-ghcr.json) |
-| 34 — release publication and supply chain | [Rehearsal](archive/m34-rehearsal-47f3f60.json) and separate [public GHCR round trip](archive/m34-public-ghcr-47f3f60.json) passed on `47f3f60` | [Plan](milestone-34-plan.md), [release operations](operator/releases.md); rehearsal, provenance, SPDX/scanning, consumer policy, protected publication and recovery code present. Protected environment and immutable releases configured. Public reads verified. Automated hosted scan review passed. Settings credential and signed distribution proof remain outstanding |
-| 35 — adversarial qualification | Checkpoints merged through PR #36; acceptance and scope review pending | [Plan](milestone-35-plan.md), [qualification register](adversarial-qualification.md): 30 required security regressions, concurrent redemption/hostile IPC tests and seeded wire campaign; broader fault coverage, TD-002 repeated validation and cold hosted/artifact evidence remain outstanding |
+| 34 — release publication and supply chain | [Engineering.2 published](https://github.com/epochgrid/epochgrid/releases/tag/v0.1.0-engineering.2) from `5215927` | [Hosted proof](https://github.com/epochgrid/epochgrid/actions/runs/49672204618) covers immutable distribution, provenance, SPDX, scanning and independent download verification. See [release operations](operator/releases.md). |
+| 35 — adversarial qualification | Checkpoints merged through PR #38; acceptance and scope review pending | [Plan](milestone-35-plan.md), [qualification register](adversarial-qualification.md): 31 required unit security regressions, concurrent redemption/hostile IPC tests and seeded wire campaign; broader fault coverage, TD-002 repeated validation and cold hosted/artifact evidence remain outstanding |
 | 36 — protocol/configuration freeze | [Wire and IPC fixtures](compatibility.md) in progress, freeze pending | [Plan](milestone-36-plan.md): independent version contracts, fixed fixtures, explicit compatibility/upgrade matrix and hosted freeze evidence |
 | 37 — first-run experience | [Walkthrough](operator/first-run.md) drafted, [acceptance](milestone-37-plan.md) pending | Repeatable setup and actionable recovery without bypassing security prerequisites |
 | 38 — operator documentation set | [Plan proposed](milestone-38-plan.md) | Validate the supported install, operate, upgrade, backup/recovery and removal procedures end to end |
@@ -53,10 +53,8 @@ publishing an artifact finishes alpha qualification.
 
 1. Preserve the qualified deployment boundaries during promotion. Keep current
    Secret Service, SQLCipher, peer-UID isolation and operator-owned NATS boundaries.
-2. Complete milestone 34's hosted promotion/verification acceptance using the qualified
-   bundle and image, after implementation review. Bind artifacts to the selected release revision;
-   do not relabel PR merge-candidate bytes as a different commit. Candidate transport
-   is not a signed release.
+2. Keep qualification evidence bound to the selected revision. Repeat affected
+   checks on the alpha candidate, including any new adversarial assertions.
 3. Resolve or explicitly disposition release blockers through adversarial coverage
    and compatibility decisions (35–36). Dynamic Object Store permissions and
    short-lease dynamic messaging remain unqualified; a narrower release must say so.
