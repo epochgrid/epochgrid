@@ -11,8 +11,11 @@ The workspace prerelease version, Cargo lockfile, binaries, bundle and image mus
 agree. Version changes are reviewed source changes; promotion never stamps or
 rebuilds binaries. The initial version is `0.1.0-engineering.1`. The [2026-12-14 hosted rehearsal](../archive/milestone-34-hosted-rehearsal.json)
 for `8fa046d` recorded 22 Rust/native matches and 34 combined image matches.
-Both include the same critical SQLite match. These findings require review,
-including applicability to the vendored native sources. The [earlier local scan](../archive/milestone-34-local-scan.json)
+Those counts predate the scratch runtime and SQLCipher updates. The
+[current source review](../release-review.json) records automated applicability
+decisions for SQLite 3.54.1 and the native source digests. Compare fresh hosted
+scans and source hashes before publication. Do not roll the date forward
+without reassessment. The [earlier local scan](../archive/milestone-34-local-scan.json)
 applies only to its own build. No stable release,
 `latest`, moving major/minor alias or alternative platform is supported.
 

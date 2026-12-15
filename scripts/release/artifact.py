@@ -90,7 +90,7 @@ def licenses(metadata, compiled):
     """Use the actual compiler-artifact graph, including build tools conservatively."""
     overrides = json.loads((ROOT / 'scripts/release/licenses/overrides.json').read_text())
     chunks = ['Third-party notices for the locked compiled dependency graph.\n'
-              'Includes build dependencies conservatively. openmls_sqlite_storage 0.3.0 has a manifest patch for rusqlite 0.39.\n'
+              'Includes build dependencies conservatively. openmls_sqlite_storage 0.3.0 has a manifest patch for rusqlite 0.43 and refinery 0.10.\n'
               'Exact crate source archives: https://static.crates.io/crates/NAME/NAME-VERSION.crate\n']
     for package in sorted(metadata['packages'], key=lambda p: (p['name'], p['version'])):
         if package['id'] not in compiled or package['id'] in metadata['workspace_members']:
@@ -100,6 +100,8 @@ def licenses(metadata, compiled):
                    'BSL-1.0', 'MPL-2.0', 'Unicode-3.0', 'Unlicense', 'Zlib',
                    'LLVM-exception', 'AND', 'OR', 'WITH'}
         tokens = set(re.findall(r'[A-Za-z0-9.-]+', package['license'] or ''))
+        if name == 'sqlcipher-src' and package['license'] == 'MIT AND BSD-3-Clause AND blessing AND WTFPL':
+            allowed.update({'blessing', 'WTFPL'})
         if not tokens or tokens - allowed:
             raise ValueError(f'Unknown license: {name} {version}')
         directory = Path(package['manifest_path']).parent
@@ -120,7 +122,7 @@ def licenses(metadata, compiled):
             chunks.append(f'\n--- {entry["source"]} ---\n' + file.read_text())
     # These native license texts must survive future dependency/feature changes.
     text = '\n'.join(chunks)
-    for required in ('sqlcipher/LICENSE', 'openssl/LICENSE.txt', 'LICENSE-BoringSSL'):
+    for required in ('sqlcipher/LICENSE-sqlcipher', 'openssl/LICENSE.txt', 'LICENSE-BoringSSL'):
         if required not in text:
             raise ValueError(f'Missing bundled native notice: {required}')
     return text
