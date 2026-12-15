@@ -15,7 +15,7 @@ import time
 import uuid
 
 from artifact import ROOT, output, source, write_json
-from image import check_identity
+from image import check_identity, image_manifest
 
 
 def docker(*args, check=True, timeout=30):
@@ -43,9 +43,7 @@ def prove(args):
         root = Path(temporary)
         fixture = ROOT / 'scripts/release/image-fixture.py'
         try:
-            data = json.loads(docker('run', '--rm', '--network', 'none', '--read-only',
-                              '--cap-drop=ALL', '--security-opt=no-new-privileges',
-                              '--entrypoint', '/bin/cat', image, '/usr/share/epochgrid/BUILD.json').stdout)
+            data = json.loads(image_manifest(image))
             check_identity(data, True)
             report.update(commit=data['commit'], source_sha256=data['source_sha256'])
             # Retain the M32 root-owned/public-fixture regression in this runner.
@@ -94,8 +92,10 @@ def prove(args):
                               '--home', '/state', '--server', 'tls://broker:4222', *command,
                               check=check, timeout=30)
 
+            # Mount probes use the fixture with the same UID and mount policy.
+            # Application operations always run in the exact candidate image.
             def read(role, path):
-                return docker('run', '--rm', *base(role), '--entrypoint', '/bin/cat', image, path).stdout
+                return docker('run', '--rm', *base(role), '--entrypoint', '/bin/cat', helper, path).stdout
 
             report['phase'] = 'initialize'
             app('authority', 'auth-init', '--replicas', '1')
@@ -128,8 +128,8 @@ def prove(args):
                 if denied.returncode != 1 or denied.stdout:
                     raise RuntimeError('Worker keyring exposed an authority credential')
             for path in ('/state/auth.json', '/state/auth.sqlite'):
-                denied = docker('run', '--rm', *base('control'), '--entrypoint', '/bin/cat', image, path, check=False)
-                if denied.returncode == 0 or denied.stdout:
+                denied = docker('run', '--rm', *base('control'), '--entrypoint', '/bin/cat', helper, path, check=False)
+                if denied.returncode != 1 or denied.stdout or b'No such file or directory' not in denied.stderr:
                     raise RuntimeError('Authority state entered control container')
             report['checks'].append('independent_keyrings_and_private_authority_state')
 
@@ -197,9 +197,9 @@ def prove(args):
             # The peer-credential handshake and status calls above exercise actual
             # cross-container kernel UIDs. The worker mount cannot replace sockets.
             for path in ('/eg-ipc/control.sock', '/eg-ipc/control.sock.status'):
-                denied = docker('run', '--rm', *base('control'), '--entrypoint', '/bin/rm', image, path, check=False)
-                if denied.returncode == 0:
-                    raise RuntimeError('Control replaced authority socket')
+                denied = docker('run', '--rm', *base('control'), '--entrypoint', '/bin/rm', helper, path, check=False)
+                if denied.returncode != 1 or b'Read-only file system' not in denied.stderr:
+                    raise RuntimeError('Control socket mount did not reject writes as read-only')
             denied = app('control', 'status', '--role', 'control', '--format', 'json', uid=21003, check=False)
             if denied.returncode == 0:
                 raise RuntimeError('Unrelated UID received role diagnostics')
@@ -234,7 +234,7 @@ def prove(args):
             if output('docker', 'inspect', '--format', '{{.State.ExitCode}}', authority) != '0':
                 raise RuntimeError('Authority did not exit cleanly on Docker stop')
             for path in ('/eg-ipc/control.sock', '/eg-ipc/control.sock.status'):
-                docker('run', '--rm', *base('authority'), '--entrypoint', '/usr/bin/test', image, '!', '-e', path)
+                docker('run', '--rm', *base('authority'), '--entrypoint', '/usr/bin/test', helper, '!', '-e', path)
             docker('rm', authority)
             containers.remove(authority)
             authority = start('authority')

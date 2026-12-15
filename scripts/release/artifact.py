@@ -44,7 +44,7 @@ def source():
     names = output('git', 'ls-files', '-c', '-o', '--exclude-standard', '-z').split('\0')
     value = hashlib.sha256()
     for name in sorted(set(filter(None, names))):
-        if not (name.startswith(('crates/', 'scripts/', '.cargo/', '.github/')) or
+        if not (name.startswith(('crates/', 'vendor/', 'scripts/', '.cargo/', '.github/')) or
                 name in ('Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'LICENSE')):
             continue
         path = ROOT / name
@@ -90,7 +90,7 @@ def licenses(metadata, compiled):
     """Use the actual compiler-artifact graph, including build tools conservatively."""
     overrides = json.loads((ROOT / 'scripts/release/licenses/overrides.json').read_text())
     chunks = ['Third-party notices for the locked compiled dependency graph.\n'
-              'Includes build dependencies conservatively. Dependencies are unmodified.\n'
+              'Includes build dependencies conservatively. openmls_sqlite_storage 0.3.0 has a manifest patch for rusqlite 0.39.\n'
               'Exact crate source archives: https://static.crates.io/crates/NAME/NAME-VERSION.crate\n']
     for package in sorted(metadata['packages'], key=lambda p: (p['name'], p['version'])):
         if package['id'] not in compiled or package['id'] in metadata['workspace_members']:

@@ -48,6 +48,8 @@ def compiled_inventory(metadata, compiled):
                            license=package['license'] or 'NOASSERTION',
                            source=package['source'], features=sorted(nodes[identifier]['features'])))
         directory = Path(package['manifest_path']).parent
+        if name == 'openmls_sqlite_storage' and package['source'] is None:
+            result[-1].update(source='vendor/openmls_sqlite_storage', source_sha256=tree_digest(directory))
         if name == 'libsqlite3-sys':
             sql = (directory / 'sqlcipher/sqlite3.c').read_text()
             for component, pattern in [('SQLCipher', r'#define CIPHER_VERSION_NUMBER ([0-9.]+)'),

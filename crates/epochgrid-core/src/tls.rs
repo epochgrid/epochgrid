@@ -126,6 +126,7 @@ impl TlsConfig {
             MinimumVersion::Tls13 => &[&rustls::version::TLS13],
         };
         Ok(rustls::ClientConfig::builder_with_provider(Arc::new(
+            #[allow(deprecated, reason = "Explicit ring provider for the reviewed TLS profile, without post-quantum groups")]
             rustls::crypto::ring::default_provider(),
         ))
         .with_protocol_versions(versions)?

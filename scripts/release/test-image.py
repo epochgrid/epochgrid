@@ -58,15 +58,24 @@ class ImageTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 image.build(args)
 
+    def test_inventory_requires_exact_runtime_packages(self):
+        for raw in (b'', b'libc6=2.39', b'ca-certificates=1\nlibc6=2\nlibgcc-s1=',
+                    b'ca-certificates=1\nlibc6=2\nlibgcc-s1=3\napt=1'):
+            with self.assertRaises(ValueError):
+                image.parse_inventory(raw)
+
     def test_saved_layers_reject_deleted_private_inputs_and_corruption(self):
         data = dict(commit='a' * 40, version='0.1.0')
-        for forbidden in (None, 'state/credentials.json', 'usr/bin/sudo', 'root/.cargo/config.toml'):
+        for forbidden in (None, 'bin/sh', 'usr/bin/apt', 'usr/bin/dpkg', 'state/credentials.json', 'usr/bin/sudo', 'root/.cargo/config.toml'):
             with self.subTest(forbidden=forbidden), tempfile.TemporaryDirectory() as temporary:
                 layer = io.BytesIO()
                 with tarfile.open(fileobj=layer, mode='w') as tar:
-                    member = tarfile.TarInfo(forbidden or 'usr/share/doc/base-files/copyright')
-                    member.size = 4
-                    tar.addfile(member, io.BytesIO(b'test'))
+                    for name in sorted(image.RUNTIME_FILES) + ([forbidden] if forbidden else []):
+                        member = tarfile.TarInfo(name)
+                        value = (b'ca-certificates=2024\nlibc6=2.39-0ubuntu8.13\nlibgcc-s1=14.2~24.04\n'
+                                 if name == image.INVENTORY else b'test')
+                        member.size = len(value)
+                        tar.addfile(member, io.BytesIO(value))
                 payload = layer.getvalue()
                 config = dict(os='linux', architecture='amd64', rootfs=dict(diff_ids=[
                     'sha256:' + hashlib.sha256(payload).hexdigest()]), config=dict(

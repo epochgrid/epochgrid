@@ -167,7 +167,10 @@ def main():
         if sys.argv[1] == '--fixture-kill':
             call('kill', '--signal', 'KILL', name, check=False)
             return 0
-        result = call('exec', name, '/bin/cat', '/proc/1/status')
+        # Read PID 1 from a disposable observer. No test utilities ship in the runtime.
+        result = call('run', '--rm', '--network', 'none', '--read-only', '--cap-drop=ALL',
+                      '--security-opt=no-new-privileges', '--pid', 'container:' + name,
+                      '--entrypoint', '/bin/cat', config['fixture'], '/proc/1/status')
         sys.stdout.buffer.write(result.stdout)
         return 0
     return run(sys.argv[1:], config)
