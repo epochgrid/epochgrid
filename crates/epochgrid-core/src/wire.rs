@@ -253,3 +253,6 @@ impl std::fmt::Debug for EnrollmentToken {
         f.write_str("[REDACTED]")
     }
 }
+
+#[cfg(test)]
+mod compatibility;

@@ -1,6 +1,35 @@
 # Working handoff
 
-## 2026-12-15 — alpha remediation
+## 2026-12-15 — public candidate verified
+
+[PR #36](https://github.com/epochgrid/epochgrid/pull/36) merged as `47f3f60`
+after all 26 checks passed. The Linux operator fixture now waits for local
+IPC readiness before online validation. Three local operator runs passed.
+The CI environment is built once and checked before each import.
+
+Two independent first attempts on that revision passed.
+
+- [Rehearsal](https://github.com/epochgrid/epochgrid/actions/runs/49616315845)
+  produced a [proposal and scan record](docs/archive/m34-rehearsal-47f3f60.json).
+  Local verification checked all 22 assets, suite identities, checksums and
+  review binding. Four distinct SQLite matches appeared in both scans
+  (two High and two Medium). Automated review classified each as unaffected.
+  No risk exception was granted.
+- [GHCR](https://github.com/epochgrid/epochgrid/actions/runs/49616319345)
+  pushed and verified a [public candidate](docs/archive/m34-public-ghcr-47f3f60.json).
+  Anonymous tag and digest retrieval, config and all layer hashes passed.
+  The two workflows built separate images with different configuration IDs.
+  Do not attach rehearsal evidence to the public candidate.
+
+No signed release exists. Requalify the selected release revision. Follow
+[release operations](docs/operator/releases.md) for the short-lived settings
+credential, protected promotion, attestations and independent consumer proof.
+Keep M35 cold sampling and scope review open. The [compatibility inventory](docs/compatibility.md)
+and [first run](docs/operator/first-run.md) need freeze and operator acceptance.
+GitHub also warned about Node 20 artifact actions running under Node 24.
+Review upstream pins before future runner changes.
+
+## Earlier checkpoint — alpha remediation
 
 [PR #34](https://github.com/epochgrid/epochgrid/pull/34) passed CI and
 [rehearsal](https://github.com/epochgrid/epochgrid/actions/runs/49454532957).

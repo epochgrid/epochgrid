@@ -1,0 +1,14 @@
+[
+  {"operation":"ready"},
+  {"operation":"heartbeat"},
+  {"operation":"request","subject":"epochgrid.v1.identity.lookup","payload":[1,3,1,97,1,98]},
+  {"operation":"response","payload":[1,5]},
+  {"operation":"inspect"},
+  {"operation":"status","reconciled":true,"worker_live":false},
+  {"operation":"diagnose","version":1},
+  {"operation":"diagnostic","report":{
+    "version":1,"role":"authority","readiness":"unknown","reasons":["observation_timeout"],
+    "instance":null,"uptime_ms":null,"observations":null,
+    "coverage":{"broker_resources":false,"worker_network":false,"keyring":false,"physical_capacity":false,"audit_trail":false}
+  }}
+]

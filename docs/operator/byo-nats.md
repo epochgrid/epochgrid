@@ -1,9 +1,10 @@
 # Bring your own NATS — milestone 26 contract
 
 This contract defines the NATS integration being qualified for EpochGrid. It does
-not certify the whole application for production: TD-001/TD-002 remain open,
-dynamic attachments are not supported, and deployment tooling, backend privilege
-separation and operational limits remain later milestones.
+not certify production readiness. Use [separate backend roles](../backend-role-contract.md)
+and enforce the [resource contract](../deployment-resource-contract.md).
+Dynamic attachments are excluded from alpha. See the [first-run walkthrough](first-run.md)
+and [remaining qualification work](../technical-debt.md).
 
 ## Qualification matrix
 

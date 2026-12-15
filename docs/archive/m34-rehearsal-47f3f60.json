@@ -1,0 +1,412 @@
+{
+  "recorded_on": "2026-12-15",
+  "note": "Automated rehearsal checks only. No signature or risk acceptance.",
+  "proposal_sha256": "ee9b11ebe6c4da71c32ca3600dde87a5ec78b8945892b4d0945cd2ef9f08bb22",
+  "proposal": {
+    "assets": [
+      {
+        "name": "epochgrid-0.1.0-engineering.1-candidate.47f3f60c60041c442cb27c0b5d2bc5b5806e8dc5-x86_64-unknown-linux-gnu.tar.gz",
+        "role": "archive",
+        "sha256": "30aeeaf397665f58f56d9119846f853e7958bd34d70747fdcf5e4b0512648f92",
+        "size": 19219487
+      },
+      {
+        "name": "SHA256SUMS",
+        "role": "checksums",
+        "sha256": "8c48210c45de64528c48e4dcb116ea8ca4d02d24f1d6050269f8b290a3934c41",
+        "size": 179
+      },
+      {
+        "name": "BUILD.json",
+        "role": "build-manifest",
+        "sha256": "836a50e3062847ca3b2ea1e036ee49eeb8f5508179fa0dec433c8d907e2c1d6d",
+        "size": 118683
+      },
+      {
+        "name": "THIRD_PARTY_NOTICES",
+        "role": "notices",
+        "sha256": "12b5a4d9691a3916af57059458b37bc09ef7e9ce8d341116005fd4008fb95ac2",
+        "size": 3332614
+      },
+      {
+        "name": "image.json",
+        "role": "image-build",
+        "sha256": "76d69b25ec6e849e22d71ee6f9861a92bcaf22fd5b81fbced56f0d6029fdba7d",
+        "size": 1423
+      },
+      {
+        "name": "qualification-native.json",
+        "role": "qualification",
+        "sha256": "e8dd79f2ad611f0c148afa352f6cdc70c558ec7fa02bd2eaf9242b0f03877786",
+        "size": 843
+      },
+      {
+        "name": "qualification-bundle-smoke.json",
+        "role": "qualification",
+        "sha256": "2322693a02afc0bcae1950346e9a718660299f562f909011e7ecdc6184122642",
+        "size": 494
+      },
+      {
+        "name": "qualification-bundle-configuration_standalone.json",
+        "role": "qualification",
+        "sha256": "c519cc47a010e3437ec922092abd2747d309fa79e03ddabe0f360ea22b7e97e9",
+        "size": 513
+      },
+      {
+        "name": "qualification-bundle-configuration_cluster.json",
+        "role": "qualification",
+        "sha256": "8d22c53a48607e53a7b925c29eeff125cd0a986d04b85dcdb3599ee8e4b5756b",
+        "size": 510
+      },
+      {
+        "name": "qualification-bundle-operator_jwt_standalone.json",
+        "role": "qualification",
+        "sha256": "9fa174b8aea4b60598f268aff49c5979b5486f49d6a78f6ad2155273aa8355c9",
+        "size": 512
+      },
+      {
+        "name": "qualification-bundle-operator_jwt_cluster.json",
+        "role": "qualification",
+        "sha256": "c00bab412b88b7d27f44b0c97d1837e8398bd0b693517b3ca704af79c25745da",
+        "size": 509
+      },
+      {
+        "name": "qualification-image-smoke.json",
+        "role": "qualification",
+        "sha256": "d3aea3c40a358eaa2e96d38dc3533c8f8ebcc370774c35c331bfc33be4a8757c",
+        "size": 535
+      },
+      {
+        "name": "qualification-image-configuration_standalone.json",
+        "role": "qualification",
+        "sha256": "ec582d25263826e333d27f2b40cfb1fa53375915279aadec956e6ad36dbe18f7",
+        "size": 553
+      },
+      {
+        "name": "qualification-image-configuration_cluster.json",
+        "role": "qualification",
+        "sha256": "1b617fb48bc4d7c94bdfe458a76cd02d5af97992a07b8f24d0c2bd0dd4d94aac",
+        "size": 550
+      },
+      {
+        "name": "qualification-image-operator_jwt_standalone.json",
+        "role": "qualification",
+        "sha256": "62dbd35863a23c276e869097c10e9d88ae9ed81488cad2a503a999a2921df911",
+        "size": 553
+      },
+      {
+        "name": "qualification-image-operator_jwt_cluster.json",
+        "role": "qualification",
+        "sha256": "f216d2ea7b911d680fbf5294fdd0deef2b838e1e3d51e9b7cb521c5ba6f9ded0",
+        "size": 551
+      },
+      {
+        "name": "qualification-image-boundary.json",
+        "role": "qualification",
+        "sha256": "b34599f7b2785bb4df7dc8c98230eda7073c7edfc8555635e84f52a0b3fad741",
+        "size": 876
+      },
+      {
+        "name": "rust.spdx.json",
+        "role": "sbom-rust",
+        "sha256": "c9b703dc38d4c1aefd05fc9cd54acc595f36432c3f09090e0b9c8a7b9614db49",
+        "size": 331519
+      },
+      {
+        "name": "image.spdx.json",
+        "role": "sbom-image",
+        "sha256": "65c899b7afb6546c23af99f9a499db47a66a7f6d6a19819541eecc3e75d12358",
+        "size": 281932
+      },
+      {
+        "name": "rust-vulnerabilities.json",
+        "role": "scan",
+        "sha256": "6a178298b800be80f8dcc03857d20506cfebd4db2e183458ecb5f9d7be5bb306",
+        "size": 1650
+      },
+      {
+        "name": "image-vulnerabilities.json",
+        "role": "scan",
+        "sha256": "6265a4f201792052400f5a3a9e9ac58298f891cf7828a98a10f1beb4213294bc",
+        "size": 1650
+      },
+      {
+        "name": "vulnerability-assessment.json",
+        "role": "vulnerability-assessment",
+        "sha256": "5a21858ab5d177d2b5b54d08b3daeb742502ea4b5c26f5a866853fa1a0168647",
+        "size": 3504
+      }
+    ],
+    "build": {
+      "binary_sha256": {
+        "epochgrid": "1a376a4704fcd868704796d6d193440d39f4fecf82a961cdedc745fbf242d1a2",
+        "epochgrid-service": "4c1bf55689f1f5c8076c08f1c1416e5a0577b075e20373640813989d0578eb2d"
+      },
+      "lock_sha256": "712137e9bd881736c825ac26572c5194daef91b35c936f1f37cbd14710433171",
+      "manifest_sha256": "836a50e3062847ca3b2ea1e036ee49eeb8f5508179fa0dec433c8d907e2c1d6d"
+    },
+    "identity": {
+      "commit": "47f3f60c60041c442cb27c0b5d2bc5b5806e8dc5",
+      "repository": "epochgrid/epochgrid",
+      "repository_id": "1360374944",
+      "run_attempt": "1",
+      "run_id": "49616315845",
+      "tag": "v0.1.0-engineering.1",
+      "version": "0.1.0-engineering.1",
+      "workflow": ".github/workflows/release.yaml"
+    },
+    "image": {
+      "base": "ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+      "config_id": "sha256:657d1397bef1c11ece30b462caa23d3c483c3afcbb7780726a4334f1f12c26b3",
+      "platform": "linux/amd64",
+      "registry_digest": null,
+      "repository": "ghcr.io/epochgrid/epochgrid",
+      "transport_sha256": "cc61906271d2b0bc5376d4fb1ced354f7d1705e643943b2c90b84c684b955997"
+    },
+    "policy_version": 1,
+    "schema": 1,
+    "source_sha256": "47169cf14b9dbf2f7dfc905bbf1d327cd6e04dbad89cce7128f0b7ea7ea3e19e",
+    "support": {
+      "limitations": [
+        "Unaudited engineering prerelease",
+        "TD-001/002/003 remain open",
+        "Dynamic attachments and short-lease messaging are not qualified"
+      ],
+      "readiness": "engineering-prerelease",
+      "scope": [
+        "Ubuntu 24.04 x86-64; operator-owned NATS; separate Linux roles/keyrings"
+      ]
+    },
+    "target": "x86_64-unknown-linux-gnu"
+  },
+  "native": [
+    {
+      "name": "OpenSSL",
+      "version": "3.6.3",
+      "source_sha256": "ff7458826442f4a4af143895019845eb0da9f2474066ca0a3c04ee72022b299b"
+    },
+    {
+      "name": "ring-vendored-crypto",
+      "version": "0.17.14",
+      "source_sha256": "0e2d29672ad147541a69234d9f086e767ac42d1ef358431f41b5f1f2463206a2"
+    },
+    {
+      "name": "SQLCipher",
+      "version": "4.20.0",
+      "source_sha256": "bf268f140499ea4f911af0c87f370c07f0ac8bb444b0f56d9d2bb8a90cbeaa46"
+    },
+    {
+      "name": "SQLite",
+      "version": "3.54.1",
+      "source_sha256": "bf268f140499ea4f911af0c87f370c07f0ac8bb444b0f56d9d2bb8a90cbeaa46"
+    }
+  ],
+  "scans": {
+    "rust": {
+      "descriptor": {
+        "db": {
+          "status": {
+            "built": "2026-12-15T06:25:18Z",
+            "schemaVersion": "v6.1.10",
+            "valid": true
+          }
+        },
+        "name": "grype",
+        "timestamp": "2026-12-15T18:45:36.452919014Z",
+        "version": "0.121.3"
+      },
+      "matches": [
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.54.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2025-6965",
+            "id": "BIT-sqlite-2025-6965",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.54.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-cli-recover",
+            "id": "BIT-sqlite-2026-119586",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.54.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://access.redhat.com/security/cve/CVE-2024-0232",
+            "id": "BIT-sqlite-2024-0232",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.54.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://gist.github.com/ylwango613/d3883fb9f6ba8a78086356779ce88248",
+            "id": "BIT-sqlite-2025-29088",
+            "severity": "Medium"
+          }
+        }
+      ],
+      "sbom_sha256": "c9b703dc38d4c1aefd05fc9cd54acc595f36432c3f09090e0b9c8a7b9614db49",
+      "schema": 1
+    },
+    "image": {
+      "descriptor": {
+        "db": {
+          "status": {
+            "built": "2026-12-15T06:25:18Z",
+            "schemaVersion": "v6.1.10",
+            "valid": true
+          }
+        },
+        "name": "grype",
+        "timestamp": "2026-12-15T18:45:38.267923505Z",
+        "version": "0.121.3"
+      },
+      "matches": [
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.54.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2025-6965",
+            "id": "BIT-sqlite-2025-6965",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.54.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://abraxaslabs.tech/research/sqlite-cli-recover",
+            "id": "BIT-sqlite-2026-119586",
+            "severity": "High"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.54.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://access.redhat.com/security/cve/CVE-2024-0232",
+            "id": "BIT-sqlite-2024-0232",
+            "severity": "Medium"
+          }
+        },
+        {
+          "artifact": {
+            "name": "SQLite",
+            "purl": "",
+            "type": "",
+            "version": "3.54.1"
+          },
+          "vulnerability": {
+            "dataSource": "https://gist.github.com/ylwango613/d3883fb9f6ba8a78086356779ce88248",
+            "id": "BIT-sqlite-2025-29088",
+            "severity": "Medium"
+          }
+        }
+      ],
+      "sbom_sha256": "65c899b7afb6546c23af99f9a499db47a66a7f6d6a19819541eecc3e75d12358",
+      "schema": 1
+    }
+  },
+  "assessment": {
+    "findings": 4,
+    "result": "reviewed",
+    "review": {
+      "dispositions": [
+        {
+          "decision": "not-affected",
+          "id": "BIT-sqlite-2025-6965",
+          "package": "SQLite",
+          "rationale": "SQLite lists the aggregate-term bounds correction in 3.50.2. The embedded version is 3.54.1. Grype reports no version constraint for this match. https://sqlite.org/cves.html",
+          "version": "3.54.1"
+        },
+        {
+          "decision": "not-affected",
+          "id": "BIT-sqlite-2026-119586",
+          "package": "SQLite",
+          "rationale": "The affected .recover operation belongs to the SQLite CLI. Neither shipped application invokes that command and the allowlisted runtime contains no SQLite shell. https://sqlite.org/cves.html",
+          "version": "3.54.1"
+        },
+        {
+          "decision": "not-affected",
+          "id": "BIT-sqlite-2024-0232",
+          "package": "SQLite",
+          "rationale": "SQLite lists the JSON parser lifetime correction in 3.43.2. The embedded 3.54.1 is later than that fix. The scanner range omits the upper bound. https://sqlite.org/cves.html",
+          "version": "3.54.1"
+        },
+        {
+          "decision": "not-affected",
+          "id": "BIT-sqlite-2025-29088",
+          "package": "SQLite",
+          "rationale": "SQLite lists the lookaside configuration correction in 3.49.1. The embedded 3.54.1 is later than the affected 3.49.0. The scanner range omits the upper bound. https://sqlite.org/cves.html",
+          "version": "3.54.1"
+        }
+      ],
+      "native_review": [
+        {
+          "name": "OpenSSL",
+          "rationale": "The locked openssl-src 300.6.1 supplies 3.6.3 to the SQLCipher provider. Examined the provider and https://openssl-library.org/news/openssl-3.6-notes/ for later fixes. The database uses AES-256-CBC, HMAC, PBKDF2 and random bytes. The TLS client uses rustls. OpenSSL TLS, QUIC, CMS, certificate processing, AEAD and CFB are outside this usage. Revisit on provider or binding changes.",
+          "source_sha256": "ff7458826442f4a4af143895019845eb0da9f2474066ca0a3c04ee72022b299b",
+          "version": "3.6.3"
+        },
+        {
+          "name": "ring-vendored-crypto",
+          "rationale": "The ring 0.17.14 source includes BoringSSL-derived and fiat-crypto code. Checked https://rustsec.org/packages/ring.html and RUSTSEC-2025-0009, patched from 0.17.12. The selected rustls ring profile provides classical key exchange only.",
+          "source_sha256": "0e2d29672ad147541a69234d9f086e767ac42d1ef358431f41b5f1f2463206a2",
+          "version": "0.17.14"
+        },
+        {
+          "name": "SQLCipher",
+          "rationale": "The locked sqlcipher-src 420.0.0 amalgamation reports 4.20.0. libsqlite3-sys builds it with vendored OpenSSL for Linux. Wrong-key rejection, integrity and cross-version reads with 4.10.0 and the existing migrations passed in a disposable database.",
+          "source_sha256": "bf268f140499ea4f911af0c87f370c07f0ac8bb444b0f56d9d2bb8a90cbeaa46",
+          "version": "4.20.0"
+        },
+        {
+          "name": "SQLite",
+          "rationale": "SQLCipher embeds SQLite 3.54.1. The application ships the library only. See the four scanner dispositions and https://sqlite.org/cves.html for the applicable interfaces and fixed releases.",
+          "source_sha256": "bf268f140499ea4f911af0c87f370c07f0ac8bb444b0f56d9d2bb8a90cbeaa46",
+          "version": "3.54.1"
+        }
+      ],
+      "reviewed_on": "2026-12-15",
+      "reviewer": "OpenAI Codex (automated source and applicability review)",
+      "schema": 1
+    },
+    "schema": 1
+  }
+}
