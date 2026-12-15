@@ -1,5 +1,89 @@
 # Working handoff
 
+## 2026-12-14 — main at `8fa046d`
+
+[PR #30](https://github.com/epochgrid/epochgrid/pull/30) merged release tooling.
+[PR #31](https://github.com/epochgrid/epochgrid/pull/31) merged the milestone 35
+checkpoint including the lock guard and cluster recovery probe. The separate
+PR #32 closed without merging. [PR CI](https://github.com/epochgrid/epochgrid/actions/runs/43498734074)
+passed with TD-002 quarantined. No release acceptance follows from that result.
+
+## GHCR and signing follow-up
+
+[Run 49444383354](https://github.com/epochgrid/epochgrid/actions/runs/49444383354) completed milestone 33 on `8fa046d`.
+All 28 jobs passed. The [private push and fresh pull receipts](docs/archive/milestone-33-ghcr.json)
+agree on the source, candidate tag, image configuration and registry digest.
+The verified private reference is
+`ghcr.io/epochgrid/epochgrid@sha256:e659a1ed571a6ffb74ebf8a5d2588ea94ae2084ada39eb66ae8e8798eec983a6`.
+This candidate has no signed release or distribution claim.
+
+[Candidate run 49442566426](https://github.com/epochgrid/epochgrid/actions/runs/49442566426)
+qualified the image on protected main. The first push failed with a suppressed
+Docker error. Attempt 2 pushed a private candidate and checked its registry
+manifest. The pull job selected the failed first receipt (artifact 16835012735)
+instead of the second (16834903373). Do not treat that push as a verified pull.
+
+The local workflows distinguish attempts and carry the successful push attempt
+into verification. The signing job selects the exact archive and checks the source,
+lockfile, suite results, public pull receipt, scan bindings and source review.
+Recipients verify those evidence bindings and reconstruct review decisions.
+Read-only verification jobs run smoke checks on downloaded payloads. The local
+changes passed Actionlint 1.7.12 and 83 harness tests. They still need hosted
+validation. Neither candidate dispatch includes the local changes.
+
+Protected main is enabled. The new `release` environment restricts deployments to
+protected branches and immutable releases are enabled. The required short-lived
+settings token was absent at preflight. The local CLI lacks package
+read scope. The Actions token verified private visibility and package ownership.
+Public distribution requires a separate owner decision.
+The [engineering rehearsal](https://github.com/epochgrid/epochgrid/actions/runs/49439657296)
+passed for `8fa046d`. All 22 asset sizes and hashes, the archive checksum and
+both SPDX scan bindings verified locally. The [archived proposal and scans](docs/archive/milestone-34-hosted-rehearsal.json)
+record 22 Rust/native and 34 image matches (34 distinct ID/package/version
+tuples). Both include the same critical SQLite match, `BIT-sqlite-2025-3277`.
+Applicability and native source review remain open. The rehearsal did not publish a release. Follow [release operations](docs/operator/releases.md)
+before publication. M34 acceptance and M35 scope
+review remain open. See the [roadmap](docs/milestones.md) for subsequent gates.
+
+On Ubuntu 26.04 the baseline build, unit gate and harness passed. Both explicit
+TD-002 checks failed on their first attempts. The three-second lease integration
+case returned a request timeout at 29.942 s. The six-second lease TUI case failed
+at Bob to Alice after 50.866 s with a retained draft and a pre-send sync timeout.
+Keep both failures distinct until operation-level evidence connects them.
+
+## Local changes under test
+
+The unchanged integration rerun passed in 48.08 s. After diagnostic changes,
+four TUI checks passed. The integration check passed once and then failed at
+34.60 s waiting for a JetStream publish ACK in Alice's outbox after member
+removal. The backtrace identifies the operation, not the cause. A separate
+Ubuntu 26.04 unit run lost Secret Service access (control socket refused,
+39 core failures). Preserve both failures. No quarantine has been removed.
+
+Pre-send timeouts now include a fixed operation label. The integration test
+adds context to invitation, join, policy and revocation failures. The local
+recovery change permits one additional outbox pass only for dynamic devices
+after a publish ACK timeout across a reconnect. It repeats the transparency
+and revocation checks before reading pending ciphertext. Confirm the actual
+reconnect path with a controlled lost response before closing TD-002.
+
+The edited Ubuntu 26.04 build, formatting, warnings-denied Clippy, unit gate,
+AQ-DELIVERY-01/02, dynamic integration (73.68 s) and dynamic TUI (38.732 s)
+passed. These local checks do not count toward the cold hosted sample. The
+hosted rehearsal predates all these edits.
+
+The offline Ubuntu 24.04 builder compiled the edited sources. The first execution
+log ended during the core suite when temporary storage was constrained. After
+moving the build directory to workspace storage and setting an 8 MiB memlock
+limit, the same binaries passed the unit gate, dynamic integration (69.537 s)
+and dynamic TUI (25.775 s). SQLCipher reported memory-lock failures on both
+hosts even in passing runs. No memory-lock guarantee is inferred.
+
+The [first-run](docs/milestone-37-plan.md) and [operator documentation](docs/milestone-38-plan.md)
+acceptance proposals await review. No compatibility freeze is claimed.
+
+## Historical implementation notes
+
 PR #31 local follow-up (2026-11-13): its hosted Linux bundle configuration-cluster
 failure is a post-quorum-loss registration rejection, separate from the lock
 repair below. The local candidate checks all enrolled consumers and a live R3
@@ -7,8 +91,7 @@ majority during fixture recovery, and adds sanitized rejection stage/category
 logs. See the [investigation and validation](docs/archive/pr-31-cluster-validation.md).
 The unchanged local baseline passed; the hosted root cause remains unproven.
 
-Current branch: `fix/td-003-credential-lock`, from checkpoint `274005e` of the
-milestone 35 work below. The credential-lock failure now has a deterministic
+The credential-lock branch started from milestone 35 checkpoint `274005e`. The credential-lock failure now has a deterministic
 fork/exec reproducer and an explicit owner-process unlock guard across all eight
 production lock sites. AQ-LOCK-01/02 are required in the ordinary unit gate,
 bringing its named inventory to 28. See the [repair evidence](docs/archive/td-003-lock-validation.md)

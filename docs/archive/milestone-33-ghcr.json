@@ -1,0 +1,27 @@
+{
+  "run": "https://github.com/epochgrid/epochgrid/actions/runs/49444383354",
+  "push": {
+    "commit": "8fa046d73cd0117bb0a650be783eede346d57c37",
+    "image_id": "sha256:e8d8620a9a29d15fa8a0cdc381d6c083b8f3e0d2e1b214d7dababcf5ead36c04",
+    "package": "ghcr.io/epochgrid/epochgrid",
+    "phase": "awaiting_fresh_pull",
+    "registry_digest": "sha256:e659a1ed571a6ffb74ebf8a5d2588ea94ae2084ada39eb66ae8e8798eec983a6",
+    "result": "pushed",
+    "schema": 1,
+    "source_sha256": "811a36db07c19b18b9aa1d33d8f218e852e15c9d49806563a2d830dcbcbfe4ce",
+    "tag": "candidate-8fa046d73cd0117bb0a650be783eede346d57c37-49444383354-1",
+    "visibility": "private"
+  },
+  "fresh_pull": {
+    "commit": "8fa046d73cd0117bb0a650be783eede346d57c37",
+    "image_id": "sha256:e8d8620a9a29d15fa8a0cdc381d6c083b8f3e0d2e1b214d7dababcf5ead36c04",
+    "package": "ghcr.io/epochgrid/epochgrid",
+    "phase": "complete",
+    "registry_digest": "sha256:e659a1ed571a6ffb74ebf8a5d2588ea94ae2084ada39eb66ae8e8798eec983a6",
+    "result": "qualified",
+    "schema": 1,
+    "source_sha256": "811a36db07c19b18b9aa1d33d8f218e852e15c9d49806563a2d830dcbcbfe4ce",
+    "tag": "candidate-8fa046d73cd0117bb0a650be783eede346d57c37-49444383354-1",
+    "visibility": "private"
+  }
+}

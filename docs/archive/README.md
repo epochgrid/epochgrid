@@ -17,9 +17,13 @@ Use the [roadmap](../milestones.md) for current status, the
 | [30 — operational diagnostics](plans/milestone-30.md) | [Diagnostics](../operator/diagnostics.md) |
 | [31 — security audit](plans/milestone-31.md) | [Audit operations](../operator/audit.md) |
 | [32 — Linux artifacts](plans/milestone-32.md) | [Binary bundles](../operator/linux-artifacts.md) |
-| [33 — runtime image implementation](plans/milestone-33.md) | [Containers](../operator/containers.md); candidate registry transport pending |
+| [33 — runtime image implementation](plans/milestone-33.md) | [Containers](../operator/containers.md); [private registry transport qualified](milestone-33-ghcr.json) |
 
 Implementation records:
+
+- [Milestone 34 hosted rehearsal](milestone-34-hosted-rehearsal.json) for
+  [run 49439657296](https://github.com/epochgrid/epochgrid/actions/runs/49439657296)
+  records the unsigned proposal, native source hashes and unreviewed scanner results.
 
 - [Milestone 34 local validation](milestone-34-local-validation.md) and
   [unreviewed local scan](milestone-34-local-scan.json): implementation evidence,
