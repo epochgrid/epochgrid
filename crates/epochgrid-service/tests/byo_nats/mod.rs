@@ -167,10 +167,23 @@ async fn ready(
     .context("NATS connection readiness timed out")?
 }
 async fn denied_admission(root: &Path, url: &str, key: Option<&KeyPair>) -> Result<()> {
+    require_denial(root, url, key, None).await
+}
+
+async fn require_denial(
+    root: &Path,
+    url: &str,
+    key: Option<&KeyPair>,
+    token: Option<&str>,
+) -> Result<()> {
     let (events, mut observed) = tokio::sync::mpsc::unbounded_channel();
     let options = match key {
         Some(key) => async_nats::ConnectOptions::with_nkey(key.seed()?),
         None => async_nats::ConnectOptions::new(),
+    };
+    let options = match token {
+        Some(value) => options.token(value.to_owned()),
+        None => options,
     };
     let options = options
         .connection_timeout(Duration::from_secs(5))
@@ -238,6 +251,54 @@ async fn command(root: &Path, url: &str, who: &str, args: &[&str], input: &[u8])
     )
     .with_context(|| format!("{who}: {}", args.join(" ")))
 }
+// AQ-RUNTIME-01 runs through the selected native, bundle or image client.
+async fn reject_consumed_invitation(root: &Path, url: &str, token: &str) -> Result<()> {
+    let original = IdentityStore::open(&root.join("alice"))?
+        .nkey()?
+        .public_key();
+    let rejected = tls::run(
+        tls::cli(root, url, "replay", Some(&root.join("ca.pem")), false)
+            .args(["identity", "enroll", "--device", "second"]),
+        token.as_bytes(),
+    )
+    .await?;
+    ensure!(
+        rejected.status.code().is_some_and(|code| code != 0),
+        "expected enrollment refusal"
+    );
+    let other = IdentityStore::open(&root.join("replay"))?.nkey()?;
+    ensure!(
+        original != other.public_key(),
+        "replay must use a distinct key"
+    );
+    // A failing CLI alone could reflect a broken fixture. Demand an explicit
+    // broker denial for this exact credential pair and check durable state.
+    require_denial(root, url, Some(&other), Some(token)).await?;
+    let registry = AuthRegistry::open(&root.join("backend"))?;
+    registry.authorize(&original)?;
+    registry.enrollment_admission(token, &original)?;
+    ensure!(
+        registry
+            .enrollment_admission(token, &other.public_key())
+            .is_err()
+            && registry.authorize(&other.public_key()).is_err()
+            && registry
+                .registrations()?
+                .iter()
+                .all(|r| r.payload.nats_public_key != other.public_key()),
+        "replay changed registry access"
+    );
+    let log = std::fs::read(root.join("service.log"))?;
+    for bytes in [&rejected.stdout, &rejected.stderr, &log] {
+        ensure!(
+            !bytes.windows(token.len()).any(|w| w == token.as_bytes()),
+            "enrollment credential exposed"
+        );
+    }
+    println!("AQ-RUNTIME-01 passed");
+    Ok(())
+}
+
 async fn sync(root: &Path, url: &str, who: &str) -> Result<()> {
     command(root, url, who, &["channel", "sync", "engineering"], &[]).await
 }
@@ -790,6 +851,9 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
             token.as_bytes(),
         )
         .await?;
+        if who == "alice" {
+            reject_consumed_invitation(root, &urls[0], &token).await?;
+        }
     }
     let alice = IdentityStore::open(&root.join("alice"))?
         .registration()?

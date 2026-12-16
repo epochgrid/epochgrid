@@ -1,6 +1,19 @@
 # Working handoff
 
-## 2026-12-15 — public candidate verified
+## 2026-12-15 — M35 qualification
+
+M34 signed [engineering.2](https://github.com/epochgrid/epochgrid/releases/tag/v0.1.0-engineering.2)
+at `5215927`. The [workflow](https://github.com/epochgrid/epochgrid/actions/runs/49672204618)
+and independent local consumer verification passed. Engineering.1 remains
+a draft. Preserve its tags. PR #38 fixed an audit writer race and PR #39
+separated protected draft access from read-only execution.
+
+Follow the [M35 register](docs/adversarial-qualification.md) for AQ-AUDIT-03
+and AQ-RUNTIME-01. Next review remaining disclosure and worker coverage,
+freeze the candidate manifest and agree the cold sample before dispatch.
+No alpha scope signoff or new release is implied.
+
+## Earlier checkpoint — public candidate verified
 
 [PR #36](https://github.com/epochgrid/epochgrid/pull/36) merged as `47f3f60`
 after all 26 checks passed. The Linux operator fixture now waits for local
