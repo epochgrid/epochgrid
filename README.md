@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/epochgrid/epochgrid/actions/workflows/ci.yaml/badge.svg?event=pull_request)](https://github.com/epochgrid/epochgrid/actions/workflows/ci.yaml)
 [![Rust toolchain](https://img.shields.io/badge/Rust-1.98.1-orange?logo=rust)](rust-toolchain.toml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-blue.svg)](LICENSE)
 
 EpochGrid is an end-to-end encrypted messaging system built with Rust, NATS, and
 Messaging Layer Security (MLS). It provides command-line and terminal clients for
@@ -130,4 +130,14 @@ Report vulnerabilities through the process in [SECURITY.md](SECURITY.md).
 
 ## License
 
-EpochGrid is available under the [MIT License](LICENSE).
+Copyright (c) 2026 EpochGrid contributors
+
+EpochGrid source code is licensed under the [Mozilla Public License 2.0](LICENSE)
+(`MPL-2.0`). This Source Code Form is subject to the terms of the Mozilla
+Public License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+This notice covers first-party source throughout this repository. Vendored
+code and other third-party material retain their own licenses. Previously
+distributed MIT releases, including `v0.1.0-engineering.2`, retain their
+original terms. See the [original notice](scripts/release/licenses/epochgrid-mit.txt).

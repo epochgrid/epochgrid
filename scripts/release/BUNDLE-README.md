@@ -27,3 +27,10 @@ See linux-artifacts.md, auth-callout.md, audit.md and ../secret-storage.md.
 TD-001/002/003 remain open. Dynamic attachment access and full dynamic messaging
 qualification remain outside this artifact's guarantees. GHCR and authenticated
 release publication are later milestones.
+
+## License and corresponding source
+
+EpochGrid is distributed under MPL-2.0. See LICENSE. For the corresponding
+source of a hosted build, substitute the full commit from BUILD.json for
+REVISION in https://github.com/epochgrid/epochgrid/tree/REVISION .
+Third-party and historical notices are in THIRD_PARTY_NOTICES.

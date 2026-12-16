@@ -242,6 +242,7 @@ class EvidenceTests(unittest.TestCase):
     def test_spdx_schema_subject_and_relationships(self):
         data = i.spdx([dict(name='crate', version='1.2', kind='rust', usage='build', license='MIT')], 'test', 'a' * 64, 0)
         i.validate_spdx(data, 'a' * 64)
+        self.assertEqual([p['licenseDeclared'] for p in data['packages']], ['MPL-2.0', 'MIT'])
         self.assertEqual(data['relationships'][1]['relatedSpdxElement'], 'SPDXRef-Subject')
         with self.assertRaises(ValueError):
             i.validate_spdx(data, 'b' * 64)

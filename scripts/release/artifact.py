@@ -92,6 +92,8 @@ def licenses(metadata, compiled):
     chunks = ['Third-party notices for the locked compiled dependency graph.\n'
               'Includes build dependencies conservatively. openmls_sqlite_storage 0.3.0 has a manifest patch for rusqlite 0.43 and refinery 0.10.\n'
               'Exact crate source archives: https://static.crates.io/crates/NAME/NAME-VERSION.crate\n']
+    chunks.append('\nHistorical notice for pre-MPL EpochGrid source\n' +
+                  (ROOT / 'scripts/release/licenses/epochgrid-mit.txt').read_text())
     for package in sorted(metadata['packages'], key=lambda p: (p['name'], p['version'])):
         if package['id'] not in compiled or package['id'] in metadata['workspace_members']:
             continue

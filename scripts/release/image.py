@@ -68,7 +68,7 @@ def inspect_archive(path, image_id, data):
             raise ValueError('Production profile missing')
         labels = runtime['Labels']
         expected = dict(source='https://github.com/epochgrid/epochgrid', revision=data['commit'],
-                        version=data['version'], licenses='MIT')
+                        version=data['version'], licenses='MPL-2.0')
         if any(labels.get('org.opencontainers.image.' + key) != value for key, value in expected.items()):
             raise ValueError('Image source labels differ from bundle')
         layers = manifest['Layers']
@@ -141,7 +141,7 @@ def build(args):
                             '--label', 'org.opencontainers.image.source=https://github.com/epochgrid/epochgrid',
                             '--label', f'org.opencontainers.image.revision={data["commit"]}',
                             '--label', f'org.opencontainers.image.version={data["version"]}',
-                            '--label', 'org.opencontainers.image.licenses=MIT', str(context)], check=True)
+                            '--label', 'org.opencontainers.image.licenses=MPL-2.0', str(context)], check=True)
             image = (args.work / 'image.id').read_text().strip()
             if not re.fullmatch(r'sha256:[0-9a-f]{64}', image):
                 raise ValueError('Invalid Docker config ID')
