@@ -29,5 +29,11 @@
   "AQ-CONFIG-01": ["epochgrid_core", "deployment::tests::manifest_is_versioned_strict_and_roundtrips"],
   "AQ-REPORT-01": ["epochgrid_core", "diagnostics::tests::bounded_versions_unknown_exit_and_saturation"],
   "AQ-LOCK-01": ["epochgrid_core", "secrets::tests::process_locks::unrelated_child_cannot_extend_credential_lock_after_success_or_error"],
-  "AQ-LOCK-02": ["epochgrid_core", "file_lock::tests::child_drop_cannot_unlock_live_parent_and_failed_acquisition_cannot_unlock_owner"]
+  "AQ-LOCK-02": ["epochgrid_core", "file_lock::tests::child_drop_cannot_unlock_live_parent_and_failed_acquisition_cannot_unlock_owner"],
+  "AQ-WORKER-02": ["epochgrid_core", "auth_callout::tests::isolated_worker_cannot_gain_authority_grants"],
+  "AQ-ENROLL-03": ["epochgrid_core", "auth_callout::tests::encrypted_claim_binding_and_negative_admission"],
+  "AQ-ENROLL-04": ["epochgrid_core", "auth_callout::tests::enrollment_grants_only_enrollment_and_tampering_fails"],
+  "AQ-GROUP-02": ["epochgrid_core", "auth_callout::tests::group_claims_are_exact_and_revocation_invalidates_reconnect"],
+  "AQ-CONFIDENTIALITY-02": ["epochgrid_core", "database::tests::real_identity_private_signer_transcript_and_registry_are_not_plaintext"],
+  "AQ-OUTPUT-02": ["epochgrid", "tui::tests::commands_unicode_editing_and_channel_navigation"]
 }

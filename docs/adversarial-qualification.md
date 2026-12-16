@@ -14,18 +14,41 @@ cannot qualify runtime behavior. The [engineering.2 run](https://github.com/epoc
 verified distribution at `5215927`. Its reports predate AQ-RUNTIME-01 and
 cannot establish that check or count toward the prospective sample.
 
-Keep the proposed five independent first-attempt cold hosted runs, subject to
-review before execution. The initial local runs below are diagnostics on Ubuntu
-26.04. The separate [lock-repair record](archive/td-003-lock-validation.md) includes
-warm Ubuntu 24.04 container verification. Neither counts as the cold hosted
-sample. TD-002 remains open. Both short-lease gates are active again.
+## Frozen acceptance manifest v1
+
+Use the protected main merge of the M35 sampling change for all five runs.
+Resolve its full SHA once before dispatch and retain it in the run records.
+CI checks the supplied revision, branch and first attempt. Dispatch
+`gh workflow run ci.yaml --ref main -f revision="$SHA" -f sample=native`
+four times and once with `sample=full`. Each has a fresh hosted Ubuntu 24.04
+x86-64 build with Cargo download caching disabled. The full run also requires
+all five bundle and image suites and the image boundary proof. Native-only
+runs omit those dependent artifact jobs by design. PRs and release callers
+retain full qualification. Any required failure invalidates the sample.
+Record failed sets, investigate and revise before starting another set.
+
+The [workflow](../.github/workflows/ci.yaml) defines the exact commands and
+job deadlines. Every run requires build (harness, formatting, warnings-denied
+Clippy, locked build and doctests), unit, secrets, all four NATS partitions,
+smoke including dynamic join and TUI, and all four BYO cases below.
+See [phase budgets](ci-strategy.md). Use Rust 1.98.1 and NATS 2.14.5.
+Record elapsed times by hosted job, bounded phase, individual live NATS and
+isolated core cases. Shared libtest executables have process-level budgets.
+The sample target is five first-attempt passes, with no replacement runs.
+Ordinary PR checks and historical local runs do not count.
+
+SHA-256 inputs including inline seeds and starting corpora
+
+- Unit inventory `c70799faf953cb91060ee667248532b9ac06d15c437987db2f3fc913bcf840f5`
+- Wire source `21c8645b8810faf94d46bcd4930609d1c608e38b072e754b2ba6859ca0897d31`
+- IPC source `de71fbb0544bd25f05306adc53c6d068219fbd12f6234373b910e19dcec6b3fc`
 
 ## Alpha acceptance boundary
 
 The [plan's bounded acceptance rules](milestone-35-plan.md#bounded-alpha-acceptance)
 own the stopping criterion. Qualify named invariants with representative hostile
 inputs and recovery schedules. Do not promise all-scenario resistance or make every
-possible test expansion an alpha gate. The 31 unit cases remain required but are
+possible test expansion an alpha gate. The 37 unit cases remain required but are
 not the final acceptance manifest; inventory the required gaps before freezing it.
 
 | Work class | Alpha obligation | Stopping rule |
@@ -78,6 +101,11 @@ an assertion failure, timeout or fixture failure is not an expected rejection.
 | AQ-CAPACITY-01 | Capacity exhaustion; pending bytes and SQLite full injection | Preserve accepted state and recovery reserve; explicit rejection |
 | AQ-AUDIT-01 | Storage failure during activation/policy/revocation | Atomic state/audit behavior; no unaudited grant broadening |
 | AQ-AUDIT-02 | Interrupted effect recording; reopen registry and flood denials | Pending evidence survives restart; denial storage stays bounded |
+| AQ-WORKER-02 | Bound worker requests broader claims | Worker permissions remain separate from authority grants |
+| AQ-ENROLL-03/04 | Invalid encrypted claims and tampered enrollment | Check key and server binding, denial and restricted enrollment grants |
+| AQ-GROUP-02 | Policy or revocation changes at reconnect | Enforce exact grants and reject revoked access |
+| AQ-CONFIDENTIALITY-02 | Stopped identity and registry files | Scan for known private signer and transcript bytes |
+| AQ-OUTPUT-02 | Terminal escape injection | Remove escape control in TUI display text |
 | AQ-AUDIT-03 | Competing WAL writer during admission | Serialize before reading the audit sequence, commit both events exactly once and reject persistent contention without partial evidence |
 | AQ-DIAGNOSTICS-01 | Status requester; slow/unauthorized reader and status traffic | Private bounded reports; status never renews worker lease |
 | AQ-CONFIDENTIALITY-01 | Stopped-file observer; synthetic markers in encrypted pages/WAL/journal | No plaintext markers; independent keys and restart behavior preserved |
@@ -130,6 +158,25 @@ Look for `AQ-RUNTIME-01 passed` and require the enclosing case to pass.
 Pair with AQ-ENROLL-01/02 for native state and concurrent redemption.
 The existing worker shutdown and role isolation checks remain required.
 This token check does not cover other sensitive values or broker storage.
+
+### AQ-OUTPUT-01 and AQ-WORKER-01
+
+All twelve BYO combinations must also report both markers and pass the
+enclosing case. For the first send, inspect every newly retained CHAT
+sequence including payload, subject, header names and values. Require at
+least one publication. Search for the known plaintext and disposable Alice
+seed, including service and broker logs and the authority report at that
+point. Verify Bob decrypts the expected message. AQ-CONFIDENTIALITY-01/02
+cover database, WAL and stopped files separately. Exact byte comparisons
+cannot detect every transformed disclosure.
+
+The worker runs as a separate UID. Require denied authority file and keyring
+probes, explicit subject-specific broker permission errors, status isolation,
+lease closure on stop, denial of Alice while unavailable, authority survival,
+restart and online validation. AQ-WORKER-02 and AQ-IPC-01–04 cover signing
+scope and hostile local frames independently of broker topology. Reuse the
+image boundary proof for actual container mounts and credentials. These
+checks do not claim protection after compromise of the authority or host.
 
 AQ-TLS-02 and AQ-DELIVERY-01/02 are required by retained-NATS discovery. Removing
 any case fails the partition check. Each executes once in the ordinary NATS gate.

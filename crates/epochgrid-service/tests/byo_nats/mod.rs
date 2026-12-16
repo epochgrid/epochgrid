@@ -8,6 +8,7 @@ use nats_jwt_rs::{account::Account, operator::Operator, user::User};
 use nkeys::KeyPair;
 use std::{net::TcpListener, path::Path, process::Command, time::Duration};
 
+const PRIVATE_MESSAGE: &[u8] = b"EG35_PRIVATE_MESSAGE_88b5ceb059";
 const STREAMS: [&str; 5] = [
     "CHAT",
     "MAILBOX",
@@ -885,9 +886,41 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
         &[],
     )
     .await?;
-    send(root, &urls[0], "alice", b"before broker loss").await?;
+    let mut chat = js.get_stream("CHAT").await?;
+    let start = chat.info().await?.state.last_sequence;
+    send(root, &urls[0], "alice", PRIVATE_MESSAGE).await?;
+    let end = chat.info().await?.state.last_sequence;
+    ensure!(end > start, "no retained chat publication inspected");
+    let device_seed = IdentityStore::open(&root.join("alice"))?.nkey()?.seed()?;
+    let check = |bytes: &[u8]| -> Result<()> {
+        for marker in [PRIVATE_MESSAGE, device_seed.as_bytes()] {
+            ensure!(
+                !bytes.windows(marker.len()).any(|w| w == marker),
+                "sensitive marker exposed"
+            );
+        }
+        Ok(())
+    };
+    for sequence in start + 1..=end {
+        let raw = chat.get_raw_message(sequence).await?;
+        ensure!(!raw.payload.is_empty(), "missing chat payload");
+        check(raw.subject.as_bytes())?;
+        check(&raw.payload)?;
+        for (name, values) in raw.headers.iter() {
+            check(name.as_ref())?;
+            for value in values {
+                check(value.as_ref())?;
+            }
+        }
+    }
+    check(&std::fs::read(root.join("service.log"))?)?;
+    for node in 0..nodes {
+        check(&std::fs::read(root.join(format!("nats-{node}.log")))?)?;
+    }
+    check(&serde_json::to_vec(&diagnostic_status(root, 0).await?)?)?;
+    println!("AQ-OUTPUT-01 passed");
     sync(root, &urls[0], "bob").await?;
-    contains(root, "bob", b"before broker loss")?;
+    contains(root, "bob", PRIVATE_MESSAGE)?;
     send(root, &urls[0], "bob", b"bidirectional reply").await?;
     sync(root, &urls[0], "alice").await?;
     contains(root, "alice", b"bidirectional reply")?;
@@ -964,7 +997,7 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
     sync(root, &urls[0], "bob").await?;
     diagnostic_status(root, 0).await?;
     contains(root, "bob", b"retained across broker quota")?;
-    contains(root, "bob", b"before broker loss")?;
+    contains(root, "bob", PRIVATE_MESSAGE)?;
     validate_online(root, &urls[..1], true, None).await?;
 
     // Native R3 KV replacement needs incoming-record headroom before releasing the old value.
@@ -1144,6 +1177,7 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
     );
     worker.start().await?;
     diagnostic_status(root, 0).await?;
+    println!("AQ-WORKER-01 passed");
     validate_online(root, &urls[..1], true, None).await?;
     let (errors, mut observed) = tokio::sync::mpsc::unbounded_channel();
     let options = async_nats::ConnectOptions::with_nkey(alice_key.seed()?)
@@ -1274,7 +1308,7 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
     send(root, &urls[survivor], "alice", b"after broker loss").await?;
     sync(root, &urls[survivor], "bob").await?;
     contains(root, "bob", b"after broker loss")?;
-    contains(root, "bob", b"before broker loss")?;
+    contains(root, "bob", PRIVATE_MESSAGE)?;
     // Bob never fetched this acknowledged message before broker loss.
     contains(root, "bob", b"account isolation marker")?;
     if nodes > 1 {

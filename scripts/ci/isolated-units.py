@@ -2,6 +2,7 @@
 """Give each core test its own D-Bus and Secret Service within the suite watchdog."""
 from concurrent.futures import ThreadPoolExecutor
 import os
+import time
 import subprocess
 import sys
 
@@ -27,13 +28,14 @@ def run(path, separate):
         print(f'ignored: {name}', flush=True)
 
     def execute(name):
+        start = time.monotonic()
         result = subprocess.run([ROOT / 'scripts/dev/with-test-keyring.sh', path, '--exact', name],
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if result.returncode or b'test result: ok. 1 passed;' not in result.stdout:
             sys.stdout.buffer.write(result.stdout)
             print(f'FAILED: {name}', flush=True)
             return name
-        print(f'ok: {name}', flush=True)
+        print(f'ok: {name} seconds={time.monotonic() - start:.3f}', flush=True)
         return None
 
     with ThreadPoolExecutor(max_workers=workers) as pool:

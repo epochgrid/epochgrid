@@ -2,6 +2,17 @@ name: CI
 # Run the full gate once per PR revision, including the prospective merge commit.
 # Plain branch pushes and merges into main do not start another full suite.
 on:
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: Cold M35 qualification (native for 1–4, full for 5)
+        type: choice
+        options: [full, native]
+        required: true
+      revision:
+        description: Frozen full commit SHA
+        required: true
+        type: string
   workflow_call:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -25,6 +36,15 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Check frozen sample revision and attempt
+        if: inputs.sample
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          test "$GITHUB_SHA" = "$REVISION"
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          echo "M35 revision=$GITHUB_SHA"
       - run: rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
       - name: Harness and formatting
         timeout-minutes: 3
@@ -33,6 +53,7 @@ jobs:
           ./scripts/dev/verify.sh harness
           ./scripts/dev/verify.sh fmt
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: ${{ !inputs.sample }}
         with:
           path: |
             ~/.cargo/registry/index
@@ -130,6 +151,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
   linux-build:
+    if: inputs.sample != 'native'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -151,6 +173,7 @@ jobs:
           retention-days: 7
           compression-level: 0
   qualification-environment:
+    if: inputs.sample != 'native'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     outputs:
@@ -280,9 +303,20 @@ jobs:
           path: target/image-results/*.json
           if-no-files-found: warn
           retention-days: 7
+  native-sample:
+    needs: [build, tests, byo-nats]
+    if: always() && inputs.sample == 'native'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require all native matrices
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -e 'length == 3 and all(.[]; .result == "success")' <<< "$RESULTS"
   validate:
     needs: [build, tests, byo-nats, linux-build, linux-qualify, image-build, image-qualify]
-    if: ${{ always() }}
+    if: always() && inputs.sample != 'native'
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
