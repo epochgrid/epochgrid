@@ -1,6 +1,17 @@
 # Working handoff
 
-## 2026-12-15 — M35 qualification
+## 2026-12-15 — M35 partial hold
+
+The maintainer deferred adversarial work. No new sample or alpha signoff
+during the pause. PR #41 merged at `468b4ce`. The first sample had two
+short-lease failures. Keep the [run records](docs/adversarial-qualification.md#retained-v1-sample-failure).
+The second manifest is prepared only. No v2 attempts have been dispatched.
+
+Continue with [ordinary reliability and operator work](docs/milestones.md#work-that-can-proceed-during-the-pause).
+Keep the immutable engineering.2 release under its original MIT terms.
+The prospective MPL change applies to new revisions.
+
+## Earlier checkpoint — M35 qualification
 
 M34 signed [engineering.2](https://github.com/epochgrid/epochgrid/releases/tag/v0.1.0-engineering.2)
 at `5215927`. The [workflow](https://github.com/epochgrid/epochgrid/actions/runs/49672204618)

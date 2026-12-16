@@ -14,9 +14,9 @@ cannot qualify runtime behavior. The [engineering.2 run](https://github.com/epoc
 verified distribution at `5215927`. Its reports predate AQ-RUNTIME-01 and
 cannot establish that check or count toward the prospective sample.
 
-## Frozen acceptance manifest v1
+## Frozen acceptance manifest v2
 
-Use the protected main merge of the M35 sampling change for all five runs.
+Use the protected main merge of the M35 acknowledgement repair for all five runs.
 Resolve its full SHA once before dispatch and retain it in the run records.
 CI checks the supplied revision, branch and first attempt. Dispatch
 `gh workflow run ci.yaml --ref main -f revision="$SHA" -f sample=native`
@@ -39,16 +39,33 @@ Ordinary PR checks and historical local runs do not count.
 
 SHA-256 inputs including inline seeds and starting corpora
 
-- Unit inventory `c70799faf953cb91060ee667248532b9ac06d15c437987db2f3fc913bcf840f5`
+- Unit inventory `4b35af7df1518dd962475029147d4d011c379195979ea4d760325b0ebc60a0c4`
 - Wire source `21c8645b8810faf94d46bcd4930609d1c608e38b072e754b2ba6859ca0897d31`
 - IPC source `de71fbb0544bd25f05306adc53c6d068219fbd12f6234373b910e19dcec6b3fc`
+
+### Retained v1 sample failure
+
+All five attempts at `468b4cef28e5c4f256f21b94e898b14c53252521` used
+the v1 inventory (37 cases). The dynamic test failed in two native runs,
+[grant response timeout](https://github.com/epochgrid/epochgrid/actions/runs/49686849011/job/153052403032)
+and [Welcome confirmation timeout](https://github.com/epochgrid/epochgrid/actions/runs/49686852906/job/153052427779).
+Runs 49686856786, 49686860974 and 49686863917 passed. No run counts toward v2.
+
+The fixture bypassed the production signed policy request helper. Use it for
+the same signed bytes, retaining rejection and generation assertions. A lease
+change can also strand an ACK inbox after durable staging. AQ-LEASE-03 requires
+at most one repeat of the same explicit ACK on observed readmission, preserving
+a ready denial and surfacing a failed second confirmation. Never repeat local
+Welcome acceptance or message staging as part of that retry. The original logs
+show the timed-out operations but do not prove their transport-level cause.
+Repeat every gate because the implementation and package licensing changed.
 
 ## Alpha acceptance boundary
 
 The [plan's bounded acceptance rules](milestone-35-plan.md#bounded-alpha-acceptance)
 own the stopping criterion. Qualify named invariants with representative hostile
 inputs and recovery schedules. Do not promise all-scenario resistance or make every
-possible test expansion an alpha gate. The 37 unit cases remain required but are
+possible test expansion an alpha gate. The 38 unit cases remain required but are
 not the final acceptance manifest; inventory the required gaps before freezing it.
 
 | Work class | Alpha obligation | Stopping rule |
