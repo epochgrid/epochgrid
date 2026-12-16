@@ -314,8 +314,7 @@ pub async fn join_next(
         .context("no invitation available; run channel join again after an invite")?
         .map_err(|e| anyhow!("mailbox delivery: {e}"))?;
     let descriptor = store.accept_welcome(&message.payload, &inviter)?;
-    message
-        .double_ack()
+    crate::transport::confirm_staged(client, &message)
         .await
         .map_err(|e| anyhow!("acknowledge Welcome: {e}"))?;
     if store.dynamic_authorization()? {

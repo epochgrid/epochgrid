@@ -317,11 +317,7 @@ async fn workflow(root: &Path) -> Result<()> {
         }],
     }
     .sign(&alice.nkey()?)?;
-    let reply = client
-        .request(
-            SUBJECT,
-            wire::encode(Body::GroupPolicy(policy.clone()))?.into(),
-        )
+    let reply = transport::request_idempotent(&client, SUBJECT, Body::GroupPolicy(policy.clone()))
         .await
         .context("create group policy")?;
     ensure!(matches!(
@@ -337,13 +333,13 @@ async fn workflow(root: &Path) -> Result<()> {
         nkey: b.nats_public_key.clone(),
         leaf: 1,
     });
-    let reply = bob_client
-        .request(
-            SUBJECT,
-            wire::encode(Body::GroupPolicy(takeover.sign(&bob.nkey()?)?))?.into(),
-        )
-        .await
-        .context("submit unauthorized takeover")?;
+    let reply = transport::request_idempotent(
+        &bob_client,
+        SUBJECT,
+        Body::GroupPolicy(takeover.sign(&bob.nkey()?)?),
+    )
+    .await
+    .context("submit unauthorized takeover")?;
     ensure!(matches!(wire::decode(&reply.payload)?, Body::Rejected));
     let group_client = transport::connect(&url, &alice).await?;
     let allowed = format!("epochgrid.v1.group.{gid}.ephemeral");
@@ -364,13 +360,13 @@ async fn workflow(root: &Path) -> Result<()> {
         nkey: b.nats_public_key.clone(),
         leaf: 1,
     });
-    let response = client
-        .request(
-            SUBJECT,
-            wire::encode(Body::GroupPolicy(shared.clone().sign(&alice.nkey()?)?))?.into(),
-        )
-        .await
-        .context("grant group membership")?;
+    let response = transport::request_idempotent(
+        &client,
+        SUBJECT,
+        Body::GroupPolicy(shared.clone().sign(&alice.nkey()?)?),
+    )
+    .await
+    .context("grant group membership")?;
     ensure!(matches!(
         wire::decode(&response.payload)?,
         Body::PolicyApplied { generation: 2 }
@@ -403,13 +399,13 @@ async fn workflow(root: &Path) -> Result<()> {
     shared.expected_generation = 2;
     shared.epoch = 2;
     shared.members.pop();
-    let response = client
-        .request(
-            SUBJECT,
-            wire::encode(Body::GroupPolicy(shared.sign(&alice.nkey()?)?))?.into(),
-        )
-        .await
-        .context("remove group membership")?;
+    let response = transport::request_idempotent(
+        &client,
+        SUBJECT,
+        Body::GroupPolicy(shared.sign(&alice.nkey()?)?),
+    )
+    .await
+    .context("remove group membership")?;
     ensure!(matches!(
         wire::decode(&response.payload)?,
         Body::PolicyApplied { generation: 3 }
