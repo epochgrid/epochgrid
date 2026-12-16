@@ -585,6 +585,32 @@ mod consumer_retry_tests {
     use std::cell::Cell;
 
     #[tokio::test]
+    async fn staged_ack_completes_once_with_or_without_reconnect() {
+        for reconnect in [false, true] {
+            let calls = Cell::new(0);
+            let generation = Cell::new(1);
+            let confirmation = confirm_after_admission(
+                || async {
+                    calls.set(calls.get() + 1);
+                    if reconnect && calls.get() == 1 {
+                        generation.set(2);
+                        std::future::pending::<()>().await;
+                    }
+                    Ok::<(), ()>(())
+                },
+                || generation.get(),
+            );
+            assert_eq!(
+                tokio::time::timeout(Duration::from_secs(1), confirmation)
+                    .await
+                    .unwrap(),
+                Ok(())
+            );
+            assert_eq!(calls.get(), if reconnect { 2 } else { 1 });
+        }
+    }
+
+    #[tokio::test]
     async fn staged_ack_replays_only_pending_confirmation_once() {
         let generation = Cell::new(1);
         let calls = Cell::new(0);
