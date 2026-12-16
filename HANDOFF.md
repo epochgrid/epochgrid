@@ -1,5 +1,13 @@
 # Working handoff
 
+## 2026-12-15 — ordinary recovery and installation
+
+The [installation record](docs/operator/installation-rehearsal.md) separates
+published engineering.2 checks from development builds. The ordinary gate
+now exercises a fresh-keyring administrative restore and parses 19 CLI
+examples. Next repeat the [walkthrough](docs/operator/first-run.md) with
+an independent operator on clean hosts. Keep the M35 hold in place.
+
 ## Local delivery and onboarding checks
 
 Use `./scripts/dev/verify.sh ordinary` for the focused development checks.

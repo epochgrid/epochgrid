@@ -6,7 +6,7 @@ use clap::Parser;
 fn first_run_examples_parse() {
     let (binary, expected) = match env!("CARGO_PKG_NAME") {
         "epochgrid-service" => ("epochgrid-service", 9),
-        "epochgrid-client" => ("epochgrid", 7),
+        "epochgrid-client" => ("epochgrid", 10),
         other => panic!("unexpected package {other}"),
     };
     let mut count = 0;

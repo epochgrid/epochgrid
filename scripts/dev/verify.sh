@@ -19,6 +19,7 @@ ordinary_delivery_checks() {
     return 1
   }
   python3 scripts/dev/run-bounded.py 900 cargo build --locked --workspace --bins
+  python3 scripts/dev/run-bounded.py 120 bash scripts/dev/rehearse-recovery.sh
   local example=first_run_examples::first_run_examples_parse
   local package
   for package in epochgrid-client epochgrid-service; do

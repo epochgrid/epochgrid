@@ -2,14 +2,15 @@
 
 Use this walkthrough for a **disposable qualification deployment**. It has
 not yet passed independent first-run review. A public GHCR candidate tag is
-insufficient to start a trusted installation. Wait for the signed release
-and obtain the expected revision and artifact digests independently.
+insufficient to start a trusted installation. The signed
+[engineering.2 prerelease](https://github.com/epochgrid/epochgrid/releases/tag/v0.1.0-engineering.2)
+is available for evaluation. It predates the current development fixes.
+Obtain the expected revision and artifact digests independently.
 
 ## 1. Prepare the installation
 
 Have a verifier follow [consumer verification](releases.md#verify-as-a-consumer)
-with a separately trusted copy of the release tools. Until a signed release is
-available, stop here for any real deployment. Transfer only verified bytes and
+with a separately trusted copy of the release tools. Transfer only verified bytes and
 their expected digests to the target hosts. The application hosts need no
 compiler or source checkout.
 
@@ -38,6 +39,34 @@ For the commands below set `SERVER` to the TLS URL, including the correct
 certificate hostname. Set `EPOCHGRID_PROFILE=production` and follow the
 [TLS settings](tls.md) for all processes. Each path variable refers to a
 private absolute path as seen by the selected account or container.
+
+### Check each terminal before setup
+
+In each native terminal, replace the example hostname with the broker's
+certificate name and use the port supplied by the operator. Set the same
+environment in the service supervisor. Shell variables from a different
+login session will not carry over.
+
+```sh
+export EPOCHGRID_PROFILE=production
+export SERVER=tls://nats.example.org:4222
+export EPOCHGRID_NATS_URL="$SERVER"
+```
+
+For a private CA, export `EPOCHGRID_TLS_CA_PATH` pointing to the readable
+PEM bundle in that account. This replaces system roots. Confirm TLS-first
+with the operator before setting `EPOCHGRID_TLS_FIRST=true`. For containers
+check the environment and paths **inside** the role configuration.
+
+| Session | Set before continuing | Stop if |
+| --- | --- | --- |
+| Authority | `AUTH_HOME` and the verified service binary path on `PATH` | The home is already initialized or belongs to a different account |
+| Control | `CONTROL_HOME` and the verified service binary path on `PATH` | The account shares the authority's state or session bus |
+| Alice and Bob separately | `CLIENT_HOME` and the verified client binary path on `PATH` | The home contains another identity or the original keyring is unavailable |
+
+Use `command -v epochgrid-service` or `command -v epochgrid` as appropriate.
+If the path differs from the verified installation, fix `PATH` before
+starting a role. For an existing deployment use the [restart procedure](routine-restart.md).
 
 ## 2. Establish the backend
 
@@ -175,7 +204,33 @@ operator. Never disable verification. Reopen the same home and confirm the
 identity fingerprint and message history are intact. Dynamic attachments
 are disabled. Live typing is outside the acceptance scope.
 
-## 5. Record the outcome
+## 5. Rehearse administrative recovery
+
+Use only a disposable client. Stop its TUI. Read the
+[backup ownership and recovery limits](backup.md) before proceeding.
+Set `PACKAGE` and `SECRET_FILE` to new file paths in separate private
+locations. Record the original device fingerprint from step 3 privately.
+
+```sh
+umask 077
+epochgrid --home "$CLIENT_HOME" recovery export --output "$PACKAGE" --secret-file "$SECRET_FILE"
+```
+
+On the recovery host, unlock a fresh Secret Service collection. Set
+`RESTORE_HOME` to a new private location and update the two file paths
+for this host. Keep this rehearsal offline and leave the source home intact.
+
+```sh
+epochgrid --home "$RESTORE_HOME" recovery restore --input "$PACKAGE" --secret-file "$SECRET_FILE"
+epochgrid --home "$RESTORE_HOME" recovery status
+```
+
+Check that the user and device match, status reports messaging disabled
+and all 64 fingerprint digits match. Stop on any difference. Record only
+the comparison result. Account for the extra credential in the rehearsal
+keyring when retiring the disposable environment.
+
+## 6. Record the outcome
 
 Use [FR-01 through FR-06](../milestone-37-plan.md) and the
 [operator exercises](../milestone-38-plan.md). Record the exact release and
