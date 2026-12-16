@@ -51,33 +51,67 @@ private absolute path as seen by the selected account or container.
 3. **Control and authority** complete [role binding](../backend-role-contract.md#setup-under-separate-linux-accounts)
    while stopped. Keep the worker home in `CONTROL_HOME`. Check the public
    worker key and Linux UID before transferring the binding.
-4. **Each role** runs the appropriate offline check below. Resolve failed checks
-   using [validation](validation.md). Start the authority first, then the
-   worker, under separate supervisors. Keep the same accounts, homes and
-   keyring sessions across restarts. Before control starts, authority status
-   can exit 1 while waiting for the worker. Check that reconciliation is
-   complete first. Require ready status after both processes start.
+4. **Each role** completes its own offline check. Resolve any failed checks
+   using [validation](validation.md) before starting either service.
+
+### Check both accounts while stopped
 
 Authority account
 
 ```sh
-epochgrid-service --home "$AUTH_HOME" validate --auth-config "$AUTH_HOME/auth.json" --offline
-epochgrid-service --home "$AUTH_HOME" --server "$SERVER" serve-authority --auth-config "$AUTH_HOME/auth.json"
+epochgrid-service --home "$AUTH_HOME" --server "$SERVER" validate --auth-config "$AUTH_HOME/auth.json" --offline
 ```
 
 Control account
 
 ```sh
-epochgrid-service --home "$CONTROL_HOME" validate-control --offline
+epochgrid-service --home "$CONTROL_HOME" --server "$SERVER" validate-control --offline
+```
+
+### Start the authority first
+
+Run the service in the foreground or under its supervisor. Keep that session
+open. Run status in a second terminal in the same authority session.
+
+```sh
+epochgrid-service --home "$AUTH_HOME" --server "$SERVER" serve-authority --auth-config "$AUTH_HOME/auth.json"
+```
+
+```sh
+epochgrid-service --home "$AUTH_HOME" status --role authority --format json
+```
+
+Before control starts, exit 1 is expected while waiting for the worker.
+Check that `observations.reconciled` is true. Stop and investigate any
+other failure using [diagnostics](diagnostics.md).
+
+### Start control and verify both roles
+
+In the control session start the worker. Keep it running.
+
+```sh
 epochgrid-service --home "$CONTROL_HOME" --server "$SERVER" serve-control
 ```
 
-From separate terminals in the corresponding sessions, run
-`epochgrid-service --home "$AUTH_HOME" status --role authority` and
-`epochgrid-service --home "$CONTROL_HOME" status --role control`. Both must
-return zero. Complete [online validation](validation.md#online-inspection)
-against the running deployment before inviting users. Status alone cannot
-establish broker configuration or keyring health.
+In a second control terminal, check readiness and the live connection.
+
+```sh
+epochgrid-service --home "$CONTROL_HOME" status --role control --format json
+epochgrid-service --home "$CONTROL_HOME" --server "$SERVER" validate-control --online --format json
+```
+
+Back in the authority session, repeat status and check the deployment.
+
+```sh
+epochgrid-service --home "$AUTH_HOME" status --role authority --format json
+epochgrid-service --home "$AUTH_HOME" --server "$SERVER" validate --auth-config "$AUTH_HOME/auth.json" --online --format json
+```
+
+For R3, supply the other two URLs with repeated `--endpoint` flags on the
+authority validation command. See [online inspection](validation.md#online-inspection).
+Require ready status and successful online checks for both roles before
+issuing invitations. Keep the same accounts, homes and keyring sessions
+across [routine restarts](routine-restart.md).
 
 ## 3. Enroll and verify two clients
 
@@ -123,7 +157,12 @@ Bob joins using Alice's canonical ID.
 epochgrid --home "$CLIENT_HOME" --server "$SERVER" channel join --from "$PEER_USER" --device laptop
 ```
 
-Both users start `epochgrid --home "$CLIENT_HOME" --server "$SERVER" tui`.
+Both users start the TUI.
+
+```sh
+epochgrid --home "$CLIENT_HOME" --server "$SERVER" tui
+```
+
 Select engineering and exchange a unique test message each way. Close Bob's
 client, send one more message from Alice, then reopen Bob's client. Check
 that Bob has one copy of each accepted message. A preserved draft requires

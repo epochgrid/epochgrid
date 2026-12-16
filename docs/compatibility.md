@@ -1,8 +1,7 @@
 # Alpha compatibility inventory
 
 This is an implementation inventory. The protocol freeze and release baseline
-await [M35 qualification](adversarial-qualification.md), signed distribution
-and the [M36 acceptance checks](milestone-36-plan.md). No engineering build
+await [M35 qualification](adversarial-qualification.md) and the [M36 acceptance checks](milestone-36-plan.md). No engineering build
 is an approved predecessor for a user-data upgrade.
 
 ## Operator decisions
@@ -23,6 +22,20 @@ report covers its named checks only.
 | Manifest v1 with explicit capacity | Read as effective v2 without rewriting the original file | Strict deployment tests and capacity validation |
 | Plaintext, wrong key, wrong role or unsupported state | Refuse. Never delete the original or generate a replacement key to bypass refusal | AQ-STATE-01 and protected-state suite |
 | Mixed releases, rollback or other schema changes | No qualified path | Needs historical binaries, interrupted upgrades and tested refusal before any support claim |
+
+### Choosing an installation path
+
+| Starting point | Operator action |
+| --- | --- |
+| No installed release | Use a single verified distribution and follow [first run](operator/first-run.md). |
+| Same release, same artifact digest and intact homes | Use [routine restart](operator/routine-restart.md). |
+| Same version but different commit or digest | Treat as a different build. Stop before replacing binaries or opening existing homes. |
+| Published engineering.2 to a future alpha | No approved in-place upgrade. Keep existing data intact and use separate disposable homes for evaluation. |
+
+Record the exact source revision, archive SHA-256 or registry digest and
+installed roles. See [consumer verification](operator/releases.md#verify-as-a-consumer).
+A candidate built after the engineering.2 release can still print the same
+version. Compare the selected artifacts before accepting a restart.
 
 ## Independent version contracts
 

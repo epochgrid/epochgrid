@@ -40,12 +40,12 @@ def write_json(path, value):
 
 def source():
     # Fingerprint build/test inputs, including untracked scripts and notices.
-    # Narrative docs/handoff are not compiler or qualification inputs.
+    # The first-run guide is embedded in both CLI parser tests.
     names = output('git', 'ls-files', '-c', '-o', '--exclude-standard', '-z').split('\0')
     value = hashlib.sha256()
     for name in sorted(set(filter(None, names))):
         if not (name.startswith(('crates/', 'vendor/', 'scripts/', '.cargo/', '.github/')) or
-                name in ('Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'LICENSE')):
+                name in ('Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'LICENSE', 'docs/operator/first-run.md')):
             continue
         path = ROOT / name
         value.update(name.encode() + b'\0')

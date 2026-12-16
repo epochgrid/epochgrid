@@ -394,3 +394,7 @@ async fn main() -> Result<()> {
     client.flush().await?;
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "../../first_run_examples.rs"]
+mod first_run_examples;

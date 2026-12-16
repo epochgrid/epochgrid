@@ -1,5 +1,21 @@
 # Working handoff
 
+## Local delivery and onboarding checks
+
+Use `./scripts/dev/verify.sh ordinary` for the focused development checks.
+It builds the local binaries, checks the documented commands with both
+CLI parsers, tests staged acknowledgement completion and runs an offline
+delivery exercise through a client and broker restart. It uses disposable
+state, the development profile and NATS 2.14.5. It downloads the pinned
+broker if missing. Keep the full qualification gate separate.
+
+The [first-run sequence](docs/operator/first-run.md) now checks offline
+state before startup and online state after both roles are running.
+The [restart procedure](docs/operator/routine-restart.md) needs a live
+two-role rehearsal and independent review. Parser success does not prove
+the operational sequence. When resuming M35, use a new candidate SHA.
+The added integration case changes the discovered NATS partitions.
+
 ## 2026-12-15 — M35 partial hold
 
 The maintainer deferred adversarial work. No new sample or alpha signoff

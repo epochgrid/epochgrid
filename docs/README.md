@@ -4,8 +4,10 @@ Use the [roadmap](milestones.md) for milestone status and remaining delivery wor
 The [README demo](../README.md#local-development) uses static development fixtures;
 operator setup uses dynamic admission and separate backend roles. See the
 [compatibility inventory](compatibility.md) for supported combinations and
-the [first-run walkthrough](operator/first-run.md) for setup. Signed release
-acceptance and independent operator qualification remain outstanding.
+the [first-run walkthrough](operator/first-run.md) for setup. See
+[routine restart](operator/routine-restart.md) for same-version maintenance.
+[Engineering.2](https://github.com/epochgrid/epochgrid/releases/tag/v0.1.0-engineering.2)
+is published. Independent alpha operator qualification remains outstanding.
 
 ## Operator path
 
