@@ -20,10 +20,29 @@ can repeat the offline recovery subset from the repository root with
 It requires the host test keyring tools and creates a synthetic local identity
 without enrollment. It does not access a deployed broker.
 
+## Repeat the minimal Ubuntu install
+
+A second run used stock Ubuntu 24.04.5 amd64 with no additional packages,
+UID 1000, networking disabled and a read-only root. Both version checks,
+both top-level help screens and 16 first-run subcommand help screens passed.
+No additional files appeared under the temporary home. This checks executable
+startup and command availability. It does not exercise keyring access, TLS,
+enrollment or delivery.
+
+After consumer verification and extraction, run from the repository root
+with Python 3.11+ and Docker. Cache the pinned Ubuntu image first if needed.
+The script checks the revision and binary hashes against the verified
+inventory. Keep the extracted directory unchanged after verification.
+
+```sh
+docker pull ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
+python3 scripts/dev/rehearse-install.py "/path/to/new extracted bundle" \
+  --commit 5215927a849a2ccc1f0ee91a829a1e2605bda710
+```
+
 ## Independent review still required
 
-The Ubuntu build environment may already contain dependencies missing from
-a minimal host. Neither format has completed an independent first run in
+Neither format has completed an independent first run in
 this rehearsal. No live role provisioning, broker restore or alpha acceptance
 is implied. Repeat on fresh hosts with an unfamiliar operator for each format.
 

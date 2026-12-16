@@ -1,5 +1,13 @@
 # Working handoff
 
+## 2026-12-15 — minimal install and capacity compatibility
+
+The [stock Ubuntu check](docs/operator/installation-rehearsal.md#repeat-the-minimal-ubuntu-install)
+passed with the published bundle. The ordinary gate now includes the
+[historical capacity rehearsal](docs/compatibility.md#historical-capacity-rehearsal).
+Next exercise live roles with separate accounts and an operator-managed
+broker. The minimal image check covers CLI startup only.
+
 ## 2026-12-15 — ordinary recovery and installation
 
 The [installation record](docs/operator/installation-rehearsal.md) separates

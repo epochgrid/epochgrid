@@ -20,6 +20,9 @@ ordinary_delivery_checks() {
   }
   python3 scripts/dev/run-bounded.py 900 cargo build --locked --workspace --bins
   python3 scripts/dev/run-bounded.py 120 bash scripts/dev/rehearse-recovery.sh
+  python3 scripts/dev/run-bounded.py 600 cargo test --locked -p epochgrid-core --lib \
+    deployment::tests::historical_capacity_preserves_v1_files_and_matches_v2_resources \
+    -- --exact | require_one_test_result
   local example=first_run_examples::first_run_examples_parse
   local package
   for package in epochgrid-client epochgrid-service; do

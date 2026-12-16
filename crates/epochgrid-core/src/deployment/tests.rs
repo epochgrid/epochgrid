@@ -283,3 +283,61 @@ fn bounded_contract_preserves_v1_and_enforces_finite_budgets() -> Result<()> {
     assert!(serde_json::from_str::<DeploymentManifest>(r#"{"version":2,"replicas":1}"#).is_err());
     Ok(())
 }
+
+#[test]
+fn historical_capacity_preserves_v1_files_and_matches_v2_resources() -> Result<()> {
+    // Snapshot of docs/operator/capacity-default.json from engineering.2.
+    let policy = include_bytes!("engineering-2-capacity.json");
+    for replicas in [1, 3] {
+        let home = tempfile::tempdir()?;
+        let manifest = home.path().join(MANIFEST_FILE);
+        let capacity = home.path().join(crate::capacity::FILE);
+        let original = format!("{{ \"version\": 1, \"replicas\": {replicas} }}\n");
+        std::fs::write(&manifest, &original)?;
+        std::fs::write(&capacity, policy)?;
+        let effective = DeploymentManifest::load(home.path())?;
+        let rendered = effective.artifacts()?;
+        let v2: Value = serde_json::from_str(&rendered[MANIFEST_FILE])?;
+        assert_eq!(v2["version"], 2);
+        assert_eq!(v2["replicas"], replicas);
+        assert_eq!(v2["capacity"], serde_json::from_slice::<Value>(policy)?);
+        for (name, bytes, consumers) in [
+            ("CHAT", 67108864, 32),
+            ("MAILBOX", 16777216, 32),
+            ("KV_IDENTITIES", 1048576, 8),
+            ("KV_CHANNELS", 1048576, 8),
+            ("KV_TRANSPARENCY", 1048576, 8),
+        ] {
+            let config: Value = serde_json::from_str(&rendered[&format!("{name}.json")])?;
+            assert_eq!(config["num_replicas"], replicas);
+            assert_eq!(config["max_bytes"], bytes);
+            assert_eq!(config["max_consumers"], consumers);
+            assert_eq!(config["discard"], "new");
+        }
+
+        let fresh = tempfile::tempdir()?;
+        for (name, contents) in &rendered {
+            std::fs::write(fresh.path().join(name), contents)?;
+        }
+        assert_eq!(
+            DeploymentManifest::load(fresh.path())?.artifacts()?,
+            rendered
+        );
+        assert_eq!(DeploymentManifest::load(home.path())?, effective);
+        assert_eq!(std::fs::read_to_string(manifest)?, original);
+        assert_eq!(std::fs::read(&capacity)?, policy);
+
+        // Distinguish explicit operator limits from silently applying defaults.
+        let mut custom: Value = serde_json::from_slice(policy)?;
+        custom["chat_bytes"] = json!(134217728);
+        std::fs::write(&capacity, serde_json::to_vec(&custom)?)?;
+        let updated = DeploymentManifest::load(home.path())?;
+        let chat = updated
+            .resources()
+            .into_iter()
+            .find(|c| c.name == "CHAT")
+            .unwrap();
+        assert_eq!(chat.max_bytes, 134217728);
+    }
+    Ok(())
+}

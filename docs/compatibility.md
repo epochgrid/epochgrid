@@ -19,7 +19,7 @@ report covers its named checks only.
 | Fresh home on the same release | Explicit setup, no plaintext fallback | Protected-state and BYO suites |
 | Same release restart | Reopen with matching credentials, preserve membership and accepted messages | Dynamic TUI restart and offline history |
 | Existing encrypted authority schema 2 | Stop roles, take a coordinated backup and use [audit upgrade](operator/audit.md) | `artifact_audit_upgrade` through both distribution formats |
-| Manifest v1 with explicit capacity | Read as effective v2 without rewriting the original file | Strict deployment tests and capacity validation |
+| Manifest v1 with explicit capacity | Read as effective v2 without rewriting the original file | Historical capacity rehearsal below |
 | Plaintext, wrong key, wrong role or unsupported state | Refuse. Never delete the original or generate a replacement key to bypass refusal | AQ-STATE-01 and protected-state suite |
 | Mixed releases, rollback or other schema changes | No qualified path | Needs historical binaries, interrupted upgrades and tested refusal before any support claim |
 
@@ -68,3 +68,22 @@ the wire fixture requires byte equality.
 | --- | --- | --- |
 | [Wire bytes](../crates/epochgrid-core/src/wire/v1-reference.json) | `fc000804e04cc23d60d6479b536a2327aedb7a3876a45e26e7ae00dd1f9f06d0` | Decode all fields and re-encode exactly. Reject every truncated prefix, trailing byte, future version and tag 24 |
 | [IPC operations](../crates/epochgrid-service/src/roles/ipc-v1.json) | `dc15fd25659824d6f74b03e5252c204f0b06a91f80052ea8c57b14c2a6e0aa68` | Read and write each operation through a socket pair. Reject duplicate sequence, unexpected fields and unknown operation or version |
+
+## Historical capacity rehearsal
+
+The [capacity snapshot](../crates/epochgrid-core/src/deployment/engineering-2-capacity.json)
+is a byte copy of `docs/operator/capacity-default.json` at engineering.2
+(`5215927a849a2ccc1f0ee91a829a1e2605bda710`, file SHA-256
+`58c09dbed811a755773cea9ff2efd5fc6b6cc60a5daacb39176663018619befb`).
+Keep it fixed when current defaults change.
+
+```sh
+cargo test --locked -p epochgrid-core --lib \
+  deployment::tests::historical_capacity_preserves_v1_files_and_matches_v2_resources -- --exact
+```
+
+The test pairs that policy with synthetic R1 and R3 v1 manifests, loads
+each twice, checks the original bytes, compares all five stream budgets
+and reloads v2 artifacts from a separate directory. It also checks a custom
+chat budget. This covers file interpretation only. Broker changes, database
+migration and interoperation with engineering binaries remain unqualified.
