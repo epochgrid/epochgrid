@@ -1,6 +1,15 @@
 # Working handoff
 
-## 2026-12-16 — stay on M36
+## 2026-12-16 — M35 reliability resumed
+
+M35 takes priority over the earlier M36 instruction below. See the
+[local delivery record](docs/technical-debt.md#m35-local-delivery-evidence-2026-12-16).
+Both short-lease terminal checks passed locally. No hosted sample was
+started. TD-002 and TD-003 remain open. Continue ordinary reliability work.
+If another Daybreak warning appears, stop M35 and transfer remaining items
+to tracked debt per the maintainer. Preserve any unmet release criteria.
+
+## 2026-12-16 — earlier M36 checkpoint
 
 Keep M35 adversarial qualification deferred. Use `./scripts/dev/verify.sh compatibility`
 for the ordinary M36 subset. The [comparison record](docs/compatibility.md#engineering2-offline-deployment-comparison)

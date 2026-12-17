@@ -126,6 +126,14 @@ class BoundedTests(unittest.TestCase):
         self.assertEqual(result.returncode, 7)
         self.assertIn(b'"category": "command_failure"', result.stdout)
 
+    def test_child_exit_codes_are_not_watchdog_events(self):
+        for code in (124, 130):
+            with self.subTest(code=code):
+                result = subprocess.run([sys.executable, RUNNER, '5', sys.executable, '-c',
+                                         f'raise SystemExit({code})'], capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, code)
+                self.assertIn(b'"category": "command_failure"', result.stdout)
+
     def test_hung_process_and_descendant(self):
         with tempfile.TemporaryDirectory() as root:
             pidfile = Path(root) / 'child'
@@ -136,6 +144,7 @@ class BoundedTests(unittest.TestCase):
             self.assertIn(b'"category": "watchdog_timeout"', result.stdout)
             self.assertLess(time.monotonic() - started, 9)
             self.assertIn(b'TIMED OUT', result.stderr)
+            self.assertNotIn(str(pidfile).encode(), result.stderr)
             pid = int(pidfile.read_text())
             # Linux may briefly retain an orphaned zombie; it must no longer run.
             status = Path(f'/proc/{pid}/stat')

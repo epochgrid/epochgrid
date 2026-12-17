@@ -125,9 +125,36 @@ The local gate and hosted native checks now include both cases. Bundle and
 image smoke also run both dynamic TUI modes. Repeated hosted evidence is
 required before closing this item.
 
+### M35 local delivery evidence, 2026-12-16
+
+Local development clients used NATS 2.14.5, disposable Secret Service sessions
+and six-second leases. Both checks used the existing 180-second deadlines.
+The observations describe terminal and database outcomes. They do not pinpoint
+when a particular grant or confirmation completed.
+
+| Check | Duration | Observation |
+| --- | --- | --- |
+| Initial timed chat | 32.470 s | Alice to Bob 6.912 s, Bob to Alice 9.464 s. Offline catch-up passed. |
+| `verify.sh dynamic-tui` with final counts | 25.877 s | Alice to Bob 5.347 s, Bob to Alice 5.030 s. After shutdown both transcripts contained each of three test messages exactly once. |
+| `verify.sh dynamic-join` | 17.786 s | Bob retained the join while offline, joined on reconnect and reopened the channel after restarting. |
+
+The first run preceded the final count assertion. No operation was retried
+to replace a failed result. None of these runs count toward the five hosted
+attempts. The earlier grant and Welcome timeouts remain unresolved on hosted CI.
+
 ---
 
 ## TD-003 — Test and CI reliability (post-MVP delivery focus)
+
+### M35 timing evidence, 2026-12-16
+
+The bounded runner records watchdog expiry and cancellation only when the
+runner observes those events. A child independently returning 124 or 130
+retains its code and counts as a command failure. Dynamic terminal waits
+record the operation, elapsed time, deadline and displayed connection states
+in client launch order. Failure notices use fixed labels. A closed entry
+remains visible after restart. A UI timeout is distinct from a dependency
+timeout or the outer phase deadline. The sampled display can lag the network.
 
 ### Description
 The broader reliability pass covers execution budgets, fixture synchronization,

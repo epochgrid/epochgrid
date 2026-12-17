@@ -119,6 +119,10 @@ class Client:
         os.close(self.slave)
 
 
+class WaitTimeout(AssertionError):
+    """A UI condition missed its deadline."""
+
+
 def wait(predicate, label, timeout=25):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
@@ -127,7 +131,7 @@ def wait(predicate, label, timeout=25):
         if predicate():
             return
         time.sleep(0.05)
-    raise AssertionError((label, [c.screen.text for c in CLIENTS]))
+    raise WaitTimeout(label)
 
 
 def wait_for_typing(sender, receiver, timeout=25):
