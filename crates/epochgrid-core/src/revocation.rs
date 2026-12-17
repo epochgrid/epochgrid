@@ -339,3 +339,29 @@ pub async fn revoke(
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[test]
+fn m36_revocation() -> Result<()> {
+    let r = crate::compatibility::References::load()?;
+    let request = RevokeRequest {
+        version: 1,
+        user: "alice".into(),
+        device: "phone".into(),
+        nkey: r.peer.clone(),
+        author: r.device.clone(),
+        signature: vec![],
+    };
+    r.verify("revoke", &request.signing_bytes()?)?;
+    let checkpoint = r.checkpoint("revocation")?;
+    r.verify("revocation", &checkpoint_bytes(&checkpoint)?)?;
+    let directory = Snapshot {
+        checkpoint: r.checkpoint("transparency")?,
+        entries: vec![],
+    };
+    RevocationLog {
+        checkpoint,
+        entries: vec![],
+    }
+    .validate(&directory)
+}

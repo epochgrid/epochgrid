@@ -1,6 +1,6 @@
 # Milestone 36 — protocol and configuration compatibility freeze
 
-**Freeze pending.** The [reference inventory](../scripts/ci/compatibility.json)
+**[Baseline and change policy](compatibility.md#m36-baseline-and-change-policy) selected. Hosted review pending.** The [reference inventory](../scripts/ci/compatibility.json)
 and [offline deployment comparison](compatibility.md#engineering2-offline-deployment-comparison)
 cover initial wire, IPC, capacity, public deployment and offline report fixtures. The
 [roadmap](milestones.md) owns delivery status. This plan defines the compatibility
@@ -14,7 +14,7 @@ upgrade matrix and executable regression gates. An operator must be able to tell
 whether a binary can read a home, communicate with its peers and use the broker
 configuration before starting a state-changing operation.
 
-Planning and inventory work can proceed now. Freeze acceptance requires milestone
+The five-run prerequisite passed at `a5c3ff3`. Freeze acceptance requires milestone
 35's [supported-scope decision and adversarial evidence](milestone-35-plan.md)
 and disposition of compatibility-relevant findings. Milestone 35 acceptance does
 not depend on a completed compatibility freeze; there is no circular gate.

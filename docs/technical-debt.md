@@ -11,10 +11,13 @@ Historical failures remain evidence; they are not erased by later passing reruns
 | ID | Status | Category | Impact |
 |----|--------|----------|--------|
 | TD-001 | Deferred | UI Reliability | Live typing indicators unreliable; disabled by default |
-| TD-002 | In qualification | CI/Authorization | Short-lease checks required again. Cold evidence pending |
-| TD-003 | In progress | CI Reliability | Lock-lifetime defect repaired; daemon crash and cold-run evidence remain open |
+| TD-002 | Hosted sample passed | CI/Authorization | Retain required short-lease checks and prior failures |
+| TD-003 | In progress | CI Reliability | Cold sample passed. Shared-daemon reliability and historical cause remain open |
 
-**Status reviewed** on 2026-12-15 for the alpha remediation branch.
+**Status reviewed** on 2026-12-17 UTC. The [M35 sample](adversarial-qualification.md#v2-qualification-result)
+passed 5/5, including dynamic authorization, join, bidirectional chat, offline
+history and revocation. Earlier pending-sample notes below are historical.
+Short-lease checks remain required. The shared daemon finding remains open.
 TD-003 updated 2026-11-12 for the bounded milestone 35 repair below.
 See the [roadmap](milestones.md) for delivery scope. Evidence dates below identify
 the revisions investigated; historical timings are not current test budgets.
@@ -245,6 +248,18 @@ See the [repair evidence](archive/td-003-lock-validation.md) for the separate
 supported Ubuntu 24.04 sample and remaining limitations. Local container evidence
 does not satisfy the cold hosted-run criterion below. TD-003 remains open for the
 daemon compatibility finding, retained failover investigation and broader criteria.
+
+### PR 44 static service startup
+
+[Run 49975839486](https://github.com/epochgrid/epochgrid/actions/runs/49975839486/job/154047192365)
+on the M36 branch lost the supervised GNOME Keyring owner (exit 133) during
+the attachment fixture. This is separate from the completed M35 sample.
+The static harness was launching a credential-backed CLI up to 30 times
+while the service started. It now waits up to ten seconds for the current
+process to flush its subscription and then runs one registration or lookup.
+Earlier log output cannot satisfy restart readiness. Daemon loss still fails
+the job. The same case passed locally in 14.71 seconds. The underlying daemon
+crash mechanism remains unconfirmed and TD-003 stays open.
 
 ### PR 43 terminal fixture
 

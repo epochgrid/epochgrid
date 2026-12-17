@@ -1,5 +1,14 @@
 # Working handoff
 
+## M35 sample passed and M36 baseline selected
+
+[Five hosted attempts](docs/adversarial-qualification.md#v2-qualification-result)
+passed on `a5c3ff3`. Retain the v1 failure record. The
+[M36 contract](docs/compatibility.md#m36-baseline-and-change-policy)
+selects fresh installations and unchanged restarts. Use
+`./scripts/dev/verify.sh compatibility` for the focused suite. No new
+release was published. Keep TD-003 shared-keyring limitations visible.
+
 ## M36 resumed after PR #42
 
 [PR #42](https://github.com/epochgrid/epochgrid/pull/42) merged at `26e2f43`.
@@ -67,7 +76,7 @@ during the pause. PR #41 merged at `468b4ce`. The first sample had two
 short-lease failures. Keep the [run records](docs/adversarial-qualification.md#retained-v1-sample-failure).
 The second manifest is prepared only. No v2 attempts have been dispatched.
 
-Continue with [ordinary reliability and operator work](docs/milestones.md#work-that-can-proceed-during-the-pause).
+Continue with [ordinary reliability and operator work](docs/milestones.md#remaining-delivery-plan).
 Keep the immutable engineering.2 release under its original MIT terms.
 The prospective MPL change applies to new revisions.
 

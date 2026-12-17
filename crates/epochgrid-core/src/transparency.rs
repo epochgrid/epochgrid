@@ -354,3 +354,16 @@ pub async fn register(
     append(log, key, registration.clone()).await?;
     crate::transport::accept(directory, enrollment, registration).await
 }
+
+#[cfg(test)]
+#[test]
+fn m36_transparency() -> Result<()> {
+    let r = crate::compatibility::References::load()?;
+    let checkpoint = r.checkpoint("transparency")?;
+    r.verify("transparency", &checkpoint.signing_bytes()?)?;
+    Snapshot {
+        checkpoint,
+        entries: vec![],
+    }
+    .validate()
+}

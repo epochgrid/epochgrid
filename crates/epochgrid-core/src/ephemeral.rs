@@ -407,3 +407,50 @@ mod tests {
         assert_eq!(state.entries.len(), 256);
     }
 }
+
+#[cfg(test)]
+#[test]
+fn m36_ephemeral_receipts() -> Result<()> {
+    use crate::compatibility::{GID, application};
+    use crate::receipts::ReceiptState;
+    let message = std::array::from_fn(|i| i as u8);
+    let envelope = Envelope {
+        version: 1,
+        epoch: 128,
+        leaf: 3,
+        id: std::array::from_fn(|i| i as u8),
+        nonce: std::array::from_fn(|i| i as u8),
+        ciphertext: vec![],
+    };
+    for (name, event) in [
+        ("request", EphemeralEvent::ReceiptRequest { message }),
+        (
+            "delivered",
+            EphemeralEvent::Receipt {
+                message,
+                state: ReceiptState::Delivered,
+            },
+        ),
+        (
+            "read",
+            EphemeralEvent::Receipt {
+                message,
+                state: ReceiptState::Read,
+            },
+        ),
+    ] {
+        let reference = application(name)?;
+        assert_eq!(decode::<EphemeralEvent>(&reference)?, event);
+        assert_eq!(postcard::to_allocvec(&event)?, reference);
+        let body = Body {
+            issued: 1_700_000_000_123,
+            event,
+            signature: vec![],
+        };
+        assert_eq!(
+            envelope.signing(GID, &body)?,
+            application(&format!("{name}_signing"))?
+        );
+    }
+    Ok(())
+}

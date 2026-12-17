@@ -1,6 +1,6 @@
 use super::{
     connect,
-    mvp::{cli, daemon, ready},
+    mvp::{cli, start_ready},
     server,
 };
 use anyhow::{Context, Result, ensure};
@@ -41,8 +41,7 @@ async fn verified_directory_migration_rollback_substitution_and_restart() -> Res
         None,
     )
     .await?;
-    let service = daemon(root, &url)?;
-    ready(root, &url, false).await?;
+    let service = start_ready(root, &url, false).await?;
     let bob_fingerprint = trust::fingerprint(&bob_record)?;
     ensure!(
         cli(root, &url, "bob", &["device", "fingerprint"], None)
@@ -96,8 +95,7 @@ async fn verified_directory_migration_rollback_substitution_and_restart() -> Res
     // A missing projection is repaired from the committed log after restart.
     drop(service);
     directory.delete(bob_record.payload.key()).await?;
-    let _service = daemon(root, &url)?;
-    ready(root, &url, false).await?;
+    let _service = start_ready(root, &url, false).await?;
     ensure!(directory.get(bob_record.payload.key()).await?.is_some());
     ensure!(
         IdentityStore::open(&root.join("alice"))?

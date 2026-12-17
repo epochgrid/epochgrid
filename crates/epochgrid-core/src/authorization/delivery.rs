@@ -452,3 +452,20 @@ mod tests {
         Ok(())
     }
 }
+
+#[cfg(test)]
+#[test]
+fn m36_welcome() -> Result<()> {
+    let r = crate::compatibility::References::load()?;
+    let relay = WelcomeRelay {
+        version: 1,
+        gid: crate::compatibility::GID.into(),
+        epoch: 128,
+        recipient: r.peer.clone(),
+        sender: r.device.clone(),
+        id: 75,
+        payload: b"abc".to_vec(),
+        signature: vec![],
+    };
+    r.verify("welcome", &relay.bytes()?)
+}

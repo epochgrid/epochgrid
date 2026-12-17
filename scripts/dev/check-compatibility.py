@@ -20,6 +20,9 @@ CORPUS = ROOT / 'scripts/ci/compatibility'
 def verify_inventory():
     manifest = json.loads(CORPUS.with_suffix('.json').read_text())
     expected = {
+        'crates/epochgrid-core/src/signed-v1.json',
+        'crates/epochgrid-core/src/application-v1.json',
+        'crates/epochgrid-core/src/validation/online-v1.json',
         'crates/epochgrid-service/src/status-v1.json',
         'crates/epochgrid-core/src/wire/v1-reference.json',
         'crates/epochgrid-service/src/roles/ipc-v1.json',

@@ -8,8 +8,18 @@ require_one_test_result() {
 }
 compatibility_checks() {
   python3 scripts/dev/run-bounded.py 10 python3 scripts/dev/check-compatibility.py
+  python3 scripts/dev/run-bounded.py 10 python3 scripts/release/test-transition.py
   local case_name
-  for case_name in deployment::tests::historical_capacity_preserves_v1_files_and_matches_v2_resources \
+  for case_name in compatibility::m36_registration \
+      authorization::tests::m36_policy \
+      authorization::delivery::m36_welcome \
+      transparency::m36_transparency \
+      revocation::m36_revocation \
+      relationships::tests::m36_application_events \
+      ephemeral::m36_ephemeral_receipts \
+      validation::tests::m36_online_report \
+      audit::tests::interrupted_migration_rolls_back_all_schema_changes \
+      deployment::tests::historical_capacity_preserves_v1_files_and_matches_v2_resources \
       deployment::tests::engineering_2_public_deployment_documents \
       validation::tests::engineering_2_operator_handoff_reports \
       validation::tests::engineering_2_offline_reports; do
@@ -68,6 +78,7 @@ phase() {
     relations-tui) NATS_SERVER="$PWD/.dev/nats-image/nats-server" keyring python3 scripts/dev/run-bounded.py 90 python3 scripts/dev/tui-smoke.py --relationships-only ;;
     participants-tui) NATS_SERVER="$PWD/.dev/nats-image/nats-server" keyring python3 scripts/dev/run-bounded.py 120 python3 scripts/dev/tui-smoke.py --participants-only ;;
     harness) python3 scripts/dev/run-bounded.py 10 python3 scripts/dev/check-compatibility.py
+             python3 scripts/dev/run-bounded.py 10 python3 scripts/release/test-transition.py
              python3 scripts/dev/run-bounded.py 30 python3 scripts/release/test-artifact.py
              python3 scripts/dev/run-bounded.py 10 python3 scripts/release/test-qualification.py
              python3 scripts/dev/run-bounded.py 10 python3 scripts/release/test-image.py

@@ -77,6 +77,27 @@
       "format": "status v1 (synthetic)",
       "expected": "Match authority waiting, control ready and control unavailable JSON and exit codes 1, 0 and 2",
       "sha256": "ec01e7b1dc7accf7078940e11afaa81a916123f7d66001c74b51538483b4fa8d"
+    },
+    {
+      "path": "crates/epochgrid-core/src/signed-v1.json",
+      "source": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+      "format": "signed record v1",
+      "expected": "Match six independent canonical signing inputs and verify their Ed25519 signatures",
+      "sha256": "84e92f22df6ad77f53dcdcf8d7cb814498e188b743c3daccb9492e19a438b4b3"
+    },
+    {
+      "path": "crates/epochgrid-core/src/application-v1.json",
+      "source": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+      "format": "application and receipts v1",
+      "expected": "Round-trip chat, reply, edit, reaction add/remove and all receipt variants including signing context",
+      "sha256": "a4ede78d99843d1b979b6c08ae8817a943f7150d37a6ab4b9d8737abc63470c4"
+    },
+    {
+      "path": "crates/epochgrid-core/src/validation/online-v1.json",
+      "source": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+      "format": "synthetic authority validation v1",
+      "expected": "Match successful live online checks at each endpoint with the R1/R3 resource budgets",
+      "sha256": "b97318216ce51ca4f3660c791ff190d4b9629d03ba20f9b41038665a992d5519"
     }
   ]
 }

@@ -352,6 +352,77 @@ async fn validate_offline(root: &Path, endpoint: &str, expected_success: bool) -
     Ok(())
 }
 
+// Match successful live reports against the R1 example, expanding the
+// endpoint block independently of the deployment's replica count.
+fn check_online_contract(report: &epochgrid_core::validation::Report, count: usize) -> Result<()> {
+    use serde_json::{Value, json};
+    use std::collections::BTreeMap;
+    let reference = epochgrid_core::validation::Report::parse(include_bytes!(
+        "../../../epochgrid-core/src/validation/online-v1.json"
+    ))?;
+    let replicas = report
+        .checks
+        .iter()
+        .find(|c| c.id == "local.deployment_manifest")
+        .context("missing manifest observation")?
+        .observed["replicas"]
+        .as_u64()
+        .context("missing replica count")?;
+    ensure!(matches!(replicas, 1 | 3));
+    let mut actual = BTreeMap::new();
+    for check in &report.checks {
+        let mut value = serde_json::to_value(check)?;
+        if check.id.starts_with("online.endpoints.") && check.id.ends_with(".server") {
+            ensure!(value["observed"]["discovered_endpoint_count"].is_u64());
+            value["observed"]["discovered_endpoint_count"] = json!(0);
+        }
+        actual.insert(check.id.clone(), value);
+    }
+    for check in reference.checks {
+        // SQLite sidecars are optional and have separate permission checks.
+        if check.id.ends_with(".wal") || check.id.ends_with(".shm") {
+            continue;
+        }
+        let mut value = serde_json::to_value(&check)?;
+        match check.id.as_str() {
+            "online.endpoints" => value["observed"]["supplied"] = json!(count),
+            "local.deployment_manifest" => value["observed"]["replicas"] = json!(replicas),
+            _ => {}
+        }
+        if value["expected"].get("replicas").is_some() {
+            value["expected"]["replicas"] = json!(replicas);
+        }
+        let copies = if check.id.starts_with("online.endpoints.0.") {
+            count
+        } else {
+            1
+        };
+        for index in 0..copies {
+            let id = check
+                .id
+                .replacen("endpoints.0.", &format!("endpoints.{index}."), 1);
+            value["id"] = Value::String(id.clone());
+            ensure!(
+                actual.remove(&id).as_ref() == Some(&value),
+                "online v1 contract changed at {id}"
+            );
+        }
+    }
+    for (id, entry) in actual {
+        ensure!(
+            ["auth", "control"]
+                .iter()
+                .any(|role| ["shm", "wal", "journal"]
+                    .iter()
+                    .any(|ext| id == format!("local.permissions.{role}.{ext}")))
+                && entry["required"] == true
+                && entry["status"] == "passed",
+            "unexpected online check {id}"
+        );
+    }
+    Ok(())
+}
+
 async fn validate_online(
     root: &Path,
     endpoints: &[String],
@@ -379,6 +450,9 @@ async fn validate_online(
         "online result mismatch: {}",
         report.human()
     );
+    if expected_success {
+        check_online_contract(&report, endpoints.len())?;
+    }
     if let Some(code) = code {
         ensure!(
             report.checks.iter().any(|c| c.observed["code"] == code),
