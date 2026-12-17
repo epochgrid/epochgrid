@@ -1,6 +1,6 @@
 use super::{
     connect,
-    mvp::{cli, daemon, ready},
+    mvp::{cli, daemon, start_ready},
     server,
 };
 use anyhow::{Result, ensure};
@@ -27,8 +27,7 @@ async fn revoke_live_device_rekey_and_enforce_after_restart() -> Result<()> {
     let admin = IdentityStore::open(&root.join("service"))?;
     let observer = connect(&url, &admin).await?;
     drop(admin);
-    let service = daemon(root, &url)?;
-    ready(root, &url, true).await?;
+    let service = start_ready(root, &url, true).await?;
     for who in ["bob", "desktop"] {
         cli(root, &url, who, &["identity", "register"], None).await?;
     }
@@ -244,8 +243,7 @@ async fn durable_intent_retries_failed_enforcement_and_service_restart() -> Resu
     let admin = IdentityStore::open(&root.join("service"))?;
     let observer = connect(&url, &admin).await?;
     drop(admin);
-    let mut service = Some(daemon(root, &url)?);
-    ready(root, &url, true).await?;
+    let mut service = Some(start_ready(root, &url, true).await?);
     cli(root, &url, "bob", &["identity", "register"], None).await?;
     let public_path = root.join("public-enrollment.json");
     let original = std::fs::read(&public_path)?;

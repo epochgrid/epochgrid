@@ -1,6 +1,6 @@
 use super::{
     connect,
-    mvp::{cli, daemon, ready},
+    mvp::{cli, start_ready},
     server,
 };
 use anyhow::{Context, Result, ensure};
@@ -27,8 +27,7 @@ async fn workflow() -> Result<()> {
     let admin = IdentityStore::open(&root.path().join("service"))?;
     let observer = connect(&url, &admin).await?;
     drop(admin);
-    let service = daemon(root.path(), &url)?;
-    ready(root.path(), &url, true).await?;
+    let service = start_ready(root.path(), &url, true).await?;
     cli(root.path(), &url, "bob", &["identity", "register"], None).await?;
     cli(
         root.path(),
@@ -141,8 +140,7 @@ async fn workflow() -> Result<()> {
     let admin = IdentityStore::open(&root.path().join("service"))?;
     let observer = connect(&url, &admin).await?;
     drop(admin);
-    let service = daemon(root.path(), &url)?;
-    ready(root.path(), &url, false).await?;
+    let service = start_ready(root.path(), &url, false).await?;
     let bob = IdentityStore::open(&root.path().join("bob"))?;
     let bob_client = transport::connect(&url, &bob).await?;
     ensure!(

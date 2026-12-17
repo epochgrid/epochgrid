@@ -1,6 +1,6 @@
 use super::{
     Process, connect,
-    mvp::{cli, daemon, ready},
+    mvp::{cli, start_ready},
     server,
 };
 use anyhow::{Context, Result, ensure};
@@ -45,8 +45,7 @@ async fn workflow() -> Result<()> {
     let admin = IdentityStore::open(&root.join("service"))?;
     let observer = connect(&url, &admin).await?;
     drop(admin);
-    let _backend = daemon(root, &url)?;
-    ready(root, &url, true).await?;
+    let _backend = start_ready(root, &url, true).await?;
     for user in ["bob", "status"] {
         cli(root, &url, user, &["identity", "register"], None).await?;
     }

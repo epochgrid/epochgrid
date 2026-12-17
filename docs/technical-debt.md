@@ -249,6 +249,18 @@ supported Ubuntu 24.04 sample and remaining limitations. Local container evidenc
 does not satisfy the cold hosted-run criterion below. TD-003 remains open for the
 daemon compatibility finding, retained failover investigation and broader criteria.
 
+### PR 44 static service startup
+
+[Run 49975839486](https://github.com/epochgrid/epochgrid/actions/runs/49975839486/job/154047192365)
+on the M36 branch lost the supervised GNOME Keyring owner (exit 133) during
+the attachment fixture. This is separate from the completed M35 sample.
+The static harness was launching a credential-backed CLI up to 30 times
+while the service started. It now waits up to ten seconds for the current
+process to flush its subscription and then runs one registration or lookup.
+Earlier log output cannot satisfy restart readiness. Daemon loss still fails
+the job. The same case passed locally in 14.71 seconds. The underlying daemon
+crash mechanism remains unconfirmed and TD-003 stays open.
+
 ### PR 43 terminal fixture
 
 The [initial Linux bundle smoke job](https://github.com/epochgrid/epochgrid/actions/runs/49961947643/job/154003109292)

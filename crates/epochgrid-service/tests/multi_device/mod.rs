@@ -1,6 +1,6 @@
 use super::{
     connect,
-    mvp::{cli, daemon, ready},
+    mvp::{cli, start_ready},
     server,
 };
 use anyhow::{Context, Result, ensure};
@@ -20,8 +20,7 @@ async fn enrollment_three_device_epochs_offline_and_restart() -> Result<()> {
     let admin = IdentityStore::open(&root.join("service"))?;
     let observer = connect(&url, &admin).await?;
     drop(admin);
-    let service = daemon(root, &url)?;
-    ready(root, &url, true).await?;
+    let service = start_ready(root, &url, true).await?;
     cli(root, &url, "bob", &["identity", "register"], None).await?;
     cli(
         root,
@@ -138,8 +137,7 @@ async fn enrollment_three_device_epochs_offline_and_restart() -> Result<()> {
     let admin = IdentityStore::open(&root.join("service"))?;
     let observer = connect(&url, &admin).await?;
     drop(admin);
-    let service = daemon(root, &url)?;
-    ready(root, &url, false).await?;
+    let service = start_ready(root, &url, false).await?;
     let js = async_nats::jetstream::new(observer.clone());
     let chat = js.get_stream("CHAT").await?;
     let upgraded: async_nats::jetstream::consumer::PullConsumer = chat

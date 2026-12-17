@@ -2,7 +2,7 @@
 //! credentials and resume with a fresh leaf. Every subprocess and outer test is bounded.
 use super::{
     connect,
-    mvp::{cli, daemon, ready},
+    mvp::{cli, start_ready},
     server,
 };
 use anyhow::{Context, Result, ensure};
@@ -60,8 +60,7 @@ async fn workflow() -> Result<()> {
     let admin = IdentityStore::open(&root.join("service"))?;
     let observer = connect(&url, &admin).await?;
     drop(admin);
-    let service = daemon(root, &url)?;
-    ready(root, &url, true).await?;
+    let service = start_ready(root, &url, true).await?;
     for device in ["bob", "desktop"] {
         cli(root, &url, device, &["identity", "register"], None).await?;
     }
@@ -228,8 +227,7 @@ async fn workflow() -> Result<()> {
     let admin = IdentityStore::open(&root.join("service"))?;
     let observer = connect(&url, &admin).await?;
     drop(admin);
-    let service = daemon(root, &url)?;
-    ready(root, &url, false).await?;
+    let service = start_ready(root, &url, false).await?;
     cli(root, &url, "replacement", &["identity", "register"], None).await?;
     cli(
         root,

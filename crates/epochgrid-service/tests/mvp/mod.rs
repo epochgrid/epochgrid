@@ -85,6 +85,7 @@ pub(super) fn daemon(root: &Path, url: &str) -> Result<Process> {
         .open(root.join("service.log"))?;
     Ok(Process(
         Command::new(crate::service_binary())
+            .env("RUST_LOG", "info")
             .arg("--dev-static")
             .arg("--home")
             .arg(root.join("service"))
@@ -97,19 +98,43 @@ pub(super) fn daemon(root: &Path, url: &str) -> Result<Process> {
             .spawn()?,
     ))
 }
-pub(super) async fn ready(root: &Path, url: &str, register: bool) -> Result<()> {
+pub(super) async fn start_ready(root: &Path, url: &str, register: bool) -> Result<Process> {
+    // Only this launch's subscription flush counts. Keep earlier output for
+    // the log checks, but never let a previous process satisfy readiness.
+    let mut log = File::options()
+        .create(true)
+        .append(true)
+        .read(true)
+        .open(root.join("service.log"))?;
+    log.seek(SeekFrom::End(0))?;
+    let mut child = daemon(root, url)?;
+    tokio::time::timeout(Duration::from_secs(10), async {
+        let marker = b"EpochGrid identity service ready";
+        let mut tail = Vec::new();
+        loop {
+            ensure!(
+                child.0.try_wait()?.is_none(),
+                "identity service exited during startup"
+            );
+            Read::by_ref(&mut log).take(65536).read_to_end(&mut tail)?;
+            if tail.windows(marker.len()).any(|window| window == marker) {
+                return Ok::<_, anyhow::Error>(());
+            }
+            tail.drain(..tail.len().saturating_sub(marker.len() - 1));
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    })
+    .await
+    .context("identity service readiness deadline")??;
+    // Run the credential-backed CLI operation once after service startup.
+
     let args: &[&str] = if register {
         &["identity", "register"]
     } else {
         &["identity", "lookup", "bob"]
     };
-    for _ in 0..30 {
-        if cli(root, url, "alice", args, None).await.is_ok() {
-            return Ok(());
-        }
-        tokio::time::sleep(Duration::from_millis(100)).await;
-    }
-    anyhow::bail!("identity service did not become ready")
+    cli(root, url, "alice", args, None).await?;
+    Ok(child)
 }
 fn no_secrets(bytes: &[u8], seeds: &[String]) -> Result<()> {
     for secret in SECRETS
@@ -202,8 +227,7 @@ async fn cli_mvp_ciphertext_only_and_restart() -> Result<()> {
     let probe = connect(&url, &admin).await?;
     drop(probe);
     drop(admin);
-    let service = daemon(root, &url)?;
-    ready(root, &url, true).await?;
+    let service = start_ready(root, &url, true).await?;
     cli(root, &url, "bob", &["identity", "register"], None).await?;
     for (user, peer) in [("alice", 1), ("bob", 0)] {
         let found = cli(
@@ -286,8 +310,7 @@ async fn cli_mvp_ciphertext_only_and_restart() -> Result<()> {
     let admin = IdentityStore::open(&root.join("service"))?;
     let admin_client = connect(&url, &admin).await?;
     drop(admin);
-    let service = daemon(root, &url)?;
-    ready(root, &url, false).await?; // Lookup only: no registration/group recreation.
+    let service = start_ready(root, &url, false).await?; // Lookup only: no registration/group recreation.
     for (user, index) in [("alice", 2), ("bob", 3)] {
         cli(
             root,
