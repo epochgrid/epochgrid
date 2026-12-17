@@ -5,7 +5,7 @@ use clap::Parser;
 #[test]
 fn first_run_examples_parse() {
     let (binary, expected) = match env!("CARGO_PKG_NAME") {
-        "epochgrid-service" => ("epochgrid-service", 9),
+        "epochgrid-service" => ("epochgrid-service", 16),
         "epochgrid-client" => ("epochgrid", 10),
         other => panic!("unexpected package {other}"),
     };
@@ -17,12 +17,16 @@ fn first_run_examples_parse() {
         if line.split_whitespace().next() != Some(binary) {
             continue;
         }
-        // The guide uses simple placeholders. Only the enrollment example
-        // has shell redirection, which the CLI itself never sees.
-        let command = line.strip_suffix(" < \"$TOKEN_FILE\"").unwrap_or(line);
-        let args = command
+        // Shell redirections are outside clap. Supply representative numeric
+        // values for the two typed environment variables.
+        let args = line
             .split_whitespace()
-            .map(|word| word.trim_matches('"'));
+            .take_while(|word| !matches!(*word, "<" | ">"))
+            .map(|word| match word.trim_matches('"') {
+                "$REPLICAS" => "3",
+                "$CONTROL_UID" => "21002",
+                other => other,
+            });
         Args::try_parse_from(args)
             .unwrap_or_else(|error| panic!("first-run.md line {}: {error}", index + 1));
         count += 1;

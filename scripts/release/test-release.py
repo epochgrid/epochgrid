@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import release as r
+import first_run
 
 
 class ReleaseTests(unittest.TestCase):
@@ -43,6 +44,31 @@ class ReleaseTests(unittest.TestCase):
 
     def validate(self, manifest=None):
         return r.validate_manifest(self.manifest if manifest is None else manifest, self.identity, self.root)
+
+    def test_first_run_worksheet(self):
+        initial = first_run.worksheet(self.manifest, 'f' * 40)
+        self.assertEqual(len(initial['deployments']), 8)
+        with self.assertRaises(ValueError):
+            first_run.check(initial, initial)
+        complete = copy.deepcopy(initial)
+        for steps in complete['deployments'].values():
+            for step in steps.values():
+                step['attempts'].append(dict(seconds=10, result='pass'))
+        attempts = complete['deployments']['image/operator-jwt/R3']['FR-06.trust']['attempts']
+        attempts.insert(0, dict(seconds=3, result='fail'))
+        self.assertEqual(first_run.check(initial, complete), 1)
+        for invalid in [dict(result='blocked', seconds=1), dict(result='pass', seconds=True),
+                        dict(result='pass', seconds=0), dict(result='pass', seconds=1, log='PRIVATE')]:
+            attempts.append(invalid)
+            with self.assertRaises(ValueError):
+                first_run.check(initial, complete)
+            attempts.pop()
+        for key in ('revision', 'documentation', 'image', 'bundle', 'platform'):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                first_run.check(initial, dict(complete, **{key: 'other'}))
+        del complete['deployments']['bundle/configuration/R1']
+        with self.assertRaises(ValueError):
+            first_run.check(initial, complete)
 
     def test_prerelease_grammar(self):
         for version in ('0.1.0-alpha.1', '1.2.3-0', '10.0.0-rc-1.abc'):

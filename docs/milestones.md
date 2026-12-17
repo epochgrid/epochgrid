@@ -24,7 +24,7 @@ The signed engineering prerelease is available below. No alpha is published.
 | 34 — release publication and supply chain | [Engineering.2 published](https://github.com/epochgrid/epochgrid/releases/tag/v0.1.0-engineering.2) from `5215927` | [Hosted proof](https://github.com/epochgrid/epochgrid/actions/runs/49672204618) covers immutable distribution, provenance, SPDX, scanning and independent download verification. See [release operations](operator/releases.md). |
 | 35 — adversarial qualification | [V2 sample passed 5/5](adversarial-qualification.md#v2-qualification-result) | Frozen revision only. Includes both authorization modes, both replica counts and the final artifact gates. Preserve TD-003 limitations. |
 | 36 — protocol/configuration freeze | [Frozen](compatibility.md#m36-freeze-record) | Fresh installations and unchanged restarts only. Require deployment preflight. |
-| 37 — first-run experience | [Walkthrough](operator/first-run.md) drafted, [acceptance](milestone-37-plan.md) pending | Repeatable setup and actionable recovery without bypassing security prerequisites |
+| 37 — first-run experience | [Walkthrough](operator/first-run.md) and [worksheet](milestone-37-plan.md#review-worksheet) in review, independent acceptance pending | Repeatable setup and actionable recovery without bypassing security prerequisites |
 | 38 — operator documentation set | [Plan proposed](milestone-38-plan.md) | Validate the supported install, operate, upgrade, backup/recovery and removal procedures end to end |
 
 Milestone 33 merged in [PR #28](https://github.com/epochgrid/epochgrid/pull/28)

@@ -7,6 +7,7 @@ import os
 import sys
 import json
 from pathlib import Path
+import re
 import socket
 import select
 import socketserver
@@ -118,6 +119,16 @@ sys.stdin.read()
                 raise RuntimeError(f'{user} keyring supervision failed')
 
 
+def local_fingerprint(output, user):
+    # Read only the device's own CLI output, never a directory lookup.
+    if f'EpochGrid device: {user}/laptop' not in output.splitlines():
+        raise ValueError('unexpected enrolled identity')
+    values = re.findall(r'^Fingerprint: ([0-9a-fA-F ]+)$', output, re.MULTILINE)
+    if len(values) != 1 or len(values[0].replace(' ', '')) != 64:
+        raise ValueError('expected one complete fingerprint')
+    return values[0].replace(' ', '').lower()
+
+
 def check_history(root, messages, sessions):
     # Both clients are stopped. A late duplicate must still fail this check.
     for user in ('alice', 'bob'):
@@ -170,12 +181,30 @@ def run(disconnect_before_join=False):
                     'serve', '--auth-config', str(config_path)], stdout=log, stderr=log)
             processes.append(daemon)
             wait(lambda: 'service ready' in (root / 'backend.log').read_text(), 'Auth Callout ready', timeout=10)
+            def client(name, *args, token=None):
+                return subprocess.run([tui.BINARY, '--home', str(root / name), '--server', url, *args],
+                                      input=token, env=sessions[name], capture_output=True,
+                                      check=True, timeout=10).stdout.decode()
+
             users = {}
             for name in ('alice', 'bob'):
                 token = service('user-invite', '--handle', name).stdout.strip()
                 users[name] = token.decode().split('.')[1]
-                subprocess.run([tui.BINARY, '--home', str(root / name), '--server', url, 'identity', 'enroll'],
-                               input=token, env=sessions[name], capture_output=True, check=True, timeout=10)
+                result = client(name, 'identity', 'enroll', '--device', 'laptop', token=token)
+                if f'EpochGrid device enrolled: {users[name]}/laptop' not in result.splitlines():
+                    raise ValueError('missing enrollment confirmation')
+
+            def fingerprints():
+                return {name: local_fingerprint(client(name, 'device', 'fingerprint'), user)
+                        for name, user in users.items()}
+
+            original = fingerprints()
+            if len(set(original.values())) != 2 or len(set(users.values())) != 2:
+                raise ValueError('expected two independent identities')
+            for name, peer in [('alice', 'bob'), ('bob', 'alice')]:
+                client(name, 'identity', 'verify', users[peer], '--device', 'laptop',
+                       '--fingerprint', original[peer])
+            print('EpochGrid two distinct devices verified each other before chat', flush=True)
             alice = tui.Client(root, 'alice', url, env=sessions['alice'])
             if disconnect_before_join:
                 proxy = ClientProxy(port)
@@ -219,6 +248,8 @@ def run(disconnect_before_join=False):
                      and secrets[2] in bob.screen.text, 'restart and offline catch-up')
             assert (root / 'nats.conf').read_text() == nats_config
             tui.finish(root, [alice, bob], processes, secrets)
+            if fingerprints() != original:
+                raise ValueError('device identity changed after restart')
             check_history(root, secrets, sessions)
             print('EpochGrid dynamic TUI create/invite/join, bidirectional MLS chat, restart/offline history and ciphertext-only storage passed')
         except Exception as error:

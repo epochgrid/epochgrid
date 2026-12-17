@@ -12,7 +12,13 @@ Obtain the expected revision and artifact digests independently.
 Have a verifier follow [consumer verification](releases.md#verify-as-a-consumer)
 with a separately trusted copy of the release tools. Transfer only verified bytes and
 their expected digests to the target hosts. The application hosts need no
-compiler or source checkout.
+compiler or source checkout. The verifier should also export the matching
+operator guides and `compose.runtime.yaml` for offline use. On the verifier,
+run [deployment preflight](../compatibility.md#deployment-preflight) with
+`--fresh` and both clients in Alice, Bob order. Save the deployment record.
+Prepare the [review worksheet](../milestone-37-plan.md#review-worksheet)
+before timing the first step. Before restarting, compare the observed digests with `--previous`. Stop on
+any difference. A matching version string alone cannot identify the build.
 
 Use Ubuntu 24.04 x86-64 with separate authority and control Linux accounts
 on one host. Provide independent [unlocked Secret Service sessions](../secret-storage.md)
@@ -68,20 +74,76 @@ Use `command -v epochgrid-service` or `command -v epochgrid` as appropriate.
 If the path differs from the verified installation, fix `PATH` before
 starting a role. For an existing deployment use the [restart procedure](routine-restart.md).
 
+Before changing state, compare `id -u` under the two backend accounts.
+Require different nonzero values. In each session check the default collection
+without reading a credential or prompting for an unlock.
+
+```sh
+gdbus call --session --dest org.freedesktop.secrets --object-path /org/freedesktop/secrets/aliases/default --method org.freedesktop.DBus.Properties.Get org.freedesktop.Secret.Collection Locked
+```
+
+Require `(<false>,)`. On error or a locked collection, start or unlock the
+account's own Secret Service and retry. Check private CA readability in each
+session with `test -r "$EPOCHGRID_TLS_CA_PATH"` when configured. For containers
+perform the session check on the host as the corresponding UID and verify the
+mounts. Do not grant a service account Docker access.
+
 ## 2. Establish the backend
 
-1. **Authority** follows [initialization for the selected mode](auth-callout.md#commands-and-configuration)
-   exactly once. Keep private state in `AUTH_HOME`. Share only the designated
-   public broker artifacts. If initialization finds an existing home, stop
-   and inspect it before proceeding. Never reset it to recover from an error.
-2. **Broker operator** applies the account, authorization, TLS, stream and
-   [capacity contracts](capacity.md). Confirm the requested replica count.
-   Return the signed service JWT in operator mode. Do not exchange signing seeds.
-3. **Control and authority** complete [role binding](../backend-role-contract.md#setup-under-separate-linux-accounts)
-   while stopped. Keep the worker home in `CONTROL_HOME`. Check the public
-   worker key and Linux UID before transferring the binding.
-4. **Each role** completes its own offline check. Resolve any failed checks
-   using [validation](validation.md) before starting either service.
+### Initialize under the authority account
+
+Set `REPLICAS` to `1` or `3`. Run **one** of these commands for the chosen
+[authorization mode](auth-callout.md#commands-and-configuration).
+In configuration mode agree on the application account name with the broker
+operator. This example uses `EPOCHGRID`.
+
+```sh
+epochgrid-service --home "$AUTH_HOME" auth-init --auth-mode configuration --target-account EPOCHGRID --replicas "$REPLICAS"
+```
+
+In operator-JWT mode obtain both public account NKeys from the broker operator.
+
+```sh
+epochgrid-service --home "$AUTH_HOME" auth-init --auth-mode operator-jwt --auth-account "$AUTH_ACCOUNT_PUBLIC_NKEY" --target-account "$APP_ACCOUNT_PUBLIC_NKEY" --replicas "$REPLICAS"
+```
+
+For FR-02 on a disposable deployment, repeat the same command once before
+provisioning. Expect refusal and unchanged `auth.json`, `credentials.json` and
+`auth.sqlite` (compare local `sha256sum` output privately). If the **first**
+attempt found an existing installation, stop and inspect it. Never reset it.
+
+Give the broker operator only the public `deployment-artifacts/` directory.
+The operator applies the [account and JetStream resources](byo-nats.md)
+and verifies [capacity](capacity.md) and replica count. In operator-JWT mode
+expect `INCOMPLETE` and a failing offline check until the operator completes
+[signing](byo-nats.md#operator-jwt-mode). The authority installs the returned
+non-bearer service JWT in `auth.json.operator_jwt.connection_jwt`. Keep signing
+seeds with the operator. Never start with a placeholder.
+
+### Bind the stopped roles
+
+Follow the [socket ownership rules](../backend-role-contract.md#local-protocol-and-admission).
+Set `IPC_SOCKET` to an absolute socket path outside both homes in a directory
+owned by the authority and traversable by control. As control run
+
+```sh
+epochgrid-service --home "$CONTROL_HOME" worker-init
+```
+
+Convey the printed public NKey and control UID independently to the authority.
+Set `WORKER_PUBLIC_NKEY` and `CONTROL_UID` to those values. Set `BINDINGS`
+to a new file in a private directory. As authority run
+
+```sh
+epochgrid-service --home "$AUTH_HOME" role-bind --worker-uid "$CONTROL_UID" --worker-nkey "$WORKER_PUBLIC_NKEY" --socket "$IPC_SOCKET" > "$BINDINGS"
+```
+
+After success transfer only that public file to control. Set `BINDINGS` to
+the received file in the control account and run
+
+```sh
+epochgrid-service --home "$CONTROL_HOME" worker-configure --bindings "$BINDINGS"
+```
 
 ### Check both accounts while stopped
 
@@ -96,6 +158,10 @@ Control account
 ```sh
 epochgrid-service --home "$CONTROL_HOME" --server "$SERVER" validate-control --offline
 ```
+
+Require both checks to exit zero. Authority `coverage.network` and
+`coverage.operator` remain `not_checked` offline. Resolve any failure using
+[validation](validation.md) before continuing.
 
 ### Start the authority first
 
@@ -149,6 +215,23 @@ The authority issues two distinct, short-lived invitations using
 `alice` and `bob`. Deliver each token privately to the intended user. Do not
 paste tokens into a command, share a token between users or retain it in logs.
 
+As authority, set `ALICE_TOKEN` and `BOB_TOKEN` to different new files in a
+private directory. Use a shell with tracing disabled. Transfer a file only
+after its command succeeds. For the FR-04 replacement trial add `--ttl 1`
+to Bob's first command, let that token expire unused, then set `BOB_TOKEN`
+to a new path and repeat without the override. Deliver only the replacement.
+
+```sh
+umask 077
+set -C
+epochgrid-service --home "$AUTH_HOME" user-invite --handle alice > "$ALICE_TOKEN"
+epochgrid-service --home "$AUTH_HOME" user-invite --handle bob > "$BOB_TOKEN"
+```
+
+For Compose the host administrator uses `egcompose exec -T authority epochgrid-service
+--home /state user-invite --handle alice > "$ALICE_TOKEN"`
+and likewise for Bob. Keep redirection on the host.
+
 Each user sets `CLIENT_HOME` to their own fresh home and `TOKEN_FILE` to
 their own protected token file. Use the device name `laptop` in this exercise.
 
@@ -157,9 +240,9 @@ epochgrid --home "$CLIENT_HOME" --server "$SERVER" identity enroll --device lapt
 epochgrid --home "$CLIENT_HOME" device fingerprint
 ```
 
-Record the printed canonical user IDs. Dispose of token files according to
-local secret-handling policy. Independently compare all 64 hexadecimal digits
-of each device fingerprint. Set `PEER_USER` to the other user's canonical ID
+Record the printed canonical user IDs. After the binding trial below, dispose
+of token files according to local secret-handling policy. Independently compare
+all 64 hexadecimal digits of each device fingerprint. Set `PEER_USER` to the other user's canonical ID
 and `PEER_FINGERPRINT` to the fingerprint received over that independent channel.
 Each user runs the following command before exchanging messages.
 
@@ -169,7 +252,11 @@ epochgrid --home "$CLIENT_HOME" --server "$SERVER" identity verify "$PEER_USER" 
 
 Stop on a mismatch. Do not approve a value by copying it from the same directory
 lookup. If an invitation expires, obtain a new token from the authority for the
-same handle. Preserve the existing home and keyring.
+same handle, using a new token file. Preserve the existing home and keyring.
+Confirm Alice still connects after Bob uses the replacement. For the binding
+trial use a disposable second home and session under Alice's control with
+the consumed invitation before disposal. Require refusal for the different
+key and verify the original device still connects. A same-key retry can succeed.
 
 ## 4. Exchange and recover messages
 
@@ -198,10 +285,24 @@ that Bob has one copy of each accepted message. A preserved draft requires
 explicit retry after reconnect. Check history before resubmitting. Close the
 TUI before using CLI commands on the same home.
 
-If the keyring is locked, unlock the original collection in the original
-session. If TLS fails, verify hostname, trust roots and clock with the broker
-operator. Never disable verification. Reopen the same home and confirm the
-identity fingerprint and message history are intact. Dynamic attachments
+### Separate recovery trials
+
+- For FR-05 interrupt the sending client's connection during synchronization
+  before submission. Require a visible send failure with the unsent text still
+  present. An encrypted queued send is a different outcome. If the failure
+  cannot be observed, record a blocked trial. Restore connectivity before
+  retrying and confirm exactly one accepted copy on both clients.
+- For FR-06 close Bob's TUI. Lock only his disposable collection with the OS
+  keyring manager. Run the fingerprint command and require a failure with
+  unlock guidance. Unlock the original collection in the same session.
+- Separately, with the keyring unlocked, run the peer verification command
+  using a readable, unrelated test CA for this invocation only. For containers
+  change the CA bind source for that one client process. Require connection
+  failure. Restore the operator CA, verify hostname and clock, and repeat
+  successfully. Never disable TLS.
+
+After **each** correction reopen the same home and confirm the original
+fingerprint and exactly one copy of each accepted message. Dynamic attachments
 are disabled. Live typing is outside the acceptance scope.
 
 ## 5. Rehearse administrative recovery
@@ -232,6 +333,7 @@ keyring when retiring the disposable environment.
 
 ## 6. Record the outcome
 
+Keep the [review worksheet](../milestone-37-plan.md#review-worksheet) on the verifier.
 Use [FR-01 through FR-06](../milestone-37-plan.md) and the
 [operator exercises](../milestone-38-plan.md). Record the exact release and
 documentation revisions, digests, operating system, install format, broker

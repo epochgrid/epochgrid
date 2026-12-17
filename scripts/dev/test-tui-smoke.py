@@ -23,6 +23,15 @@ spec.loader.exec_module(dynamic)
 
 
 class DynamicTests(unittest.TestCase):
+    def test_local_fingerprint_requires_matching_device_and_full_value(self):
+        device = 'EpochGrid device: user/laptop'
+        line = 'Fingerprint: ' + ' '.join(['ABCD'] * 16)
+        output = device + '\n' + line
+        self.assertEqual(dynamic.local_fingerprint(output, 'user'), 'abcd' * 16)
+        for bad in (output[:-1], output + '\n' + line, output.replace('laptop', 'other'), line):
+            with self.assertRaises(ValueError):
+                dynamic.local_fingerprint(bad, 'user')
+
     def test_timeout_records_fixed_notices_without_terminal_text(self):
         client = SimpleNamespace(process=SimpleNamespace(poll=lambda: None),
                                  screen=SimpleNamespace(text='Online draft retained: PRIVATE_DRAFT'))
