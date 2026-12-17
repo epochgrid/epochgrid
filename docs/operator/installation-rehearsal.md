@@ -1,4 +1,22 @@
-# Engineering.2 installation rehearsal
+# Installation rehearsals
+
+## Engineering.3
+
+See the [verified installation and restart record](../archive/m38-engineering-3.md).
+On the verifier use the current development helper after
+[consumer verification](releases.md#verify-as-a-consumer) and
+[extraction](linux-artifacts.md#verify-extract-and-install). Set `BUNDLE`
+to the extracted directory and `RELEASE` to the authenticated RELEASE.json.
+The helper compares BUILD.json and both binary hashes against that manifest
+before starting the disposable Ubuntu container. It requires the cached
+Ubuntu base listed below. Run from the development checkout on the verifier.
+
+```sh
+python3 scripts/dev/rehearse-install.py "$BUNDLE" --release "$RELEASE" \
+  --commit 6cad24b7b72073abe5abff4b7bba4fa5a7d421a0
+```
+
+## Engineering.2 installation rehearsal
 
 On 2026-12-15 (US Eastern) the local rehearsal used cached assets from
 [release run 49672204618](https://github.com/epochgrid/epochgrid/actions/runs/49672204618)
@@ -37,6 +55,7 @@ inventory. Keep the extracted directory unchanged after verification.
 ```sh
 docker pull ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
 python3 scripts/dev/rehearse-install.py "/path/to/new extracted bundle" \
+  --release "/path/to/verified/RELEASE.json" \
   --commit 5215927a849a2ccc1f0ee91a829a1e2605bda710
 ```
 

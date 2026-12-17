@@ -5,6 +5,11 @@ the broker running. A broker outage, migration, restore or machine replacement
 requires separate planning. Rehearse with disposable data first. Independent
 operator review is pending.
 
+The [engineering.3 deployment record](../archive/m38-engineering-3.md)
+shows the expected observations for a configuration/R1 rehearsal.
+Record your own values, including a UTC start time and the interval from
+authority start to ready status on both roles.
+
 ## Before the window
 
 1. Run the [deployment preflight](../compatibility.md#deployment-preflight).

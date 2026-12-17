@@ -1,6 +1,12 @@
-# Milestone 38 — operator documentation acceptance proposal
+# Milestone 38 — operator documentation acceptance
 
-Review before implementation. Validate the shipped instructions against the
+[Engineering.3 installation and restart](archive/m38-engineering-3.md)
+passed automated checks on both formats for configuration/R1. Independent
+M37 review continues separately. Keep OP-01 open for those results.
+The remaining OP-02 work includes trust rotation and broader topology coverage.
+OP-03 through OP-06 await rehearsal.
+
+Validate the shipped instructions against the
 frozen [compatibility matrix](milestone-36-plan.md) and the
 [first-run walkthrough](milestone-37-plan.md). A successful rehearsal alone
 does not establish support for a version, platform or recovery path.
