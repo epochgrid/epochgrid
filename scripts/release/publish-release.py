@@ -115,9 +115,14 @@ def current(data):
 def marker(data, directory):
     record = json.dumps(dict(kind='epochgrid-release-v1', identity=data['identity'],
                              manifest_sha256=digest(directory / 'RELEASE.json')), sort_keys=True)
-    return ('Engineering prerelease for Ubuntu 24.04 x86-64. Unaudited development software; '
-            'this is not an alpha readiness declaration. TD-001/002/003 remain open. '
-            'Dynamic attachments and short-lease messaging are not qualified.\n\n'
+    commit = data['identity']['commit']
+    return ('Unaudited engineering prerelease for Ubuntu 24.04 x86-64. Alpha review remains open.\n\n'
+            'Includes short-lease regression fixes, compatibility checks and first-run recovery guidance. '
+            'Use fresh homes and the same verified build for every role. No in-place upgrade from engineering.2. '
+            'Dynamic attachments are excluded and live typing is deferred.\n\n'
+            f'[MPL-2.0 source](https://github.com/epochgrid/epochgrid/tree/{commit}) · '
+            f'[First-run guide](https://github.com/epochgrid/epochgrid/blob/{commit}/docs/operator/first-run.md) · '
+            f'[Known limitations](https://github.com/epochgrid/epochgrid/blob/{commit}/docs/technical-debt.md)\n\n'
             'Verify RELEASE.json, archive/image provenance and the durable distribution '
             'attestation before execution. Deploy containers by verified digest. '
             'The attached SPDX inventories, notices, vulnerability assessment and '
