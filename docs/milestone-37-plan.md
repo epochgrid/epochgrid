@@ -3,7 +3,9 @@
 Use the [walkthrough](operator/first-run.md), the supported scope from
 [milestone 35](milestone-35-plan.md), the [compatibility matrix](milestone-36-plan.md)
 and the verified artifacts from [release operations](operator/releases.md).
-No first-run acceptance is claimed.
+The [automated engineering.2 rehearsal](archive/m37-engineering-2.md)
+covers offline checks and a live configuration/R1 subset. Independent
+first-run acceptance remains open.
 
 ## Walkthrough
 

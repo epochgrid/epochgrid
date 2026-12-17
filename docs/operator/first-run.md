@@ -280,8 +280,9 @@ epochgrid --home "$CLIENT_HOME" --server "$SERVER" tui
 ```
 
 Select engineering and exchange a unique test message each way. Close Bob's
-client, send one more message from Alice, then reopen Bob's client. Check
-that Bob has one copy of each accepted message. A preserved draft requires
+client and send one more message from Alice. Wait until it appears in the
+transcript and the draft field clears. Keep Alice online while reopening
+Bob's client. Check that Bob has one copy of each accepted message. A preserved draft requires
 explicit retry after reconnect. Check history before resubmitting. Close the
 TUI before using CLI commands on the same home.
 
@@ -295,6 +296,9 @@ TUI before using CLI commands on the same home.
 - For FR-06 close Bob's TUI. Lock only his disposable collection with the OS
   keyring manager. Run the fingerprint command and require a failure with
   unlock guidance. Unlock the original collection in the same session.
+  Repeat the terminal's collection check and require `(<false>,)` before
+  retrying. If the fingerprint remains unavailable, check the provider and
+  session with the administrator. Preserve the original home and keyring.
 - Separately, with the keyring unlocked, run the peer verification command
   using a readable, unrelated test CA for this invocation only. For containers
   change the CA bind source for that one client process. Require connection

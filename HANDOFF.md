@@ -5,7 +5,10 @@
 The [walkthrough](docs/operator/first-run.md) and
 [worksheet](docs/milestone-37-plan.md#review-worksheet) cover both formats,
 broker modes and replica counts. Independent review on verified artifacts
-remains open. Do not promote a fixture pass to acceptance.
+remains open. The [engineering.2 record](docs/archive/m37-engineering-2.md)
+retains automated results for eight offline combinations, two live
+configuration/R1 paths and both failed TUI attempts. Obtain independent
+observations before closing M37.
 
 Local development checks covered repeated initialization, client fingerprint
 verification, join, restart and exactly-once display of the three test messages.
