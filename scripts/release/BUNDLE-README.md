@@ -24,9 +24,9 @@ https://github.com/epochgrid/epochgrid/tree/main/docs/operator
 Use BUILD.json's commit to select the matching revision, not newer main behavior.
 See linux-artifacts.md, auth-callout.md, audit.md and ../secret-storage.md.
 
-TD-001/002/003 remain open. Dynamic attachment access and full dynamic messaging
-qualification remain outside this artifact's guarantees. GHCR and authenticated
-release publication are later milestones.
+Use fresh homes and the same verified release for all roles. Preserve existing
+installations separately. Dynamic attachments are excluded and live typing is
+deferred. Read docs/technical-debt.md at the build revision for limitations.
 
 ## License and corresponding source
 

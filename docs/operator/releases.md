@@ -2,14 +2,15 @@
 
 Milestone 34 supplies a manually invoked release path for Ubuntu 24.04 x86-64.
 See the [roadmap](../milestones.md) for actual hosted acceptance. An engineering
-prerelease is not an alpha readiness declaration. TD-001/002/003 remain open;
-dynamic attachments and short-lease messaging remain outside qualified scope.
+prerelease is not an alpha readiness declaration. Live typing remains deferred and shared keyring reliability is tracked under
+[TD-003](../technical-debt.md). The M35 short-lease regression sample passed.
+Use the default lease for evaluation. Dynamic attachments remain excluded.
 
 ## Review and prepare a release
 
 The workspace prerelease version, Cargo lockfile, binaries, bundle and image must
 agree. Version changes are reviewed source changes; promotion never stamps or
-rebuilds binaries. The selected version is `0.1.0-engineering.2`. The [2026-12-14 hosted rehearsal](../archive/milestone-34-hosted-rehearsal.json)
+rebuilds binaries. The selected version is `0.1.0-engineering.3`. The [2026-12-14 hosted rehearsal](../archive/milestone-34-hosted-rehearsal.json)
 for `8fa046d` recorded 22 Rust/native matches and 34 combined image matches.
 Those counts predate the scratch runtime and SQLCipher updates. The
 [current source review](../release-review.json) records automated applicability
@@ -101,10 +102,8 @@ The workflow checks these settings and fails rather than changing them.
 GitHub's [immutable-release settings endpoint](https://docs.github.com/en/rest/repos/repos#check-if-immutable-releases-are-enabled-for-a-repository)
 requires administration-read access, which is unavailable through ordinary
 `GITHUB_TOKEN` workflow permissions. This is why the separate read-only credential
-is required. Its value is never written into evidence or used for publishing. On 2026-12-15 immutable releases and the protected-branch
-environment were enabled. Anonymous GHCR tag and digest reads matched the
-original candidate. The repository settings secret was absent. Verify the
-short-lived credential and Actions access separately before promotion.
+is required. Its value is never written into evidence or used for publishing. Refresh the installation token immediately before publication
+and confirm that the protected environment can read the secret.
 Initial milestone 34 automation supports public distribution only.
 
 After reviewing rehearsal evidence and settings, explicitly dispatch `mode=publish`
@@ -150,7 +149,7 @@ Do not execute the downloaded binaries before verification. Run:
 python3 scripts/release/verify-release.py \
   --assets /path/to/downloaded/assets \
   --commit FULL_REVIEWED_SOURCE_SHA \
-  --version 0.1.0-engineering.2
+  --version 0.1.0-engineering.3
 ```
 
 Online verification uses GitHub's attestation service and trust roots. Authenticate

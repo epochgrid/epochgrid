@@ -2,9 +2,10 @@
 
 Use this walkthrough for a **disposable qualification deployment**. It has
 not yet passed independent first-run review. A public GHCR candidate tag is
-insufficient to start a trusted installation. The signed
-[engineering.2 prerelease](https://github.com/epochgrid/epochgrid/releases/tag/v0.1.0-engineering.2)
-is available for evaluation. It predates the current development fixes.
+insufficient to start a trusted installation. For this review select `v0.1.0-engineering.3` from
+[GitHub Releases](https://github.com/epochgrid/epochgrid/releases).
+Stop if the signed release is unavailable. Start with fresh homes and a
+new worksheet. Keep engineering.2 observations separate.
 Obtain the expected revision and artifact digests independently.
 
 ## 1. Prepare the installation

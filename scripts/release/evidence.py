@@ -248,8 +248,9 @@ def assemble(args):
                     registry_digest=None, config_id=built['image_id'], base=built['base'],
                     transport_sha256=built['transport_sha256']), assets=assets,
                     support=dict(scope=['Ubuntu 24.04 x86-64; operator-owned NATS; separate Linux roles/keyrings'],
-                    limitations=['Unaudited engineering prerelease', 'TD-001/002/003 remain open',
-                                 'Dynamic attachments and short-lease messaging are not qualified'],
+                    limitations=['Unaudited engineering prerelease', 'Fresh installs and unchanged restarts only',
+                                 'Dynamic attachments excluded and live typing deferred',
+                                 'Shared keyring reliability remains under review (TD-003)'],
                     readiness='engineering-prerelease'))
         write_json(args.output / 'PROPOSAL.json', data)
         if args.require_review:
