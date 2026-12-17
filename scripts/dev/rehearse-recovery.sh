@@ -8,6 +8,7 @@ trap 'rm -rf "$root"' EXIT
 export EPOCHGRID_PROFILE=production EPOCHGRID_NATS_URL=tls://unused.invalid:4222
 unset EPOCHGRID_HOME EPOCHGRID_TLS_CA_PATH EPOCHGRID_TLS_MIN_VERSION EPOCHGRID_TLS_FIRST
 client=${1:-target/debug/epochgrid}
+restore_client=${2:-"$client"}
 keyring=scripts/dev/with-test-keyring.sh
 mkdir "$root/packages" "$root/secrets"
 package="$root/packages/client.egrecovery"
@@ -27,7 +28,7 @@ fingerprint=$(sed -n 's/^Fingerprint: //p' <<<"$source_report")
 restored=$("$keyring" bash -ec '
   "$1" --home "$2" recovery restore --input "$3" --secret-file "$4"
   "$1" --home "$2" recovery status
-' restore "$client" "$root/restored home" "$package" "$secret")
+' restore "$restore_client" "$root/restored home" "$package" "$secret")
 for expected in 'EpochGrid recovery-only identity restored: alice/laptop' \
     'EpochGrid recovery-only home: identity administration; messaging disabled' \
     "Device fingerprint: $fingerprint"; do

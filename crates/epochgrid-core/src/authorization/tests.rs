@@ -140,3 +140,26 @@ fn migration_preserves_existing_registry_and_rejects_invalid_groups() -> Result<
     }
     Ok(())
 }
+
+#[test]
+fn m36_policy() -> Result<()> {
+    let r = crate::compatibility::References::load()?;
+    let update = PolicyUpdate {
+        version: 1,
+        gid: crate::compatibility::GID.into(),
+        expected_generation: 127,
+        epoch: 128,
+        signer: r.device.clone(),
+        members: vec![
+            Member {
+                nkey: r.device.clone(),
+                leaf: 0,
+            },
+            Member {
+                nkey: r.peer.clone(),
+                leaf: 1,
+            },
+        ],
+    };
+    r.verify("policy", &update.bytes()?)
+}

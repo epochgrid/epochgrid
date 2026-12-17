@@ -235,3 +235,24 @@ fn engineering_2_operator_handoff_reports() -> Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn m36_online_report() -> Result<()> {
+    let bytes = include_bytes!("online-v1.json");
+    let report = Report::parse(bytes)?;
+    assert_eq!(report.mode, "online");
+    assert!(report.success);
+    assert_eq!(
+        serde_json::to_value(&report)?,
+        serde_json::from_slice::<Value>(bytes)?
+    );
+    assert_eq!(
+        report
+            .checks
+            .iter()
+            .filter(|c| c.id.starts_with("online.endpoints.0.resources."))
+            .count(),
+        10
+    );
+    Ok(())
+}

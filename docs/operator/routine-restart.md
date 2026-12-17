@@ -7,7 +7,8 @@ operator review is pending.
 
 ## Before the window
 
-1. Compare the installed bundle digest or image digest with the deployment
+1. Run the [deployment preflight](../compatibility.md#deployment-preflight).
+   Compare the installed bundle digest or image digest with the deployment
    record. Record both binary versions, the broker mode and replica count.
    A matching version string alone cannot identify a development build.
 2. Record the authority's current `instance`, readiness and reconciliation

@@ -57,3 +57,6 @@ pub mod secrets;
 pub(crate) mod database;
 
 pub mod diagnostics;
+
+#[cfg(test)]
+mod compatibility;

@@ -1,6 +1,6 @@
 # Roadmap and deployment status
 
-Status reviewed against `main` at `468b4ce` (PR #41) on 2026-12-15.
+Status reviewed against `main` at `a5c3ff3` (PR #43) on 2026-12-17 UTC.
 This is the single current project-status and delivery-plan index. Merged means
 present in main; it does not imply production readiness or a qualified release.
 GHCR is public. On 2026-12-15 the anonymous manifest for the original candidate
@@ -22,8 +22,8 @@ The signed engineering prerelease is available below. No alpha is published.
 | 32 — Linux bundles | Merged, PR #27 | [Verified candidates and extracted-binary qualification](operator/linux-artifacts.md); no release publication |
 | 33 — runtime image | Merged, PR #28; hosted PR CI passed | Verified-bundle image, separate-role boundary and full image matrix; [private GHCR round trip passed](archive/milestone-33-ghcr.json) |
 | 34 — release publication and supply chain | [Engineering.2 published](https://github.com/epochgrid/epochgrid/releases/tag/v0.1.0-engineering.2) from `5215927` | [Hosted proof](https://github.com/epochgrid/epochgrid/actions/runs/49672204618) covers immutable distribution, provenance, SPDX, scanning and independent download verification. See [release operations](operator/releases.md). |
-| 35 — adversarial qualification | Adversarial work paused after PR #41. Reliability work continues | [Plan](milestone-35-plan.md), [qualification register](adversarial-qualification.md): 37 required unit security regressions in the first sample, concurrent redemption/hostile IPC tests and seeded wire campaign; broader fault coverage, TD-002 repeated validation and cold hosted/artifact evidence remain outstanding |
-| 36 — protocol/configuration freeze | [Wire and IPC fixtures](compatibility.md) in progress, freeze pending | [Plan](milestone-36-plan.md): independent version contracts, fixed fixtures, explicit compatibility/upgrade matrix and hosted freeze evidence |
+| 35 — adversarial qualification | [V2 sample passed 5/5](adversarial-qualification.md#v2-qualification-result) | Frozen revision only. Includes both authorization modes, both replica counts and the final artifact gates. Preserve TD-003 limitations. |
+| 36 — protocol/configuration freeze | [Compatibility contract](compatibility.md) under review | Fresh installations only. Require the reviewed PR gate for the new regression suite before freeze. |
 | 37 — first-run experience | [Walkthrough](operator/first-run.md) drafted, [acceptance](milestone-37-plan.md) pending | Repeatable setup and actionable recovery without bypassing security prerequisites |
 | 38 — operator documentation set | [Plan proposed](milestone-38-plan.md) | Validate the supported install, operate, upgrade, backup/recovery and removal procedures end to end |
 
@@ -43,24 +43,9 @@ engineering release still requires its own reviewed build and signed evidence.
 
 ## Remaining delivery plan
 
-M34 distribution is complete. M35 stays open while adversarial work is
-deferred at the maintainer’s request. Three of five cold runs passed. Keep
-both failures in the [register](adversarial-qualification.md). The next
-candidate needs a new complete sample after the pause ends.
-
-### Work that can proceed during the pause
-
-| Priority | Work | Evidence to retain |
-| --- | --- | --- |
-| 1 | M35 delivery reliability | Reconnect timing, retained drafts, ordinary message delivery and acknowledgements. Record duplicate counts and observed failures. |
-| 2 | M36 compatibility preparation | Inventory file formats, supported versions, matching client and service builds, and upgrade prerequisites. Keep freeze pending. |
-| 3 | M37 onboarding | Walk through installation, first conversation and restart on a disposable deployment. Record confusing steps and elapsed time. |
-| 4 | M38 operator preparation | Draft routine startup, shutdown, backup, restore and uninstall procedures. Record missing prerequisites and expected results. |
-
-The [M35 acceptance plan](milestone-35-plan.md) still controls signoff.
-The [compatibility freeze](milestone-36-plan.md) and alpha qualification
-require that evidence. Keep the full CI gate intact. Ordinary PRs run the
-combined suite, so stage changes locally during the pause.
+M34 distribution and the M35 five-run gate are complete. Retain both v1
+failures and the [v2 timings](archive/m35-v2-evidence.json). Review M36
+against that baseline before first-run and operator acceptance.
 
 ### Acceptance sequence
 
@@ -69,8 +54,7 @@ combined suite, so stage changes locally during the pause.
 2. Keep qualification evidence bound to the selected revision. Repeat affected
    checks on the alpha candidate, including any new adversarial assertions.
 3. Resolve or explicitly disposition release blockers through adversarial coverage
-   and compatibility decisions (35–36). Dynamic Object Store permissions and
-   short-lease dynamic messaging remain unqualified; a narrower release must say so.
+   and compatibility decisions (35–36). Dynamic attachments remain excluded. Retain short-lease coverage.
 4. Validate first-run and operator procedures against that supported scope (37–38).
    Existing guides are implementation contracts, not evidence that every release
    installation/upgrade/recovery workflow has been qualified.
@@ -93,8 +77,8 @@ It is not the operator deployment model.
 The production-shaped path uses [operator-owned NATS](operator/byo-nats.md),
 [verified TLS](operator/tls.md), [explicit enrollment](operator/auth-callout.md),
 [separate backend roles](backend-role-contract.md), and [deployment validation](operator/validation.md).
-It supports dynamic admission and normal CLI/TUI messaging, but the short-lease
-live workflows require more hosted evidence under TD-002. Dynamic attachments are excluded from alpha. A green default gate does not certify the whole development feature set.
+It supports dynamic admission and normal CLI/TUI messaging, including the short-lease
+workflows tested on the v2 candidate. Dynamic attachments are excluded from alpha. A green default gate does not certify the whole development feature set.
 
 Runtime credentials require [Linux Secret Service](secret-storage.md). MLS private
 state, transcripts and registry data use SQLCipher. Offline access also needs the
@@ -124,7 +108,7 @@ Do not broaden shared bucket grants to enable the feature.
 | 16 | Encrypted Object Store attachments in the development model |
 | 17 | Protected ephemeral transport; live typing UI deferred under TD-001 |
 | 18–20 | Device receipts, append-only message relationships and explicit MLS service participants in the development model |
-| 21–22 | Canonical enrollment, encrypted Auth Callout, signed policies, exact grants and revocation; live reliability remains TD-002 |
+| 21–22 | Canonical enrollment, encrypted Auth Callout, signed policies, exact grants and revocation; see TD-002 for the scoped sample |
 | 23 | Shared production TLS profile, custom/system trust, TLS-first and rotation coverage |
 
 Completed acceptance plans and dated validation results live in the

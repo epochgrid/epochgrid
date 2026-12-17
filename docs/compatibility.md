@@ -1,7 +1,7 @@
 # Alpha compatibility inventory
 
-This is an implementation inventory. The protocol freeze and release baseline
-await [M35 qualification](adversarial-qualification.md) and the [M36 acceptance checks](milestone-36-plan.md). No engineering build
+The [M35 sample](adversarial-qualification.md#v2-qualification-result) passed.
+The [M36 acceptance checks](milestone-36-plan.md) govern the freeze. No engineering build
 is an approved predecessor for a user-data upgrade.
 
 ## Operator decisions
@@ -46,13 +46,13 @@ guidance together when a contract changes.
 | Surface | Contract and owner | Required checks |
 | --- | --- | --- |
 | Client and backend [wire](protocol.md) | Postcard envelope v1, tags 0–23 in declaration order, 65,536 bytes maximum. Reject unknown version or tag, invalid encoding and trailing bytes. | All 24 reference vectors and AQ-PARSER-01 |
-| Registration, transparency, policies and revocation | Core identity and authorization code owns signed field order and separate signing domains. Parsing alone grants no authority. | Registration signing bytes, AQ-DIRECTORY-01 and AQ-GROUP-01. Historical signed vectors still pending |
-| Group/application data | MLS state and application encodings have independent lifetimes. Dynamic attachment transfers are disabled. Live typing is outside the support promise. | AQ-MLS-01 and application, receipt and ephemeral tests. Historical interop pending |
+| Registration, transparency, policies and revocation | Core identity and authorization code owns signed field order and separate signing domains. Parsing alone grants no authority. | Registration signing bytes, AQ-DIRECTORY-01 and AQ-GROUP-01. See the six signed references below |
+| Group/application data | MLS state and application encodings have independent lifetimes. Dynamic attachment transfers are disabled. Live typing is outside the support promise. | AQ-MLS-01 and application, receipt and ephemeral tests. Same-build scope only |
 | Broker | [Operator contract](deployment-resource-contract.md), configuration and operator-JWT at R1 and R3. Consumer filters and acknowledgement policy must match. | Four BYO suites including quota, authorization and failover assertions |
 | [Local IPC](backend-role-contract.md) | Service frame v1, four-byte big-endian length, 1–524288 bytes, strict JSON, five-second frame deadline. Peer UID, sequence and lease checked separately. | Eight IPC operation fixtures, AQ-IPC cases and AQ-PARSER-02 |
 | Operator files | Auth v2, role bindings v1, deployment v1/v2, capacity v1. Strict structures reject unknown fields. Only R1/R3. V2 must match the capacity file. | AQ-CONFIG-01 and [validation checks](operator/validation.md) |
 | Protected storage | Binding v1, authority schema 3, local schema 8, OpenMLS migration 6. Linux Secret Service and SQLCipher are required. | Live credential suite and read-only schema checks |
-| Recovery and audit | [Recovery](encrypted-recovery.md) v2, maximum 1 MiB. Administrative identity only. [Audit](operator/audit.md) has its own retention and export contract. | AQ-IMPORT-01/02 and audit upgrade. Export interoperability pending |
+| Recovery and audit | [Recovery](encrypted-recovery.md) v2, maximum 1 MiB. Administrative identity only. [Audit](operator/audit.md) has its own retention and export contract. | AQ-IMPORT-01/02 and audit upgrade. Administrative recovery comparison below |
 | Machine interfaces | Validation report v1 with offline, online or startup mode. [Status report](operator/diagnostics.md) v1, 16 KiB maximum. [Release evidence](operator/releases.md) is separately versioned. | AQ-REPORT-01, validation, release harness and hosted consumer proof |
 
 ## Reference corpus v1
@@ -171,3 +171,107 @@ A fixed instance ID and relative clock keep the observations repeatable.
 Control snapshots omit authority capacity. The unknown result has no live
 observations. See [operational diagnostics](operator/diagnostics.md) for
 the limits of readiness and the separate online validation procedure.
+
+## M36 baseline and change policy
+
+The reference revision is protected main `a5c3ff3e26f163b32900b8d0b8ac4e186e775b20`
+with [five first-attempt runs](adversarial-qualification.md#v2-qualification-result).
+The published reference is [engineering.2](https://github.com/epochgrid/epochgrid/actions/runs/49672204618)
+at `5215927a849a2ccc1f0ee91a829a1e2605bda710`. They share a package version.
+The M35 binaries remain unpublished. Preserve the [versioned inventory](../scripts/ci/compatibility.json)
+with its source revisions and hashes when changing any producer or consumer.
+
+The initial supported path is fresh enrollment and same-build restart.
+No earlier engineering release is approved for in-place migration. Review
+every new release against the observed version, defaults, permissions, size
+limits and error behavior for each surface. Preserve field order, enum indices
+and domains within an encoding version. A breaking change requires a separate
+format decision, new fixtures, transition policy and release notes. Keep old
+fixtures alongside their successors. Do not silently negotiate a fallback.
+
+### Signed records and application data
+
+The [signed references](../crates/epochgrid-core/src/signed-v1.json) use
+independently constructed Postcard field bytes and Ed25519 signatures from
+disposable user keys. Only public keys, signing bytes and signatures are stored.
+Six comparisons exercise the signing inputs below. Domain text is followed by
+one NUL byte. Integer fields use the existing Postcard types and order.
+
+| Producer | Domain | Ordered fields |
+| --- | --- | --- |
+| Device | `EpochGrid device registration v1` | version, user, device, public key, credential, KeyPackage, generation, signed creation time |
+| Coordinator | `epochgrid/group-authorization/v1` | version, group ID, expected generation, epoch, signer, ordered member key/leaf pairs |
+| Welcome sender | `epochgrid/welcome-relay/v1` | version, group ID, epoch, recipient, sender, signed ID, payload |
+| Revoking device or operator | `EpochGrid device revocation v1` | version, user, device, target key, author |
+| Directory | `EpochGrid transparency checkpoint v1` | version, size, 32-byte root, signer |
+| Directory | `EpochGrid revocation checkpoint v1` | version, size, 32-byte root, signer |
+
+The reference credential, KeyPackage and Welcome payload are synthetic
+bytes. Only the signatures and empty-tree checkpoints are cryptographically
+valid examples. Live [protocol](protocol.md) tests remain responsible for
+MLS admission, lifetime, membership and authorization. The suite is
+`MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519`. No old live session or
+expired KeyPackage is reused by the reference tests.
+
+The [application references](../crates/epochgrid-core/src/application-v1.json)
+cover the `ff 45 47 4d 53 47 01` prefix, nonce, counter, content and optional
+reply, edit or reaction. Content is limited to 16,384 bytes and the envelope
+to 16,896. Reactions carry no content and use 1–32 UTF-8 bytes. Legacy
+unprefixed text retains the raw-message path. Receipt request, delivered
+and read encodings include the signed ephemeral context, epoch, leaf, ID,
+nonce and issuance timestamp. The fixture checks encoding only. It does not
+change the eight-second live event lifetime or enable typing or attachments.
+
+### Online validation
+
+The [synthetic R1 report](../crates/epochgrid-core/src/validation/online-v1.json)
+extends the historical local checks with a successful explicit endpoint,
+five resource and replica pairs, role readiness and coverage limitations.
+The four broker suites compare actual successful reports with this contract
+on native, bundle and image paths. The comparison expands by explicit endpoint,
+uses the selected manifest replica count even when only one cluster endpoint
+is checked, accepts variable discovery counts and allows optional successful
+SQLite sidecar checks. JSON key order and check ordering have no significance.
+An unknown report version or repeated check ID fails parsing. Worker network
+coverage, discovery and external operator checks remain separate.
+
+### Deployment preflight
+
+First perform [consumer verification](operator/releases.md#verify-as-a-consumer).
+Use the resulting verified RELEASE.json and separately observed artifact
+digests for each role. Supply the archive SHA-256 or registry manifest digest
+as `sha256:<64 lowercase hex digits>`. Do not substitute a container config
+ID, version string or tag. Repeat `--client` for each client in stable order.
+
+```sh
+python3 scripts/release/transition.py --release "$RELEASE" --fresh \
+  --authority "$AUTH_DIGEST" --control "$CONTROL_DIGEST" --client "$CLIENT_DIGEST"
+python3 scripts/release/transition.py --release "$RELEASE" --previous "$RECORD" \
+  --authority "$AUTH_DIGEST" --control "$CONTROL_DIGEST" --client "$CLIENT_DIGEST"
+```
+
+Use the first form only for confirmed new homes. Save successful JSON output
+as a protected deployment record. Use the second form before a planned restart.
+Preserve the original record and homes on failure. The tool never opens homes
+or changes the broker. It compares supplied evidence, so it cannot detect an
+incorrect inventory or stop an operator who directly launches older binaries.
+
+| Transition | Decision and evidence |
+| --- | --- |
+| Fresh installation or identical restart | Accept matching verified inventory. Fresh homes and ordinary restart have separate live tests. |
+| Previous client with new service, new client with previous service, mixed backend or downgrade | Refuse before startup in the preflight. The test matrix substitutes a different digest at every role and a different prior revision. No cross-version runtime operation is approved. |
+| Explicit capacity policy with v1 manifest | Read-only effective v2 projection tested independently at R1/R3. No implicit broker edits. |
+| Authority audit schema 2 to 3 | Explicit stopped upgrade only. Packaged CLI fixture checks repeated upgrade, metadata and credential continuity. The interrupted migration test checks transactional rollback. This fixture does not certify a previous release's complete home. |
+| Legacy client migrations | Local migrations cover multi-device, trust, revocation, recovery, attachments, receipts, relationships and participants through schema 8. Automatic migrations are internal implementation paths. No older user home is approved for import. |
+| Recovery v2 | An engineering.2 export restored into a new M35 home with an independent keyring. Administrative identity and all fingerprint digits matched. Messaging remained disabled. No messaging state, history or ratchets were restored. |
+
+The two-client rehearsal used verified client SHA-256 values
+`2c7ade3e9ff43c3a6bdb573b1ad8532bff58b7ac985397d022845921b2a41e57`
+and `ad314e749a08ebb1dcdebf702a9c0c4d45cdae7d3aea9c8b282fe8af4493b5ac`
+in that order. The preflight accepted the unchanged engineering.2 inventory
+and refused the M35 client archive against that release. To repeat with
+trusted binaries use the following command.
+
+```sh
+bash scripts/dev/rehearse-recovery.sh "$ENGINEERING_CLIENT" "$CANDIDATE_CLIENT"
+```

@@ -339,3 +339,33 @@ fn multi_device_reactions_remove_only_that_devices_contribution() -> Result<()> 
     );
     Ok(())
 }
+
+#[test]
+fn m36_application_events() -> Result<()> {
+    let id = std::array::from_fn(|i| i as u8);
+    let reaction = |add| Relation::Reaction {
+        target: id,
+        value: "👍".into(),
+        add,
+    };
+    for (i, (name, text, relation)) in [
+        ("text", "hello", None),
+        ("reply", "yes", Some(Relation::ReplyTo(id))),
+        ("edit", "fixed", Some(Relation::Replace(id))),
+        ("add", "", Some(reaction(true))),
+        ("remove", "", Some(reaction(false))),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let bytes = crate::compatibility::application(name)?;
+        let event = ApplicationEvent::decode(&bytes)?.context("expected v1 application event")?;
+        assert_eq!(event.nonce, std::array::from_fn(|i| i as u8));
+        assert_eq!(event.counter, 128 + i as u64);
+        assert_eq!(event.content, text.as_bytes());
+        assert_eq!(event.relation, relation);
+        assert_eq!(event.wire()?, bytes);
+    }
+    assert!(ApplicationEvent::decode(b"legacy text")?.is_none());
+    Ok(())
+}

@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "mode": "online",
+  "success": true,
+  "checks": [
+    {
+      "id": "local.home",
+      "status": "passed",
+      "required": true,
+      "expected": "existing owner-only backend directory",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.auth_config",
+      "status": "passed",
+      "required": true,
+      "expected": "supported complete version-2 authentication configuration in backend home",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.deployment_manifest",
+      "status": "passed",
+      "required": true,
+      "expected": "deployment manifest v1 or v2 with matching capacity policy and replicas 1 or 3",
+      "observed": {
+        "replicas": 1,
+        "version": 2
+      },
+      "remediation": null
+    },
+    {
+      "id": "local.capacity",
+      "status": "passed",
+      "required": true,
+      "expected": "valid capacity policy and retained usage within declared limits",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.permissions.auth.credentials",
+      "status": "passed",
+      "required": true,
+      "expected": "existing owner-only regular file",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.permissions.auth.metadata",
+      "status": "passed",
+      "required": true,
+      "expected": "existing owner-only regular file",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.permissions.auth.database",
+      "status": "passed",
+      "required": true,
+      "expected": "existing owner-only regular file",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.permissions.auth.wal",
+      "status": "passed",
+      "required": true,
+      "expected": "owner-only SQLite sidecar",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.permissions.auth.shm",
+      "status": "passed",
+      "required": true,
+      "expected": "owner-only SQLite sidecar",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.control_home",
+      "status": "passed",
+      "required": true,
+      "expected": "existing owner-only control directory",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.permissions.control.credentials",
+      "status": "passed",
+      "required": true,
+      "expected": "existing owner-only regular file",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.permissions.control.metadata",
+      "status": "passed",
+      "required": true,
+      "expected": "existing owner-only regular file",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.permissions.control.database",
+      "status": "passed",
+      "required": true,
+      "expected": "existing owner-only regular file",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.credentials.issuer",
+      "status": "passed",
+      "required": true,
+      "expected": "established credential with matching role and public binding",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.credentials.encryption",
+      "status": "passed",
+      "required": true,
+      "expected": "established credential with matching role and public binding",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.credentials.connection",
+      "status": "passed",
+      "required": true,
+      "expected": "established credential with matching role and public binding",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.credentials.auth_database",
+      "status": "passed",
+      "required": true,
+      "expected": "established credential with matching role and public binding",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.credentials.control",
+      "status": "passed",
+      "required": true,
+      "expected": "established credential with matching role and public binding",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.credentials.control_database",
+      "status": "passed",
+      "required": true,
+      "expected": "established credential with matching role and public binding",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.credentials.independent",
+      "status": "passed",
+      "required": true,
+      "expected": "six independent credential IDs and public bindings",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.database.auth",
+      "status": "passed",
+      "required": true,
+      "expected": "encrypted bound auth database, schema 3, integrity valid",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.database.control",
+      "status": "passed",
+      "required": true,
+      "expected": "encrypted bound control database, schema 8/OpenMLS 6, signed service identity",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "local.transport.inputs",
+      "status": "passed",
+      "required": true,
+      "expected": "valid TLS profile and nonempty usable trust roots",
+      "observed": "valid",
+      "remediation": null
+    },
+    {
+      "id": "coverage.operator",
+      "status": "not_checked",
+      "required": false,
+      "expected": "check completed",
+      "observed": "route TLS, account isolation, signer delegation, resolver lifecycle and capacity require operator/online checks",
+      "remediation": null
+    },
+    {
+      "id": "online.endpoints",
+      "status": "passed",
+      "required": true,
+      "expected": "1 to 8 explicit endpoints",
+      "observed": {
+        "supplied": 1
+      },
+      "remediation": null
+    },
+    {
+      "id": "online.endpoints.0.auth",
+      "status": "passed",
+      "required": true,
+      "expected": "authenticated service connection",
+      "observed": "authenticated service connection flushed",
+      "remediation": null
+    },
+    {
+      "id": "online.endpoints.0.jetstream",
+      "status": "passed",
+      "required": true,
+      "expected": "authenticated account inspection",
+      "observed": "authenticated JetStream account inspection succeeded",
+      "remediation": null
+    },
+    {
+      "id": "online.endpoints.0.server",
+      "status": "passed",
+      "required": true,
+      "expected": {
+        "version": "2.14.5",
+        "max_payload": 65536
+      },
+      "observed": {
+        "version": "2.14.5",
+        "max_payload": 65536,
+        "discovered_endpoint_count": 0
+      },
+      "remediation": null
+    },
+    {
+      "id": "online.endpoints.0.resources.CHAT",
+      "status": "passed",
+      "required": true,
+      "expected": {
+        "contract_version": 2,
+        "replicas": 1
+      },
+      "observed": "compatible",
+      "remediation": null
+    },
+    {
+      "id": "online.endpoints.0.resources.CHAT.replicas",
+      "status": "passed",
+      "required": true,
+      "expected": {
+        "replicas": 1,
+        "current": true,
+        "offline": false,
+        "lag": 0
+      },
+      "observed": "healthy",
+      "remediation": null
+    },
+    {
+      "id": "online.endpoints.0.resources.MAILBOX",
+      "status": "passed",
+      "required": true,
+      "expected": {
+        "contract_version": 2,
+        "replicas": 1
+      },
+      "observed": "compatible",
+      "remediation": null
+    },
+    {
+      "id": "online.endpoints.0.resources.MAILBOX.replicas",
+      "status": "passed",
+      "required": true,
+      "expected": {
+        "replicas": 1,
+        "current": true,
+        "offline": false,
+        "lag": 0
+      },
+      "observed": "healthy",
+      "remediation": null
+    },
+    {
+      "id": "online.endpoints.0.resources.KV_IDENTITIES",
+      "status": "passed",
+      "required": true,
+      "expected": {
+        "contract_version": 2,
+        "replicas": 1
+      },
+      "observed": "compatible",
+      "remediation": null
+    },
+    {
+      "id": "online.endpoints.0.resources.KV_IDENTITIES.replicas",
+      "status": "passed",
+      "required": true,
+      "expected": {
+        "replicas": 1,
+        "current": true,
+        "offline": false,
+        "lag": 0
+      },
+      "observed": "healthy",
+      "remediation": null
+    },
+    {
+      "id": "online.endpoints.0.resources.KV_CHANNELS",
+      "status": "passed",
+      "required": true,
+      "expected": {
+        "contract_version": 2,
+        "replicas": 1
+      },
+      "observed": "compatible",
+      "remediation": null
+    },
+    {
+      "id": "online.endpoints.0.resources.KV_CHANNELS.replicas",
+      "status": "passed",
+      "required": true,
+      "expected": {
+        "replicas": 1,
+        "current": true,
+        "offline": false,
+        "lag": 0
+      },
+      "observed": "healthy",
+      "remediation": null
+    },
+    {
+      "id": "online.endpoints.0.resources.KV_TRANSPARENCY",
+      "status": "passed",
+      "required": true,
+      "expected": {
+        "contract_version": 2,
+        "replicas": 1
+      },
+      "observed": "compatible",
+      "remediation": null
+    },
+    {
+      "id": "online.endpoints.0.resources.KV_TRANSPARENCY.replicas",
+      "status": "passed",
+      "required": true,
+      "expected": {
+        "replicas": 1,
+        "current": true,
+        "offline": false,
+        "lag": 0
+      },
+      "observed": "healthy",
+      "remediation": null
+    },
+    {
+      "id": "coverage.discovery",
+      "status": "not_checked",
+      "required": false,
+      "expected": "check completed",
+      "observed": "Only explicitly supplied endpoints were inspected individually; discovered endpoints, routes, account isolation, signer scope, resolver lifecycle and capacity remain operator checks. Replica health is a point-in-time observation.",
+      "remediation": null
+    },
+    {
+      "id": "local.backend_role",
+      "status": "passed",
+      "required": true,
+      "expected": "separate accounts, private role state and matching credential binding",
+      "observed": {
+        "code": "role_valid"
+      },
+      "remediation": null
+    },
+    {
+      "id": "local.role_trust",
+      "status": "passed",
+      "required": true,
+      "expected": "usable local TLS policy and trust roots",
+      "observed": {
+        "valid": true
+      },
+      "remediation": null
+    },
+    {
+      "id": "runtime.backend_role",
+      "status": "passed",
+      "required": true,
+      "expected": "authority reconciled with current worker lease",
+      "observed": {
+        "code": "role_ready"
+      },
+      "remediation": null
+    },
+    {
+      "id": "coverage.role_network",
+      "status": "not_checked",
+      "required": false,
+      "expected": "application resources and endpoint inspection",
+      "observed": "Use authority validate --online for resource/TLS checks; worker validation does not hold authority credentials.",
+      "remediation": null
+    }
+  ]
+}
