@@ -1,6 +1,6 @@
 # Milestone 36 — protocol and configuration compatibility freeze
 
-**[Baseline and change policy](compatibility.md#m36-baseline-and-change-policy) selected. Hosted review pending.** The [reference inventory](../scripts/ci/compatibility.json)
+**[Baseline and change policy](compatibility.md#m36-baseline-and-change-policy) frozen for fresh installs and unchanged restarts.** See the [hosted record](compatibility.md#m36-freeze-record). The [reference inventory](../scripts/ci/compatibility.json)
 and [offline deployment comparison](compatibility.md#engineering2-offline-deployment-comparison)
 cover initial wire, IPC, capacity, public deployment and offline report fixtures. The
 [roadmap](milestones.md) owns delivery status. This plan defines the compatibility
@@ -183,16 +183,17 @@ evidence; do not add blanket retries or silently skip unavailable baseline tests
 
 ## Completion checklist
 
-- [ ] Supported scope and milestone 35 findings are explicitly dispositioned.
-- [ ] Contract inventory has no unresolved version/encoding/security ambiguities.
-- [ ] Named baseline, independent version policy and supported upgrade edges are reviewed.
-- [ ] Fixed positive/negative fixtures cover the frozen surfaces and run in required CI.
-- [ ] Real predecessor, mixed-version, state-preservation and interruption evidence
-      supports every claimed upgrade edge; exclusions have tested safe refusal paths.
-- [ ] Final hosted native, bundle, image and compatibility gates pass on recorded identities.
-- [ ] Protocol/configuration/upgrade docs agree with tested behavior; milestones
+- [x] Supported scope and milestone 35 findings are explicitly dispositioned.
+- [x] Contract inventory has no unresolved version/encoding/security ambiguities.
+- [x] Named baseline, independent version policy and supported upgrade edges are reviewed.
+- [x] Fixed positive/negative fixtures cover the frozen surfaces and run in required CI.
+- [x] Real predecessor, mixed-version, state-preservation and interruption evidence
+      covers the documented matrix. No in-place upgrade is supported. Mixed builds
+      and downgrades are refused by operator preflight only.
+- [x] Final hosted native, bundle, image and compatibility gates pass on recorded identities.
+- [x] Protocol/configuration/upgrade docs agree with tested behavior; milestones
       37–38 have concrete inputs and open limitations.
-- [ ] Freeze record links exact source, corpus and hosted evidence to the milestone
+- [x] Freeze record links exact source, corpus and hosted evidence to the milestone
       34 verified distribution baseline; no unpublished artifact is called a release.
 
 Only then mark milestone 36 frozen in the roadmap. Later compatibility changes

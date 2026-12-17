@@ -1,0 +1,230 @@
+{
+  "baseline": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+  "engineering_2": "5215927a849a2ccc1f0ee91a829a1e2605bda710",
+  "inventory_sha256": "2d8c5b389dcb9b7693d0c9c55f779755e3f28c0b3ac748aa6e99b658af8e3afd",
+  "pr44_head": "d2c37e1a2b8603afe419722712f3ed110e736a6e",
+  "receipts": {
+    "image-results-configuration_cluster-bb788a145166c948435550b7858e5293e3f12fd4/qualification-configuration_cluster.json": {
+      "commit": "bb788a145166c948435550b7858e5293e3f12fd4",
+      "execution_seconds": 79.06,
+      "fixture_image_id": "sha256:34393cb6cc9713aaf1e18e9dd3dc6e29186a28cb25632abca9e32d7148d10381",
+      "fixture_prefix": "eg-image-d12a561ee1f9",
+      "image_id": "sha256:3dbb3c199d7ebb94061c4040a2557c9568739b1fb8edf2971b8a95156e48f3df",
+      "phase": "complete",
+      "result": "passed",
+      "schema": 1,
+      "seconds": 84.864,
+      "setup_seconds": 5.598,
+      "source_sha256": "34a94993ec228805479bf1e0686046110771067626097a3d3ea1e829657e3c27",
+      "suite": "configuration_cluster"
+    },
+    "image-results-configuration_standalone-bb788a145166c948435550b7858e5293e3f12fd4/qualification-configuration_standalone.json": {
+      "commit": "bb788a145166c948435550b7858e5293e3f12fd4",
+      "execution_seconds": 88.412,
+      "fixture_image_id": "sha256:34393cb6cc9713aaf1e18e9dd3dc6e29186a28cb25632abca9e32d7148d10381",
+      "fixture_prefix": "eg-image-34db6af8cb57",
+      "image_id": "sha256:3dbb3c199d7ebb94061c4040a2557c9568739b1fb8edf2971b8a95156e48f3df",
+      "phase": "complete",
+      "result": "passed",
+      "schema": 1,
+      "seconds": 90.924,
+      "setup_seconds": 2.039,
+      "source_sha256": "34a94993ec228805479bf1e0686046110771067626097a3d3ea1e829657e3c27",
+      "suite": "configuration_standalone"
+    },
+    "image-results-operator_jwt_cluster-bb788a145166c948435550b7858e5293e3f12fd4/qualification-operator_jwt_cluster.json": {
+      "commit": "bb788a145166c948435550b7858e5293e3f12fd4",
+      "execution_seconds": 98.88,
+      "fixture_image_id": "sha256:34393cb6cc9713aaf1e18e9dd3dc6e29186a28cb25632abca9e32d7148d10381",
+      "fixture_prefix": "eg-image-6d210ffd3f93",
+      "image_id": "sha256:3dbb3c199d7ebb94061c4040a2557c9568739b1fb8edf2971b8a95156e48f3df",
+      "phase": "complete",
+      "result": "passed",
+      "schema": 1,
+      "seconds": 100.939,
+      "setup_seconds": 1.818,
+      "source_sha256": "34a94993ec228805479bf1e0686046110771067626097a3d3ea1e829657e3c27",
+      "suite": "operator_jwt_cluster"
+    },
+    "image-results-operator_jwt_standalone-bb788a145166c948435550b7858e5293e3f12fd4/qualification-operator_jwt_standalone.json": {
+      "commit": "bb788a145166c948435550b7858e5293e3f12fd4",
+      "execution_seconds": 87.774,
+      "fixture_image_id": "sha256:34393cb6cc9713aaf1e18e9dd3dc6e29186a28cb25632abca9e32d7148d10381",
+      "fixture_prefix": "eg-image-289e3c74edef",
+      "image_id": "sha256:3dbb3c199d7ebb94061c4040a2557c9568739b1fb8edf2971b8a95156e48f3df",
+      "phase": "complete",
+      "result": "passed",
+      "schema": 1,
+      "seconds": 89.793,
+      "setup_seconds": 1.778,
+      "source_sha256": "34a94993ec228805479bf1e0686046110771067626097a3d3ea1e829657e3c27",
+      "suite": "operator_jwt_standalone"
+    },
+    "image-results-smoke-bb788a145166c948435550b7858e5293e3f12fd4/boundary.json": {
+      "authority_uid": 21001,
+      "checks": [
+        "separate_uid_initialization_and_binding",
+        "independent_keyrings_and_private_authority_state",
+        "production_tls_standalone_readiness",
+        "readonly_ipc_and_unrelated_uid_denial",
+        "docker_sigint_stop_and_worker_recreation",
+        "authority_socket_cleanup_and_fresh_worker_restart",
+        "missing_keyring_preserves_binding",
+        "locked_keyring_preserves_binding"
+      ],
+      "commit": "bb788a145166c948435550b7858e5293e3f12fd4",
+      "fixture_image_id": "sha256:34393cb6cc9713aaf1e18e9dd3dc6e29186a28cb25632abca9e32d7148d10381",
+      "host_uid": 1001,
+      "image_id": "sha256:3dbb3c199d7ebb94061c4040a2557c9568739b1fb8edf2971b8a95156e48f3df",
+      "phase": "complete",
+      "result": "passed",
+      "schema": 1,
+      "seconds": 12.261,
+      "source_sha256": "34a94993ec228805479bf1e0686046110771067626097a3d3ea1e829657e3c27",
+      "worker_uid": 21002
+    },
+    "image-results-smoke-bb788a145166c948435550b7858e5293e3f12fd4/qualification-smoke.json": {
+      "commit": "bb788a145166c948435550b7858e5293e3f12fd4",
+      "execution_seconds": 32.155,
+      "fixture_image_id": "sha256:34393cb6cc9713aaf1e18e9dd3dc6e29186a28cb25632abca9e32d7148d10381",
+      "fixture_prefix": "eg-image-442963bcebeb",
+      "image_id": "sha256:3dbb3c199d7ebb94061c4040a2557c9568739b1fb8edf2971b8a95156e48f3df",
+      "phase": "complete",
+      "result": "passed",
+      "schema": 1,
+      "seconds": 33.567,
+      "setup_seconds": 1.088,
+      "source_sha256": "34a94993ec228805479bf1e0686046110771067626097a3d3ea1e829657e3c27",
+      "suite": "smoke"
+    },
+    "linux-qualification-configuration_cluster-bb788a145166c948435550b7858e5293e3f12fd4/artifact-verification.json": {
+      "archive_sha256": "027fa6e050fb9a0adb4f095cd85845fb7fee90fe3346868161a6ec1dff55e000",
+      "commit": "bb788a145166c948435550b7858e5293e3f12fd4",
+      "local": false
+    },
+    "linux-qualification-configuration_cluster-bb788a145166c948435550b7858e5293e3f12fd4/qualification-configuration_cluster.json": {
+      "binary_sha256": {
+        "epochgrid": "94e9db917dcbd9ed171ddfb07577cab8d24ec6b0de3fb3791731fa84f3bf9121",
+        "epochgrid-service": "c8fb764e9cb39598e1cf2c8048869b300b8643143592633e65983d180b87736e"
+      },
+      "commit": "bb788a145166c948435550b7858e5293e3f12fd4",
+      "image": "sha256:34393cb6cc9713aaf1e18e9dd3dc6e29186a28cb25632abca9e32d7148d10381",
+      "manifest_sha256": "8828118b2a49250f54c5d3660479ba3c17915ef0ea98da944693c83b19e3634c",
+      "result": "passed",
+      "schema": 1,
+      "suite": "configuration_cluster"
+    },
+    "linux-qualification-configuration_standalone-bb788a145166c948435550b7858e5293e3f12fd4/artifact-verification.json": {
+      "archive_sha256": "027fa6e050fb9a0adb4f095cd85845fb7fee90fe3346868161a6ec1dff55e000",
+      "commit": "bb788a145166c948435550b7858e5293e3f12fd4",
+      "local": false
+    },
+    "linux-qualification-configuration_standalone-bb788a145166c948435550b7858e5293e3f12fd4/qualification-configuration_standalone.json": {
+      "binary_sha256": {
+        "epochgrid": "94e9db917dcbd9ed171ddfb07577cab8d24ec6b0de3fb3791731fa84f3bf9121",
+        "epochgrid-service": "c8fb764e9cb39598e1cf2c8048869b300b8643143592633e65983d180b87736e"
+      },
+      "commit": "bb788a145166c948435550b7858e5293e3f12fd4",
+      "image": "sha256:34393cb6cc9713aaf1e18e9dd3dc6e29186a28cb25632abca9e32d7148d10381",
+      "manifest_sha256": "8828118b2a49250f54c5d3660479ba3c17915ef0ea98da944693c83b19e3634c",
+      "result": "passed",
+      "schema": 1,
+      "suite": "configuration_standalone"
+    },
+    "linux-qualification-operator_jwt_cluster-bb788a145166c948435550b7858e5293e3f12fd4/artifact-verification.json": {
+      "archive_sha256": "027fa6e050fb9a0adb4f095cd85845fb7fee90fe3346868161a6ec1dff55e000",
+      "commit": "bb788a145166c948435550b7858e5293e3f12fd4",
+      "local": false
+    },
+    "linux-qualification-operator_jwt_cluster-bb788a145166c948435550b7858e5293e3f12fd4/qualification-operator_jwt_cluster.json": {
+      "binary_sha256": {
+        "epochgrid": "94e9db917dcbd9ed171ddfb07577cab8d24ec6b0de3fb3791731fa84f3bf9121",
+        "epochgrid-service": "c8fb764e9cb39598e1cf2c8048869b300b8643143592633e65983d180b87736e"
+      },
+      "commit": "bb788a145166c948435550b7858e5293e3f12fd4",
+      "image": "sha256:34393cb6cc9713aaf1e18e9dd3dc6e29186a28cb25632abca9e32d7148d10381",
+      "manifest_sha256": "8828118b2a49250f54c5d3660479ba3c17915ef0ea98da944693c83b19e3634c",
+      "result": "passed",
+      "schema": 1,
+      "suite": "operator_jwt_cluster"
+    },
+    "linux-qualification-operator_jwt_standalone-bb788a145166c948435550b7858e5293e3f12fd4/artifact-verification.json": {
+      "archive_sha256": "027fa6e050fb9a0adb4f095cd85845fb7fee90fe3346868161a6ec1dff55e000",
+      "commit": "bb788a145166c948435550b7858e5293e3f12fd4",
+      "local": false
+    },
+    "linux-qualification-operator_jwt_standalone-bb788a145166c948435550b7858e5293e3f12fd4/qualification-operator_jwt_standalone.json": {
+      "binary_sha256": {
+        "epochgrid": "94e9db917dcbd9ed171ddfb07577cab8d24ec6b0de3fb3791731fa84f3bf9121",
+        "epochgrid-service": "c8fb764e9cb39598e1cf2c8048869b300b8643143592633e65983d180b87736e"
+      },
+      "commit": "bb788a145166c948435550b7858e5293e3f12fd4",
+      "image": "sha256:34393cb6cc9713aaf1e18e9dd3dc6e29186a28cb25632abca9e32d7148d10381",
+      "manifest_sha256": "8828118b2a49250f54c5d3660479ba3c17915ef0ea98da944693c83b19e3634c",
+      "result": "passed",
+      "schema": 1,
+      "suite": "operator_jwt_standalone"
+    },
+    "linux-qualification-smoke-bb788a145166c948435550b7858e5293e3f12fd4/artifact-verification.json": {
+      "archive_sha256": "027fa6e050fb9a0adb4f095cd85845fb7fee90fe3346868161a6ec1dff55e000",
+      "commit": "bb788a145166c948435550b7858e5293e3f12fd4",
+      "local": false
+    },
+    "linux-qualification-smoke-bb788a145166c948435550b7858e5293e3f12fd4/qualification-smoke.json": {
+      "binary_sha256": {
+        "epochgrid": "94e9db917dcbd9ed171ddfb07577cab8d24ec6b0de3fb3791731fa84f3bf9121",
+        "epochgrid-service": "c8fb764e9cb39598e1cf2c8048869b300b8643143592633e65983d180b87736e"
+      },
+      "commit": "bb788a145166c948435550b7858e5293e3f12fd4",
+      "image": "sha256:34393cb6cc9713aaf1e18e9dd3dc6e29186a28cb25632abca9e32d7148d10381",
+      "manifest_sha256": "8828118b2a49250f54c5d3660479ba3c17915ef0ea98da944693c83b19e3634c",
+      "result": "passed",
+      "schema": 1,
+      "suite": "smoke"
+    },
+    "qualification-gate-bb788a145166c948435550b7858e5293e3f12fd4/gate.json": {
+      "jobs": {
+        "build": {
+          "outputs": {},
+          "result": "success"
+        },
+        "byo-nats": {
+          "outputs": {},
+          "result": "success"
+        },
+        "image-build": {
+          "outputs": {},
+          "result": "success"
+        },
+        "image-qualify": {
+          "outputs": {},
+          "result": "success"
+        },
+        "linux-build": {
+          "outputs": {},
+          "result": "success"
+        },
+        "linux-qualify": {
+          "outputs": {},
+          "result": "success"
+        },
+        "tests": {
+          "outputs": {},
+          "result": "success"
+        }
+      },
+      "result": "passed",
+      "run": {
+        "GITHUB_REPOSITORY_ID": "1360374944",
+        "GITHUB_RUN_ATTEMPT": "1",
+        "GITHUB_RUN_ID": "49977126911",
+        "GITHUB_SHA": "bb788a145166c948435550b7858e5293e3f12fd4"
+      },
+      "schema": 1,
+      "source_sha256": "34a94993ec228805479bf1e0686046110771067626097a3d3ea1e829657e3c27"
+    }
+  },
+  "run": "https://github.com/epochgrid/epochgrid/actions/runs/49977126911",
+  "schema": 1,
+  "squash": "ad98e413ec22f3bd26c5d3d757a8c8cb2d6c02db"
+}

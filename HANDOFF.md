@@ -1,13 +1,16 @@
 # Working handoff
 
-## M35 sample passed and M36 baseline selected
+## M35 sample passed and M36 compatibility frozen
 
 [Five hosted attempts](docs/adversarial-qualification.md#v2-qualification-result)
 passed on `a5c3ff3`. Retain the v1 failure record. The
-[M36 contract](docs/compatibility.md#m36-baseline-and-change-policy)
+[M36 contract](docs/compatibility.md#m36-freeze-record)
 selects fresh installations and unchanged restarts. Use
 `./scripts/dev/verify.sh compatibility` for the focused suite. No new
 release was published. Keep TD-003 shared-keyring limitations visible.
+
+PR #44 merged as `ad98e41`. M37 first-run acceptance is next. Earlier
+checkpoints below are historical.
 
 ## M36 resumed after PR #42
 

@@ -275,3 +275,29 @@ trusted binaries use the following command.
 ```sh
 bash scripts/dev/rehearse-recovery.sh "$ENGINEERING_CLIENT" "$CANDIDATE_CLIENT"
 ```
+
+## M36 freeze record
+
+On 2026-12-17 UTC the [baseline](#m36-baseline-and-change-policy) was frozen
+for fresh installations and unchanged restarts. The [M35 results](adversarial-qualification.md#v2-qualification-result)
+apply to the reference revision. [PR #44](https://github.com/epochgrid/epochgrid/pull/44)
+added the regression checks and deployment preflight.
+[Hosted CI](https://github.com/epochgrid/epochgrid/actions/runs/49977126911)
+tested GitHub's merge commit `bb788a1` on attempt one. All 26 applicable jobs
+passed, including four native broker configurations, five extracted bundle
+suites, five image suites and the image role boundary check. The separate
+sample dispatch was skipped. The [earlier run](https://github.com/epochgrid/epochgrid/actions/runs/49975839486)
+had a startup failure. Retain [TD-003](technical-debt.md) for shared keyring reliability.
+
+The [17 receipts](archive/m36-qualification.json) preserve the gate, archive
+verification, binary and image identities. The release source digest on
+squash commit `ad98e41` matched the gate. CI ran on the merge commit.
+All 14 fixture hashes matched the recorded inventory. Repeat the focused checks
+with `./scripts/dev/verify.sh compatibility`. These CI artifacts are unpublished.
+
+M37 should demonstrate fresh enrollment, version diagnostics and a restart
+with the original keyring. M38 should rehearse [deployment preflight](#deployment-preflight)
+before startup and recovery into a new home. Mixed versions and downgrade
+are refused at that operator step. Direct execution bypasses the check.
+No in-place upgrade, cross-version messaging or transfer of live sessions
+is approved. Requalify the release candidate before promotion.
