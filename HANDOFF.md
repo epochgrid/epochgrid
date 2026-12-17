@@ -1,5 +1,19 @@
 # Working handoff
 
+## M37 first-run review
+
+The [walkthrough](docs/operator/first-run.md) and
+[worksheet](docs/milestone-37-plan.md#review-worksheet) cover both formats,
+broker modes and replica counts. Independent review on verified artifacts
+remains open. Do not promote a fixture pass to acceptance.
+
+Local development checks covered repeated initialization, client fingerprint
+verification, join, restart and exactly-once display of the three test messages.
+The TLS test needed the repository root for fixture discovery and a separate
+worker UID. Direct Cargo invocation missed the helper and the host required
+interactive sudo. The same harness passed in the isolated Ubuntu 24.04
+qualification container. Preserve the existing worker isolation.
+
 ## M35 sample passed and M36 compatibility frozen
 
 [Five hosted attempts](docs/adversarial-qualification.md#v2-qualification-result)
@@ -9,7 +23,7 @@ selects fresh installations and unchanged restarts. Use
 `./scripts/dev/verify.sh compatibility` for the focused suite. No new
 release was published. Keep TD-003 shared-keyring limitations visible.
 
-PR #44 merged as `ad98e41`. M37 first-run acceptance is next. Earlier
+PR #44 merged as `ad98e41`. PR #45 recorded the freeze in `0876108`. Earlier
 checkpoints below are historical.
 
 ## M36 resumed after PR #42

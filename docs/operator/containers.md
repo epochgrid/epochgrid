@@ -148,10 +148,12 @@ capabilities and no-new-privileges. Size application capacity using the
 
 These examples use configuration mode/R1. For operator-JWT or R3, use the
 [BYO setup](byo-nats.md) and corresponding `auth-init` arguments. Define a shell
-helper in the repository root:
+helper in the repository root or set `COMPOSE_FILE` to the absolute path of
+the independently exported `compose.runtime.yaml`. The examples below work
+from either location.
 
 ```sh
-egcompose() { docker compose -f docs/operator/compose.runtime.yaml "$@"; }
+egcompose() { docker compose -f "${COMPOSE_FILE:-docs/operator/compose.runtime.yaml}" "$@"; }
 egcompose config --quiet
 egcompose run --rm --no-deps authority --home /state auth-init \
   --auth-mode configuration --target-account EPOCHGRID --replicas 1

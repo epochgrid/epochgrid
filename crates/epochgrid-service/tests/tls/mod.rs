@@ -624,16 +624,21 @@ async fn workflow() -> Result<()> {
         (format!("tls://127.0.0.1:{port}"), Some(ca.as_path())),
         (format!("nats://localhost:{port}"), None),
     ] {
+        let rejected = run(
+            cli(root, &endpoint, "alice", trust, false).args(["identity", "register"]),
+            &[],
+        )
+        .await?;
         ensure!(
-            !run(
-                cli(root, &endpoint, "alice", trust, false).args(["identity", "register"]),
-                &[]
-            )
-            .await?
-            .status
-            .success(),
+            !rejected.status.success(),
             "client accepted invalid TLS configuration"
         );
+        if trust == Some(wrong.as_path()) {
+            ensure!(
+                String::from_utf8_lossy(&rejected.stderr).contains("Keep TLS enabled"),
+                "wrong CA lacks safe recovery guidance"
+            );
+        }
     }
     let mut development_tls = cli(root, &url, "alice", Some(&wrong), false);
     development_tls

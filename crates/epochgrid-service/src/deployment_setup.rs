@@ -292,12 +292,10 @@ authorization {{
 }
 
 pub fn initialize(home: &Path, options: &InitOptions) -> Result<()> {
+    const ALREADY_INITIALIZED: &str = "authentication configuration already exists. Preserve this home and keyring. Run validate --offline with the existing --auth-config.";
     // Validate every operator choice before any directory, database or secret is created.
     let manifest = options.validate()?;
-    ensure!(
-        !home.join("auth.json").try_exists()?,
-        "authentication configuration already exists"
-    );
+    ensure!(!home.join("auth.json").try_exists()?, ALREADY_INITIALIZED);
     ensure!(
         !["issuer.seed", "encryption.seed", "auth.seed"]
             .iter()
@@ -306,10 +304,7 @@ pub fn initialize(home: &Path, options: &InitOptions) -> Result<()> {
     );
     private_directory(home)?;
     let _lock = lock(home)?;
-    ensure!(
-        !home.join("auth.json").try_exists()?,
-        "authentication configuration already exists"
-    );
+    ensure!(!home.join("auth.json").try_exists()?, ALREADY_INITIALIZED);
     // Persist choices before secrets. Retries cannot silently change mode/accounts/R3.
     publish_file(
         &home.join("auth-init.json"),

@@ -106,7 +106,11 @@ with tempfile.TemporaryDirectory(prefix='epochgrid-secret-test-') as directory:
     assert not json.loads(failed_validation.stdout)['success']
     assert b'PRIVATE_INVALID_TLS_INPUT' not in failed_validation.stdout + failed_validation.stderr
     run(SERVICE, '--home', str(backend), 'validate', '--auth-config', str(backend / 'auth.json'), ok=False)
-    run(SERVICE, '--home', str(backend), 'auth-init', ok=False)
+    repeated = run(SERVICE, '--home', str(backend), 'auth-init', ok=False)
+    assert b'validate --offline' in repeated.stderr
+    assert (backend / 'auth.json').read_bytes() == public_before
+    assert (backend / 'credentials.json').read_bytes() == credentials_before
+    assert (backend / 'auth.sqlite').read_bytes() == database_before
     run('secret-tool', 'clear', 'application', 'org.epochgrid.credentials.v1', 'id', config['issuer']['id'])
     missing_export = run(SERVICE, '--home', str(backend), 'deployment-export',
                          '--auth-config', str(backend / 'auth.json'), '--output', str(backend / 'missing-export'), ok=False)

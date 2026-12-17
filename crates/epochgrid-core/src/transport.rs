@@ -8,7 +8,12 @@ use std::{collections::BTreeMap, path::Path, time::Duration};
 pub type Enrollment = BTreeMap<String, String>;
 pub async fn connect(url: &str, store: &IdentityStore) -> Result<async_nats::Client> {
     let key = store.nkey()?;
-    Ok(connection_options(url, &key)?.connect(url).await?)
+    let result = connection_options(url, &key)?.connect(url).await;
+    if url.starts_with("tls://") {
+        result.context("Broker connection failed. Check hostname, CA trust, clock and access with the operator. Keep TLS enabled.")
+    } else {
+        Ok(result?)
+    }
 }
 /// Includes shared TLS policy, request isolation, and finite connection deadlines.
 pub fn connection_options(url: &str, key: &nkeys::KeyPair) -> Result<async_nats::ConnectOptions> {

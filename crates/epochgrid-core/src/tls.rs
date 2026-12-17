@@ -143,7 +143,9 @@ impl TlsConfig {
         }
         let options = options
             .require_tls(true)
-            .tls_client_config(self.client_config()?);
+            .tls_client_config(self.client_config().context(
+                "Check EPOCHGRID_TLS_CA_PATH or system roots with the operator. Keep TLS enabled.",
+            )?);
         Ok(if self.first {
             options.tls_first()
         } else {
