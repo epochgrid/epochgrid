@@ -246,6 +246,18 @@ supported Ubuntu 24.04 sample and remaining limitations. Local container evidenc
 does not satisfy the cold hosted-run criterion below. TD-003 remains open for the
 daemon compatibility finding, retained failover investigation and broader criteria.
 
+### PR 43 terminal fixture
+
+The [initial Linux bundle smoke job](https://github.com/epochgrid/epochgrid/actions/runs/49961947643/job/154003109292)
+lost its supervised GNOME Keyring owner with exit 133. Both clients exited
+before the online check completed. The logs do not establish why the daemon
+crashed. The dynamic terminal fixture now keeps the backend and both clients
+on separate disposable buses with independent supervised daemons. Each
+client reuses its session for enrollment, transcript reads and restart.
+Both clients still start concurrently and daemon loss still fails the test.
+Local dynamic chat passed in 25.125 seconds and offline join in 15.826 seconds.
+Shared-daemon reliability remains open.
+
 ### December 15 disposable daemon evidence
 
 On Ubuntu 26.04 the supervised daemon exited 134 (45 core passes and 74 failures).

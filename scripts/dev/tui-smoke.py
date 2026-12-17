@@ -77,13 +77,13 @@ class Screen:
         return '\n'.join(''.join(row) for row in self.cells)
 
 class Client:
-    def __init__(self, root, user, url):
+    def __init__(self, root, user, url, *, env=None):
         self.master, self.slave = pty.openpty()
         fcntl.ioctl(self.slave, termios.TIOCSWINSZ, struct.pack('HHHH', 32, 120, 0, 0))
         self.original = termios.tcgetattr(self.slave)
         os.set_blocking(self.master, False)
         self.process = subprocess.Popen([BINARY, '--home', str(root / user), '--server', url, 'tui'],
-            stdin=self.slave, stdout=self.slave, stderr=self.slave, env={**os.environ, 'TERM': 'xterm-256color'})
+            stdin=self.slave, stdout=self.slave, stderr=self.slave, env=dict(os.environ if env is None else env, TERM='xterm-256color'))
         self.output = b''
         self.screen = Screen()
         CLIENTS.append(self)
@@ -162,7 +162,7 @@ def wait_for_typing(sender, receiver, timeout=25):
     wait(observed, 'encrypted live typing indicator', timeout=timeout)
 
 
-def query(root, user, sql, values=(), *, timeout=5):
+def query(root, user, sql, values=(), *, timeout=5, env=None):
     # The running client owns a rollback-journal database and briefly takes an
     # exclusive lock while committing MLS state. That is not a failed assertion.
     # A connection context manager alone does not close its connection.
@@ -173,7 +173,7 @@ def query(root, user, sql, values=(), *, timeout=5):
             if (root / user / 'identity.database.json').exists():
                 request = {'sql': sql, 'values': [{'blob': v.hex()} if isinstance(v, bytes) else v for v in values]}
                 result = subprocess.run(['target/debug/examples/encrypted-query', str(root / user / 'identity.sqlite')],
-                                        input=json.dumps(request), text=True, capture_output=True,
+                                        input=json.dumps(request), text=True, capture_output=True, env=env,
                                         timeout=max(0.01, deadline - time.monotonic()))
                 if result.returncode == 75:
                     error = sqlite3.OperationalError('encrypted database locked')
@@ -196,8 +196,8 @@ def query(root, user, sql, values=(), *, timeout=5):
             time.sleep(min(0.025, remaining))
 
 
-def has(root, user, text):
-    return query(root, user, 'SELECT COUNT(*) FROM transcript WHERE plaintext=?', (text.encode(),)) == 1
+def has(root, user, text, *, env=None):
+    return query(root, user, 'SELECT COUNT(*) FROM transcript WHERE plaintext=?', (text.encode(),), env=env) == 1
 
 
 
