@@ -206,7 +206,8 @@ then start a fresh control process. Do not repeatedly run initialization as reco
 
 ```sh
 egcompose exec authority epochgrid-service --home /state status --role authority --format json
-egcompose stop control authority
+egcompose stop control
+egcompose stop authority
 # Restart after repairing the cause, preserving both homes and keyrings.
 egcompose up -d authority
 # Check authority observations.reconciled before starting a fresh control.
@@ -219,18 +220,20 @@ Stop control and authority before stopped-authority audit commands. Upgrade only
 an established schema-2 home, with its matching credentials and a retained backup:
 
 ```sh
-egcompose stop control authority
+egcompose stop control
+egcompose stop authority
 egcompose run --rm --no-deps authority --home /state audit upgrade
 egcompose run --rm --no-deps authority --home /state audit info
 ```
 
 For exports, provision `AUDIT_DIR` as a private authority-owned host directory.
-Read `STORE_ID` and `UPPER_SEQUENCE` from `audit info`, then explicitly mount it:
+Read `STORE_ID` and `UPPER_SEQUENCE` from `audit info`. Set `AFTER` to one less than
+`retained_from` for the first page, then explicitly mount it:
 
 ```sh
 egcompose run --rm --no-deps -v "$AUDIT_DIR:/audit-output" authority \
   --home /state audit export --output /audit-output/events.jsonl \
-  --store "$STORE_ID" --after 0 --upper "$UPPER_SEQUENCE" --max-records 1000
+  --store "$STORE_ID" --after "$AFTER" --upper "$UPPER_SEQUENCE" --max-records 1000
 ```
 
 Follow [audit cursor and partial-file rules](audit.md). Exports are sensitive

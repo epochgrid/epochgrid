@@ -12,15 +12,15 @@ The registration transparency log remains a separate protocol facility.
 
 ## Stopped-authority commands
 
-Run as the authority account with its existing unlocked keyring. Stop the authority
-first; every command takes its runtime lock. No command contacts NATS or needs
+Run as the authority account with its existing unlocked keyring. Stop control, then the authority
+before proceeding. Every command takes its runtime lock. No command contacts NATS or needs
 worker credentials. Commands fail rather than provision missing state.
 
 ```sh
 epochgrid-service --home HOME audit upgrade
 epochgrid-service --home HOME audit info
 epochgrid-service --home HOME audit export --output /PRIVATE/events.jsonl \
-  --store STORE_ID --after 0 --upper UPPER_SEQUENCE --max-records 1000
+  --store STORE_ID --after AFTER --upper UPPER_SEQUENCE --max-records 1000
 epochgrid-service --home HOME audit retention --through SEQUENCE
 epochgrid-service --home HOME audit prune --through SEQUENCE
 epochgrid-service --home HOME audit prune --through SEQUENCE --apply
@@ -32,7 +32,8 @@ is additive and transactional; it preserves credentials and registry bindings.
 Old binaries refuse schema 3. Read-only validation, info and export do not migrate.
 Upgrade before production startup validation on an existing home.
 
-Copy `store_id` and `upper_sequence` from info. `--after` is exclusive, `--upper`
+Set AFTER to `retained_from` minus one for the first page (zero only when
+the first retained sequence is one). Copy `store_id` and `upper_sequence` from info. `--after` is exclusive, `--upper`
 is inclusive, and both are required. The default export limit is 1,000, maximum
 10,000. Continue using the completion manifest's `continuation_cursor` and the same
 upper bound. A foreign store or cursor predating retention is rejected.
@@ -51,6 +52,33 @@ repair/administration reserve. If even that reserve or writable storage is
 unavailable, export still proceeds from readable established evidence, emits a
 fixed warning, and declares incomplete coverage. Artifact completion never implies
 that its lifecycle record persisted.
+
+## Verify the retained range before retention changes
+
+From a trusted source checkout with Python 3, use the following steps in a
+fresh private directory. Capture info **before** the first export. Keep
+retention fixed throughout. Stop on any command failure.
+
+```sh
+umask 077
+set -C
+epochgrid-service --home "$AUTH_HOME" audit info > "$SNAPSHOT"
+# Export as above to new paths, advancing only AFTER until the frozen upper bound.
+# For a two-page snapshot, supply both completed files in order.
+python3 scripts/operator/verify_audit.py --info "$SNAPSHOT" "$PAGE1" "$PAGE2" > "$RECEIPT"
+```
+
+Use absolute private paths and run the Python command from the checkout root.
+Supply all pages, even for a single-page export. The checker requires healthy
+v1 info with no unresolved effects and checks store, framing, counts and
+sequence continuity. It preserves the mandatory known gaps warning. It cannot
+authenticate event contents or establish complete historical coverage.
+Protect the original receipt separately. Have the recipient repeat the check
+with the captured info and delivered files and compare counts and ordered
+SHA-256 values against that receipt. Investigate discrepancies before proceeding.
+An export warning or failed check requires review even if files exist.
+
+## Authorize and prune
 
 `retention` increments the policy version and explicitly authorizes a sequence
 boundary for subsequent pruning. It does not delete. `prune` defaults to a dry run;

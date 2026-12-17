@@ -5,8 +5,9 @@
 [Engineering.3](https://github.com/epochgrid/epochgrid/releases/tag/v0.1.0-engineering.3)
 is immutable at `6cad24b`. The [M38 record](docs/archive/m38-engineering-3.md)
 covers distribution verification and the automated configuration/R1 restart.
-Continue the [operator exercises](docs/milestone-38-plan.md) with TLS trust
-rotation. M37 review runs independently against engineering.3. Do not reuse
+The [R1 exercises](docs/archive/m38-operator-exercises.md) now cover OP-02
+through OP-06 on both formats. Continue with JWT/R1 and both R3 broker
+handoffs and second-operator review. M37 review runs independently against engineering.3. Do not reuse
 the engineering.2 worksheet. Refresh pinned artifact actions before Node 20
 compatibility becomes a release blocker.
 

@@ -1,0 +1,160 @@
+[
+  {
+    "checks": [
+      "separate_uid_initialization_and_binding",
+      "authority_and_control_ready_online",
+      "replacement_invitation_and_mutual_verification",
+      "channel_join",
+      "dual_roots_original_leaf",
+      "new_leaf_old_trust_refused_dual_then_new_only"
+    ],
+    "commit": "6cad24b7b72073abe5abff4b7bba4fa5a7d421a0",
+    "error_type": "AssertionError",
+    "format": "bundle",
+    "offline_checks": [
+      "online.endpoints.0.auth",
+      "online.endpoints.0.control"
+    ],
+    "phase": "outage",
+    "ready_seconds": 1.402,
+    "result": "failed",
+    "seconds": 40.212,
+    "start_utc": "2026-12-17T21:58:31Z",
+    "status_exit": 0
+  },
+  {
+    "checks": [
+      "separate_uid_initialization_and_binding",
+      "authority_and_control_ready_online",
+      "replacement_invitation_and_mutual_verification",
+      "channel_join",
+      "dual_roots_original_leaf",
+      "new_leaf_old_trust_refused_dual_then_new_only"
+    ],
+    "commit": "6cad24b7b72073abe5abff4b7bba4fa5a7d421a0",
+    "error_type": "RuntimeError",
+    "format": "bundle",
+    "offline_checks": [
+      "online.endpoints.0.auth",
+      "online.endpoints.0.control"
+    ],
+    "phase": "outage",
+    "ready_seconds": 1.368,
+    "result": "failed",
+    "seconds": 32.702,
+    "start_utc": "2026-12-17T21:59:28Z",
+    "status_exit": 0
+  },
+  {
+    "checks": [
+      "separate_uid_initialization_and_binding",
+      "authority_and_control_ready_online",
+      "replacement_invitation_and_mutual_verification",
+      "channel_join",
+      "dual_roots_original_leaf",
+      "new_leaf_old_trust_refused_dual_then_new_only",
+      "broker_return_preserved_history",
+      "ordered_offline_pair_twice_and_reply",
+      "trust_correction"
+    ],
+    "commit": "6cad24b7b72073abe5abff4b7bba4fa5a7d421a0",
+    "format": "bundle",
+    "offline_checks": [
+      "online.endpoints.0.auth",
+      "online.endpoints.0.control"
+    ],
+    "phase": "complete",
+    "ready_seconds": 1.382,
+    "result": "passed",
+    "seconds": 41.01,
+    "start_utc": "2026-12-17T22:00:19Z",
+    "status_exit": 0
+  },
+  {
+    "checks": [
+      "separate_uid_initialization_and_binding",
+      "authority_and_control_ready_online",
+      "replacement_invitation_and_mutual_verification",
+      "channel_join",
+      "dual_roots_original_leaf",
+      "new_leaf_old_trust_refused_dual_then_new_only",
+      "broker_return_preserved_history",
+      "ordered_offline_pair_twice_and_reply",
+      "trust_correction"
+    ],
+    "commit": "6cad24b7b72073abe5abff4b7bba4fa5a7d421a0",
+    "format": "image",
+    "offline_checks": [
+      "online.endpoints.0.auth",
+      "online.endpoints.0.control"
+    ],
+    "phase": "complete",
+    "ready_seconds": 1.345,
+    "result": "passed",
+    "seconds": 40.678,
+    "start_utc": "2026-12-17T22:01:00Z",
+    "status_exit": 0
+  },
+  {
+    "checks": [
+      "separate_uid_initialization_and_binding",
+      "authority_and_control_ready_online",
+      "replacement_invitation_and_mutual_verification",
+      "channel_join",
+      "mixed_inventory_refused_before_start",
+      "user_budget_refused_and_recovered"
+    ],
+    "commit": "6cad24b7b72073abe5abff4b7bba4fa5a7d421a0",
+    "error_type": "Invalid",
+    "format": "bundle",
+    "phase": "audit",
+    "ready_seconds": 1.394,
+    "result": "failed",
+    "seconds": 30.517,
+    "start_utc": "2026-12-17T22:03:41Z"
+  },
+  {
+    "checks": [
+      "separate_uid_initialization_and_binding",
+      "authority_and_control_ready_online",
+      "replacement_invitation_and_mutual_verification",
+      "channel_join",
+      "mixed_inventory_refused_before_start",
+      "user_budget_refused_and_recovered",
+      "audit_continuity_export_retention_prune_stale_cursor",
+      "wrong_secret_refused_administration_only_restore",
+      "revocation_fresh_connection_refused_other_client_available"
+    ],
+    "commit": "6cad24b7b72073abe5abff4b7bba4fa5a7d421a0",
+    "format": "bundle",
+    "pages": 2,
+    "phase": "complete",
+    "ready_seconds": 1.402,
+    "records": 113,
+    "result": "passed",
+    "seconds": 40.994,
+    "start_utc": "2026-12-17T22:05:34Z"
+  },
+  {
+    "checks": [
+      "separate_uid_initialization_and_binding",
+      "authority_and_control_ready_online",
+      "replacement_invitation_and_mutual_verification",
+      "channel_join",
+      "mixed_inventory_refused_before_start",
+      "user_budget_refused_and_recovered",
+      "audit_continuity_export_retention_prune_stale_cursor",
+      "wrong_secret_refused_administration_only_restore",
+      "revocation_fresh_connection_refused_other_client_available"
+    ],
+    "commit": "6cad24b7b72073abe5abff4b7bba4fa5a7d421a0",
+    "format": "image",
+    "pages": 2,
+    "phase": "complete",
+    "ready_seconds": 1.45,
+    "records": 113,
+    "result": "passed",
+    "seconds": 41.941,
+    "start_utc": "2026-12-17T22:06:15Z"
+  }
+]

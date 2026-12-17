@@ -3,8 +3,9 @@
 [Engineering.3 installation and restart](archive/m38-engineering-3.md)
 passed automated checks on both formats for configuration/R1. Independent
 M37 review continues separately. Keep OP-01 open for those results.
-The remaining OP-02 work includes trust rotation and broader topology coverage.
-OP-03 through OP-06 await rehearsal.
+[Automated OP-02 through OP-06 exercises](archive/m38-operator-exercises.md)
+passed on both configuration/R1 formats after corrections. Broader broker
+handoff coverage and second-operator review remain open.
 
 Validate the shipped instructions against the
 frozen [compatibility matrix](milestone-36-plan.md) and the
@@ -27,7 +28,7 @@ published instructions. Record every undocumented dependency or manual repair.
 | OP-03 | Investigate a capacity limit and a broker outage with [diagnostics](operator/diagnostics.md) | Identify the failing dependency, apply the documented remedy and demonstrate recovery without losing acknowledged history or exposing credentials |
 | OP-04 | Exercise each supported upgrade edge and an unsupported input | Preserve the original fixture. Verify identity, history, grants and [audit continuity](operator/audit.md) after upgrade. Unsupported transitions must refuse safely. Demonstrate only documented rollback paths |
 | OP-05 | Export audit evidence, exercise retention and restore [administration recovery](encrypted-recovery.md) into a fresh home | Verify export integrity, wrong-key rejection and restored administrative identity. Document separate broker backup ownership. Never promise transcript or MLS ratchet restoration |
-| OP-06 | Stop, revoke and remove a disposable installation | Distinguish reversible shutdown from deletion. Verify denied access after revocation and account for keyring entries, homes, exports and broker resources. Preserve unrelated tenants and retained evidence |
+| OP-06 | [Revoke and remove](operator/retirement.md) a disposable installation | Distinguish reversible shutdown from deletion. Verify denied access after revocation and account for keyring entries, homes, exports and broker resources. Preserve unrelated tenants and retained evidence |
 
 ## Sign-off
 
