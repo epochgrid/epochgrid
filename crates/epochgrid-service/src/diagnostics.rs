@@ -277,6 +277,46 @@ impl Runtime {
 mod tests {
     use super::*;
     #[test]
+    fn status_v1_reference_views() -> anyhow::Result<()> {
+        let reference: serde_json::Value = serde_json::from_str(include_str!("status-v1.json"))?;
+        let mut runtime = Runtime::new(Arc::new(AtomicBool::new(true)))?;
+        runtime.instance = "00112233445566778899aabbccddeeff".into();
+        let now = runtime.started + Duration::from_millis(100);
+        let waiting = runtime.snapshot_at(Role::Authority, 0, now);
+        *runtime.last_seen.lock().unwrap() = now;
+        runtime.live.store(true, Ordering::Release);
+        runtime.auth.received.increment();
+        runtime.auth.accepted.increment();
+        *runtime.audit_health.lock().unwrap() = Some((
+            now,
+            AuditHealth {
+                events: 3,
+                bytes: 512,
+                admission_capacity: true,
+                known_coverage_gaps: false,
+                unresolved_effects: 0,
+                observation_loss: 0,
+                age_ms: 0,
+            },
+        ));
+        let ready = runtime.snapshot_at(Role::Control, 0, now + Duration::from_millis(250));
+        let unknown = Report::unknown(Role::Control, Reason::AuthorityUnavailable);
+        for (name, emitted, code) in [
+            ("waiting", waiting, 1),
+            ("ready", ready, 0),
+            ("unknown", unknown, 2),
+        ] {
+            let expected = &reference[name];
+            let parsed = Report::parse(&serde_json::to_vec(expected)?, emitted.role)?;
+            assert_eq!(parsed.exit_code(), code);
+            assert_eq!(emitted.exit_code(), code);
+            assert_eq!(&serde_json::to_value(parsed)?, expected);
+            assert_eq!(&serde_json::to_value(emitted)?, expected);
+        }
+        Ok(())
+    }
+
+    #[test]
     fn monotonic_gate_views_and_freshness() -> anyhow::Result<()> {
         let runtime = Runtime::new(Arc::new(AtomicBool::new(false)))?;
         let now = Instant::now();

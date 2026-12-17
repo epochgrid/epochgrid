@@ -1,0 +1,67 @@
+{
+  "waiting": {
+    "version": 1,
+    "role": "authority",
+    "readiness": "not_ready",
+    "reasons": ["worker_absent"],
+    "instance": "00112233445566778899aabbccddeeff",
+    "uptime_ms": 100,
+    "observations": {
+      "audit": null,
+      "reconciled": true,
+      "worker_live": false,
+      "worker_lease_age_ms": null,
+      "worker_lease_limit_ms": 5000,
+      "auth_requests": {"received":0,"accepted":0,"denied":0,"rate_limited":0,"malformed":0,"timeout":0},
+      "control_requests": {"received":0,"accepted":0,"denied":0,"rate_limited":0,"malformed":0,"timeout":0},
+      "ipc_disconnects": 0,
+      "reconciliation_success": 0,
+      "reconciliation_failure": 0,
+      "reconciliation_age_ms": null,
+      "control_queue_used": 0,
+      "control_queue_limit": 1,
+      "auth_connection": null,
+      "control_connection": null,
+      "permission_denied_observed": false,
+      "capacity": {"availability":"unavailable","age_ms":null,"usage":null,"collection_ms":null}
+    },
+    "coverage": {"broker_resources":false,"worker_network":false,"keyring":false,"physical_capacity":false,"audit_trail":false}
+  },
+  "ready": {
+    "version": 1,
+    "role": "control",
+    "readiness": "ready",
+    "reasons": [],
+    "instance": "00112233445566778899aabbccddeeff",
+    "uptime_ms": 350,
+    "observations": {
+      "audit": {"events":3,"bytes":512,"admission_capacity":true,"known_coverage_gaps":false,"unresolved_effects":0,"observation_loss":0,"age_ms":250},
+      "reconciled": true,
+      "worker_live": true,
+      "worker_lease_age_ms": 250,
+      "worker_lease_limit_ms": 5000,
+      "auth_requests": {"received":1,"accepted":1,"denied":0,"rate_limited":0,"malformed":0,"timeout":0},
+      "control_requests": {"received":0,"accepted":0,"denied":0,"rate_limited":0,"malformed":0,"timeout":0},
+      "ipc_disconnects": 0,
+      "reconciliation_success": 0,
+      "reconciliation_failure": 0,
+      "reconciliation_age_ms": null,
+      "control_queue_used": 0,
+      "control_queue_limit": 1,
+      "auth_connection": null,
+      "control_connection": null,
+      "permission_denied_observed": false
+    },
+    "coverage": {"broker_resources":false,"worker_network":false,"keyring":false,"physical_capacity":false,"audit_trail":false}
+  },
+  "unknown": {
+    "version": 1,
+    "role": "control",
+    "readiness": "unknown",
+    "reasons": ["authority_unavailable"],
+    "instance": null,
+    "uptime_ms": null,
+    "observations": null,
+    "coverage": {"broker_resources":false,"worker_network":false,"keyring":false,"physical_capacity":false,"audit_trail":false}
+  }
+}

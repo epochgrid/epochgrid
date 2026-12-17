@@ -70,6 +70,13 @@
       "format": "offline validation v1 operator-JWT R3",
       "expected": "Operator signing pending with local.auth_config reporting operator_setup_incomplete",
       "sha256": "cb7eebdae8e5c6848c4c7beea24cc3a535b9978cbbb28726c944d92a4edcb5f7"
+    },
+    {
+      "path": "crates/epochgrid-service/src/status-v1.json",
+      "source": "5215927a849a2ccc1f0ee91a829a1e2605bda710",
+      "format": "status v1 (synthetic)",
+      "expected": "Match authority waiting, control ready and control unavailable JSON and exit codes 1, 0 and 2",
+      "sha256": "ec01e7b1dc7accf7078940e11afaa81a916123f7d66001c74b51538483b4fa8d"
     }
   ]
 }

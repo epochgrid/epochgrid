@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Bounded real-PTY chat over Auth Callout, without static device users."""
 from binaries import binary
+from contextlib import contextmanager, ExitStack
 import importlib.util
+import os
+import sys
 import json
 from pathlib import Path
 import socket
@@ -89,11 +92,37 @@ def wait(predicate, label, timeout=25):
         print('EpochGrid dynamic TUI: ' + json.dumps(record), flush=True)
 
 
-def check_history(root, messages):
+@contextmanager
+def client_session(user):
+    """Keep one supervised disposable bus per client across enrollment and restart."""
+    helper = Path(__file__).with_name('with-test-keyring.sh')
+    handshake = """
+import json, os, sys
+keys = ('DBUS_SESSION_BUS_ADDRESS', 'GNOME_KEYRING_CONTROL', 'XDG_RUNTIME_DIR',
+        'XDG_CONFIG_HOME', 'XDG_DATA_HOME')
+print(json.dumps({key: os.environ[key] for key in keys}), flush=True)
+sys.stdin.read()
+"""
+    with subprocess.Popen([helper, sys.executable, '-c', handshake], stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, text=True) as process:
+        try:
+            if not select.select([process.stdout], [], [], 25)[0]:
+                raise TimeoutError(f'{user} keyring startup')
+            line = process.stdout.readline()
+            if not line:
+                raise RuntimeError(f'{user} keyring unavailable')
+            yield {**os.environ, **json.loads(line)}
+        finally:
+            process.stdin.close()
+            if process.wait(timeout=15):
+                raise RuntimeError(f'{user} keyring supervision failed')
+
+
+def check_history(root, messages, sessions):
     # Both clients are stopped. A late duplicate must still fail this check.
     for user in ('alice', 'bob'):
         counts = [tui.query(root, user, 'SELECT COUNT(*) FROM transcript WHERE plaintext=?',
-                            (message.encode(),)) for message in messages]
+                            (message.encode(),), env=sessions[user]) for message in messages]
         print('EpochGrid final history: ' + json.dumps(dict(client=user, counts=counts)), flush=True)
         if counts != [1] * len(messages):
             raise AssertionError('expected one copy per message')
@@ -102,7 +131,11 @@ def check_history(root, messages):
 def run(disconnect_before_join=False):
     processes = []
     proxy = None
-    with tempfile.TemporaryDirectory(prefix='epochgrid-dynamic-tui-') as directory:
+    with tempfile.TemporaryDirectory(prefix='epochgrid-dynamic-tui-') as directory, ExitStack() as stack:
+        sessions = {user: stack.enter_context(client_session(user)) for user in ('alice', 'bob')}
+        buses = {session['DBUS_SESSION_BUS_ADDRESS'] for session in sessions.values()}
+        if len(buses) != 2 or os.environ.get('DBUS_SESSION_BUS_ADDRESS') in buses:
+            raise RuntimeError('expected independent client and service keyrings')
         root = Path(directory)
         backend = root / 'backend'
         def service(*args, **kwargs):
@@ -142,15 +175,15 @@ def run(disconnect_before_join=False):
                 token = service('user-invite', '--handle', name).stdout.strip()
                 users[name] = token.decode().split('.')[1]
                 subprocess.run([tui.BINARY, '--home', str(root / name), '--server', url, 'identity', 'enroll'],
-                               input=token, capture_output=True, check=True, timeout=10)
-            alice = tui.Client(root, 'alice', url)
+                               input=token, env=sessions[name], capture_output=True, check=True, timeout=10)
+            alice = tui.Client(root, 'alice', url, env=sessions['alice'])
             if disconnect_before_join:
                 proxy = ClientProxy(port)
             bob_url = f'nats://127.0.0.1:{proxy.server_address[1]}' if proxy else url
-            bob = tui.Client(root, 'bob', bob_url)
+            bob = tui.Client(root, 'bob', bob_url, env=sessions['bob'])
             wait(lambda: all('Online' in c.screen.text for c in (alice, bob)), 'dynamic TUI online')
             alice.type('/create engineering\r')
-            wait(lambda: tui.query(root, 'alice', 'SELECT COUNT(*) FROM groups') == 1, 'create channel')
+            wait(lambda: tui.query(root, 'alice', 'SELECT COUNT(*) FROM groups', env=sessions['alice']) == 1, 'create channel')
             alice.type(f'/invite {users["bob"]} laptop\r')
             wait(lambda: 'Invitation delivered' in alice.screen.text, 'dynamic invitation')
             if disconnect_before_join:
@@ -161,32 +194,32 @@ def run(disconnect_before_join=False):
                 wait(lambda: 'Waiting for connection to join channel' in bob.screen.text,
                          'offline join retained')
                 proxy.online.set()
-            wait(lambda: tui.query(root, 'bob', 'SELECT COUNT(*) FROM groups') == 1
+            wait(lambda: tui.query(root, 'bob', 'SELECT COUNT(*) FROM groups', env=sessions['bob']) == 1
                      and 'Channel joined' in bob.screen.text
                      and '> #engineering' in bob.screen.text, 'dynamic join')
             if disconnect_before_join:
                 bob.close()
-                bob = tui.Client(root, 'bob', bob_url)
+                bob = tui.Client(root, 'bob', bob_url, env=sessions['bob'])
                 wait(lambda: 'Online' in bob.screen.text and '> #engineering' in bob.screen.text,
                          'joined channel survives restart')
-                assert tui.query(root, 'bob', 'SELECT COUNT(*) FROM groups') == 1
+                assert tui.query(root, 'bob', 'SELECT COUNT(*) FROM groups', env=sessions['bob']) == 1
                 tui.finish(root, [alice, bob], processes, [])
                 print('EpochGrid single offline join, reconnect and joined-channel restart passed')
                 return
             secrets = ['DYNAMIC_TUI_ALICE_91F3', 'DYNAMIC_TUI_BOB_28A4', 'DYNAMIC_TUI_OFFLINE_45B1']
             alice.type(secrets[0] + '\r')
-            wait(lambda: tui.has(root, 'bob', secrets[0]) and secrets[0] in bob.screen.text, 'Alice to Bob')
+            wait(lambda: tui.has(root, 'bob', secrets[0], env=sessions['bob']) and secrets[0] in bob.screen.text, 'Alice to Bob')
             bob.type(secrets[1] + '\r')
-            wait(lambda: tui.has(root, 'alice', secrets[1]) and secrets[1] in alice.screen.text, 'Bob to Alice')
+            wait(lambda: tui.has(root, 'alice', secrets[1], env=sessions['alice']) and secrets[1] in alice.screen.text, 'Bob to Alice')
             bob.close()
             alice.type(secrets[2] + '\r')
-            wait(lambda: tui.query(root, 'alice', 'SELECT COUNT(*) FROM transcript WHERE plaintext=? AND stream_sequence IS NOT NULL', (secrets[2].encode(),)) == 1, 'offline message persisted')
-            bob = tui.Client(root, 'bob', url)
-            wait(lambda: all(tui.has(root, 'bob', message) for message in secrets)
+            wait(lambda: tui.query(root, 'alice', 'SELECT COUNT(*) FROM transcript WHERE plaintext=? AND stream_sequence IS NOT NULL', (secrets[2].encode(),), env=sessions['alice']) == 1, 'offline message persisted')
+            bob = tui.Client(root, 'bob', url, env=sessions['bob'])
+            wait(lambda: all(tui.has(root, 'bob', message, env=sessions['bob']) for message in secrets)
                      and secrets[2] in bob.screen.text, 'restart and offline catch-up')
             assert (root / 'nats.conf').read_text() == nats_config
             tui.finish(root, [alice, bob], processes, secrets)
-            check_history(root, secrets)
+            check_history(root, secrets, sessions)
             print('EpochGrid dynamic TUI create/invite/join, bidirectional MLS chat, restart/offline history and ciphertext-only storage passed')
         except Exception as error:
             # Logs, subprocess arguments and PTY output may contain private test data.

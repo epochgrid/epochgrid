@@ -1,5 +1,14 @@
 # Working handoff
 
+## M36 resumed after PR #42
+
+[PR #42](https://github.com/epochgrid/epochgrid/pull/42) merged at `26e2f43`.
+[CI passed](https://github.com/epochgrid/epochgrid/actions/runs/49959827324).
+The maintainer resumed M36 after that merge. The compatibility gate now
+covers [status v1](docs/compatibility.md#status-report-v1). Remaining work
+includes online reports, signed records, application fixtures and upgrade
+evidence. M35 is still open. No new cold sample or release was dispatched.
+
 ## 2026-12-16 — M35 reliability resumed
 
 M35 takes priority over the earlier M36 instruction below. See the

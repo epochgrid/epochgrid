@@ -39,12 +39,15 @@ class DynamicTests(unittest.TestCase):
         for last in (0, 1, 2):
             with self.subTest(last=last), patch.object(dynamic.tui, 'query',
                     side_effect=[1, 1, 1, last]) as query, redirect_stdout(io.StringIO()) as output:
+                sessions = {'alice': {}, 'bob': {}}
                 if last == 1:
-                    dynamic.check_history(None, ['first', 'second'])
+                    dynamic.check_history(None, ['first', 'second'], sessions)
                 else:
                     with self.assertRaises(AssertionError):
-                        dynamic.check_history(None, ['first', 'second'])
+                        dynamic.check_history(None, ['first', 'second'], sessions)
                 self.assertEqual([c.args[1] for c in query.call_args_list], ['alice', 'alice', 'bob', 'bob'])
+                for call in query.call_args_list:
+                    self.assertIs(call.kwargs['env'], sessions[call.args[1]])
                 self.assertNotIn('second', output.getvalue())
 
 
