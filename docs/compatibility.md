@@ -146,7 +146,28 @@ the disposable host keyring. A separate offline Ubuntu helper supplied a working
 session through its bus socket. Direct host-session integration remains unverified.
 
 The CI harness checks the inventory. Native unit and keyring phases and the
-bundle and image smoke phases include the corresponding regressions. Hosted
-execution is pending. No old home was opened by a newer binary. These checks
+bundle and image smoke phases include the corresponding regressions. [PR #42 CI](https://github.com/epochgrid/epochgrid/actions/runs/49959827324)
+passed the native, bundle and image checks before merge at `26e2f43`.
+This PR run does not count toward the M35 cold sample. No old home was opened by a newer binary. These checks
 do not establish an upgrade path, externally signed operator-JWT operation,
 online readiness, mixed-version interoperability or split-role compatibility.
+
+
+## Status report v1
+
+The [three synthetic snapshots](../crates/epochgrid-service/src/status-v1.json)
+follow the engineering.2 diagnostic structures at `5215927`. They were written
+from the source contract. They are not live output captured from a deployment.
+The focused compatibility gate compares the current service's JSON against
+these fixtures and reads them back through the versioned report parser.
+A fixed instance ID and relative clock keep the observations repeatable.
+
+| Situation | Role | Readiness | Exit |
+| --- | --- | --- | --- |
+| Reconciliation complete, awaiting worker | Authority | `not_ready` | 1 |
+| Live worker, fresh audit sample | Control | `ready` | 0 |
+| Authority unavailable | Control | `unknown` | 2 |
+
+Control snapshots omit authority capacity. The unknown result has no live
+observations. See [operational diagnostics](operator/diagnostics.md) for
+the limits of readiness and the separate online validation procedure.

@@ -16,6 +16,8 @@ compatibility_checks() {
     python3 scripts/dev/run-bounded.py 600 cargo test --locked -p epochgrid-core --lib \
       "$case_name" -- --exact | require_one_test_result
   done
+  python3 scripts/dev/run-bounded.py 600 cargo test --locked -p epochgrid-service --bin epochgrid-service \
+    diagnostics::tests::status_v1_reference_views -- --exact | require_one_test_result
   python3 scripts/dev/run-bounded.py 90 scripts/dev/with-test-keyring.sh \
     python3 scripts/dev/check-compatibility.py --live
 }
