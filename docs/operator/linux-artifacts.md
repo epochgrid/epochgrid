@@ -7,8 +7,9 @@ to milestone 33 and release publication/signatures/attestations to milestone 34.
 The [runtime image implementation](containers.md) now consumes these verified
 bundles for local and CI image qualification. Hosted PR CI and the
 [private registry round trip](../archive/milestone-33-ghcr.json) passed.
-TD-001/002/003 remain open. In particular, the quarantined full dynamic messaging
-suite is not restored by packaging tests.
+For current limitations see [technical debt](../technical-debt.md).
+The [engineering.3 record](../archive/m38-engineering-3.md) identifies
+the published archive and image.
 
 ## Supported runtime
 
@@ -69,7 +70,7 @@ local/dirty designation, lockfile hash, compiler/Cargo versions, target,
 profile/features, OS/libc/system packages and build-definition digest. It records
 size, mode and SHA-256 of every other payload, plus inspected native dependencies.
 The input digest covers Rust/Cargo, scripts/notices, workflow and build configuration;
-it excludes narrative docs. Candidate creation requires a completely clean checkout.
+it includes the first-run walkthrough embedded in CLI tests. Candidate creation requires a completely clean checkout.
 Protocol, storage and audit schema versions remain independent of package version.
 
 `THIRD_PARTY_NOTICES` includes texts from the actual compiled dependency graph
@@ -88,7 +89,10 @@ qualification; check the same revision's entire `validate` gate.
 
 ## Verify, extract and install
 
-Download a candidate archive and its `SHA256SUMS` from the same workflow revision.
+For a published release complete [consumer verification](releases.md#verify-as-a-consumer)
+first. Use the archive and SHA256SUMS in that verified release directory.
+The word `candidate` remains in the filename after promotion. Keep all
+verified files unchanged. For CI-only checks obtain both from the same run.
 Inspect the checksum file to ensure it names only the expected archive, then run
 from their directory:
 

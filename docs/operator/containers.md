@@ -126,7 +126,10 @@ outside the application image.
 [compose.runtime.yaml](compose.runtime.yaml) is a separate production-shaped
 example. Use Docker Compose on a Linux amd64 host with native UID mapping. Set:
 
-- `EPOCHGRID_IMAGE` to a locally qualified config ID or a qualified registry digest.
+- `EPOCHGRID_IMAGE` to the verified image repository and registry manifest digest
+  for a release. Reserve local image IDs for build fixtures. After
+  [consumer verification](releases.md#verify-as-a-consumer), compare the
+  digest against RELEASE.json and the [distribution record](../archive/m38-engineering-3.md).
 - `AUTHORITY_UID`/`AUTHORITY_GID` and `CONTROL_UID`/`CONTROL_GID` to separate
   non-root host accounts. Do not reuse the same UID.
 - `AUTHORITY_HOME` and `CONTROL_HOME` to existing private directories owned by

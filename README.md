@@ -22,7 +22,16 @@ production communications.** See the [security policy](SECURITY.md) and
 [Website](https://epochgrid.org) · [Architecture](docs/architecture.md) ·
 [Documentation](docs/README.md) · [Linux bundles](docs/operator/linux-artifacts.md) · [Runtime image](docs/operator/containers.md) · [Roadmap](docs/milestones.md) · [Contributing](CONTRIBUTING.md)
 
-## Getting started
+## Evaluate the engineering prerelease
+
+For a disposable Ubuntu 24.04 x86-64 evaluation, start with
+[engineering.3](https://github.com/epochgrid/epochgrid/releases/tag/v0.1.0-engineering.3),
+[verify the release](docs/operator/releases.md#verify-as-a-consumer) and
+follow the [first-run walkthrough](docs/operator/first-run.md). Use fresh
+homes. The published bundle and image require no source checkout on the
+application hosts.
+
+## Getting started from source
 
 Host clients and services require Linux and an unlocked Secret Service keyring.
 Install rustup, a C toolchain, make, Perl, Docker Engine with Compose v2, Bash,

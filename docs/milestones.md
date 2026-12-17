@@ -1,6 +1,6 @@
 # Roadmap and deployment status
 
-Status reviewed against `main` at `ad98e41` (PR #44) on 2026-12-17 UTC.
+Status reviewed against `main` at `6cad24b` (PR #48) on 2026-12-17 UTC.
 This is the single current project-status and delivery-plan index. Merged means
 present in main; it does not imply production readiness or a qualified release.
 GHCR is public. On 2026-12-15 the anonymous manifest for the original candidate
@@ -21,11 +21,11 @@ The signed engineering prerelease is available below. No alpha is published.
 | 31 — audit evidence | Merged, PR #26 | [Encrypted authority audit, export and explicit retention](operator/audit.md) |
 | 32 — Linux bundles | Merged, PR #27 | [Verified candidates and extracted-binary qualification](operator/linux-artifacts.md); no release publication |
 | 33 — runtime image | Merged, PR #28; hosted PR CI passed | Verified-bundle image, separate-role boundary and full image matrix; [private GHCR round trip passed](archive/milestone-33-ghcr.json) |
-| 34 — release publication and supply chain | [Engineering.2 published](https://github.com/epochgrid/epochgrid/releases/tag/v0.1.0-engineering.2) from `5215927` | [Hosted proof](https://github.com/epochgrid/epochgrid/actions/runs/49672204618) covers immutable distribution, provenance, SPDX, scanning and independent download verification. See [release operations](operator/releases.md). |
+| 34 — release publication and supply chain | [Engineering.3 published](https://github.com/epochgrid/epochgrid/releases/tag/v0.1.0-engineering.3) from `6cad24b` | [Hosted proof](https://github.com/epochgrid/epochgrid/actions/runs/50143721166) covers immutable distribution, provenance, SPDX, scanning and independent download verification. See [release operations](operator/releases.md). |
 | 35 — adversarial qualification | [V2 sample passed 5/5](adversarial-qualification.md#v2-qualification-result) | Frozen revision only. Includes both authorization modes, both replica counts and the final artifact gates. Preserve TD-003 limitations. |
 | 36 — protocol/configuration freeze | [Frozen](compatibility.md#m36-freeze-record) | Fresh installations and unchanged restarts only. Require deployment preflight. |
 | 37 — first-run experience | [Walkthrough](operator/first-run.md) and [worksheet](milestone-37-plan.md#review-worksheet) in review, independent acceptance pending | Repeatable setup and actionable recovery without bypassing security prerequisites |
-| 38 — operator documentation set | [Plan proposed](milestone-38-plan.md) | Validate the supported install, operate, upgrade, backup/recovery and removal procedures end to end |
+| 38 — operator documentation set | [In progress](milestone-38-plan.md), [R1 restart rehearsed](archive/m38-engineering-3.md) | Validate the supported install, operate, upgrade, backup/recovery and removal procedures end to end |
 
 Milestone 33 merged in [PR #28](https://github.com/epochgrid/epochgrid/pull/28)
 as `57d2739`. [Hosted CI run #90](https://github.com/epochgrid/epochgrid/actions/runs/42326075288)

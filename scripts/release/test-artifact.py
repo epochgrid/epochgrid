@@ -3,6 +3,7 @@
 import argparse
 import copy
 import gzip
+import hashlib
 import importlib.util
 import io
 import json
@@ -15,6 +16,38 @@ from unittest.mock import patch
 spec = importlib.util.spec_from_file_location('artifact', Path(__file__).with_name('artifact.py'))
 a = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(a)
+
+
+class InstallTests(unittest.TestCase):
+    def test_extracted_files_must_match_authenticated_inventory(self):
+        spec = importlib.util.spec_from_file_location(
+            'install', Path(__file__).parents[1] / 'dev/rehearse-install.py')
+        install = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(install)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'bin').mkdir()
+            hashes = {}
+            for name in ('epochgrid', 'epochgrid-service'):
+                (root / 'bin' / name).write_bytes(name.encode())
+                hashes[name] = hashlib.sha256(name.encode()).hexdigest()
+            build = dict(commit='a' * 40, version='0.1.0-rc.1', local=False, dirty=False,
+                         files={'bin/' + key: dict(sha256=value) for key, value in hashes.items()})
+            metadata = root / 'BUILD.json'
+            metadata.write_text(json.dumps(build))
+            release = dict(identity=dict(repository='epochgrid/epochgrid', commit=build['commit'],
+                                         version=build['version']),
+                           build=dict(binary_sha256=hashes, manifest_sha256=a.digest(metadata)))
+            self.assertEqual(install.check_bundle(root, release, build['commit']), build['version'])
+            with self.assertRaisesRegex(ValueError, 'revision'):
+                install.check_bundle(root, release, 'b' * 40)
+            (root / 'bin/epochgrid').write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'inventory'):
+                install.check_bundle(root, release, build['commit'])
+            build['files']['bin/epochgrid']['sha256'] = a.digest(root / 'bin/epochgrid')
+            metadata.write_text(json.dumps(build))
+            with self.assertRaisesRegex(ValueError, 'BUILD.json'):
+                install.check_bundle(root, release, build['commit'])
 
 
 class ArtifactTests(unittest.TestCase):

@@ -37,24 +37,46 @@ echo "First-run help checks passed without creating application state under HOME
 '''
 
 
+def check_bundle(root, release, commit):
+    """The caller has independently authenticated RELEASE.json before extraction."""
+    identity = release['identity']
+    if identity['repository'] != 'epochgrid/epochgrid' or identity['commit'] != commit:
+        raise ValueError('release differs from selected revision')
+    metadata = (root / 'BUILD.json').read_bytes()
+    if hashlib.sha256(metadata).hexdigest() != release['build']['manifest_sha256']:
+        raise ValueError('BUILD.json differs from the verified release')
+    build = json.loads(metadata)
+    if (build['commit'] != commit or build['version'] != identity['version']
+            or build['local'] or build['dirty']):
+        raise ValueError('expected a clean release bundle at the selected revision')
+    for name in ('epochgrid', 'epochgrid-service'):
+        path = root / 'bin' / name
+        if (root / 'bin').is_symlink() or path.is_symlink() or not path.is_file():
+            raise ValueError(f'expected regular bin/{name} in the extracted bundle')
+        with path.open('rb') as binary:
+            digest = hashlib.file_digest(binary, 'sha256').hexdigest()
+        if not (digest == build['files']['bin/' + name]['sha256']
+                == release['build']['binary_sha256'][name]):
+            raise ValueError(f'bin/{name} differs from the verified inventory')
+    return build['version']
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('bundle', type=Path, help='verified directory containing BUILD.json and bin/')
     parser.add_argument('--commit', required=True, help='independently expected full release revision')
+    parser.add_argument('--release', type=Path, required=True, help='independently verified RELEASE.json')
     args = parser.parse_args()
     root = args.bundle.resolve(strict=True)
-    build = json.loads((root / 'BUILD.json').read_text())
-    if build['commit'] != args.commit or build['local'] or build['dirty']:
-        parser.error('expected a clean release bundle at the selected revision')
-    for name in ('bin/epochgrid', 'bin/epochgrid-service'):
-        with (root / name).open('rb') as binary:
-            if hashlib.file_digest(binary, 'sha256').hexdigest() != build['files'][name]['sha256']:
-                parser.error(f'{name} differs from the verified inventory')
+    try:
+        version = check_bundle(root, json.loads(args.release.read_bytes()), args.commit)
+    except (OSError, KeyError, ValueError, TypeError) as error:
+        parser.error(str(error))
     subprocess.run([
         'docker', 'run', '--rm', '--pull=never', '--network=none', '--read-only',
         '--user=1000:1000', '--tmpfs=/tmp:exec,size=128m', '--platform=linux/amd64',
         '--mount', f'type=bind,src={root / "bin"},dst=/verified bundle,readonly',
-        BASE, '/bin/sh', '-ec', INSTALL, 'install', build['version'],
+        BASE, '/bin/sh', '-ec', INSTALL, 'install', version,
     ], check=True, timeout=90)
 
 
