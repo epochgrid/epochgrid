@@ -28,7 +28,8 @@ pre-release software; see [security](../SECURITY.md).
    and [audit](operator/audit.md): inspect, troubleshoot, export and upgrade without
    recreating credentials or silently repairing operator infrastructure.
 6. Review [backup ownership](operator/backup.md) and record the
-   [installation rehearsal](operator/installation-rehearsal.md).
+   [installation rehearsal](operator/installation-rehearsal.md). Plan
+   [retirement](operator/retirement.md) before removing resources.
 
 The [runtime-container guide](operator/containers.md)
 and [Compose example](operator/compose.runtime.yaml)

@@ -24,6 +24,34 @@ errors use ordinary stderr. The total socket deadline is five seconds, with no
 retry, a 256-byte request limit and 16 KiB response limit. A busy status listener
 can make observations unavailable while the control path remains healthy.
 
+## Broker outage while roles still answer
+
+A local status exit of zero can coexist with failed online checks. The
+admission gate can still report reconciled state and a live IPC worker
+while the broker is unreachable. In a disposable rehearsal stop new sends
+and retain a known acknowledged message before interrupting service.
+
+1. Capture both role statuses, the authority connection observations and
+   [online validation](first-run.md#start-control-and-verify-both-roles).
+   If both `online.endpoints.0.auth` and `online.endpoints.0.control` fail,
+   investigate their shared endpoint, DNS, trust and broker availability.
+   Check every advertised endpoint. These IDs alone cannot identify the cause.
+2. Ask the broker operator to restore the original account, persistent
+   stores and service under the agreed outage procedure. Do not recreate
+   empty streams or reset a home. For R3 check the actual leaders, quorum
+   and catch-up of each resource. Pause on uncertain storage continuity.
+3. Require successful online validation and confirm the authority reports
+   both `auth_connection` and `control_connection` as `connected`. If the
+   original roles are still healthy enough for planned maintenance, follow
+   [ordered restart](routine-restart.md) before accepting traffic. If a
+   process already exited, record its exit and inspect the supervisor before
+   starting a single replacement in authority-first order. Investigate
+   nonzero exits and missed deadlines. Avoid restart loops.
+4. Test real client delivery. Verify previously acknowledged history,
+   compare fingerprints, send a new numbered pair to an offline recipient,
+   reopen twice, and confirm order and a single copy of each message. Send
+   a reply. A green validation report alone does not prove client delivery.
+
 ## Report version 1
 
 The envelope has `version`, `role`, `readiness`, `reasons`, `instance`, `uptime_ms`,

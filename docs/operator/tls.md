@@ -77,6 +77,45 @@ then remove the old CA and restart the EpochGrid processes again. Existing
 connections do not hot-reload trust files. Restart does not recreate MLS groups.
 TLS session settings do not enable early application data (0-RTT).
 
+### Planned CA change
+
+Use this sequence for a planned change while the current root remains
+trusted. For suspected key compromise, stop and involve the PKI owner.
+Do not extend trust in a suspect CA to preserve availability.
+
+1. Record the exact deployment inventory, broker nodes, client-facing names,
+   TLS-first settings, current root fingerprints and certificate expiry.
+   Obtain the new trust anchor independently from the PKI owner. Keep the
+   old configuration available until the change is accepted. Only the
+   broker operator handles server keys.
+2. Stage separate old-only, overlap and new-only trust files. The overlap
+   file contains both verified CA chains in PEM format. Check readability
+   under each actual UID. Set `EPOCHGRID_TLS_CA_PATH` to the overlap file
+   on each native host, or set `EPOCHGRID_CA_FILE` to its host path for
+   Compose. Recreate containers after a bind source changes. A single-file
+   mount can retain an old inode after an atomic file replacement.
+3. Perform the [ordered restart](routine-restart.md) and reopen clients
+   against the original server certificate. Confirm both role statuses,
+   both online reports and a new client connection. If any fail, leave
+   the original server certificate in place and restore the previous
+   verified client settings.
+4. Have the operator install the new leaf and chain. Test a fresh connection
+   with new-only trust before retiring the old root. Check each advertised
+   endpoint using the correct SAN. With independent roots and no alternate
+   valid chain, a disposable old-only client must fail. A previously
+   established connection cannot demonstrate which CA is now required.
+5. Repeat validation with overlap trust, switch to new-only trust, recreate
+   roles and clients, and repeat the ordered restart checks. Retain the
+   original identities and verify a new send and the previously accepted
+   history. Record each endpoint's result and the trust phase without
+   recording private material.
+
+For R3 coordinate route trust separately with the broker operator. Confirm
+quorum and replica catch-up between node changes. Test all three endpoints
+with repeated `--endpoint` options. For operator-JWT keep the resolver,
+account delegations and service JWT unchanged during a TLS-only change.
+A client TLS check cannot establish inter-server trust or resolver health.
+
 async-nats 0.50.0 re-exports rustls and accepts a custom ClientConfig. Its connector
 uses the endpoint host for verification and honors required TLS on reconnect.
 The pinned version also attempts native root loading even with a custom config;

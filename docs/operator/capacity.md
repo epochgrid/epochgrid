@@ -140,6 +140,14 @@ usage validation; previous artifact directories remain intact. Changed files in 
 existing output bundle are refused. Never lower limits below existing usage or
 bypass a failed validation by removing encrypted state.
 
+For a failed user invitation compare authority status
+`observations.capacity.usage.users` used and limit. At the limit, check that
+issuance failed without returning a token. Resolve uncertain issuance before
+retrying. For an approved increase stop control then authority, change only
+`retained_users` in a policy copy and follow the replacement procedure above.
+Check the new limit and existing history after restart before retrying once.
+Keep any new invitation private.
+
 Worker validation reports its own credential/binding and authenticated authority
 status. Authority validation owns registry and broker capacity checks. Root account,
 server and filesystem provisioning remain explicit operator checks.

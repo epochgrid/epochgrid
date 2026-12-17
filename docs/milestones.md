@@ -25,7 +25,7 @@ The signed engineering prerelease is available below. No alpha is published.
 | 35 — adversarial qualification | [V2 sample passed 5/5](adversarial-qualification.md#v2-qualification-result) | Frozen revision only. Includes both authorization modes, both replica counts and the final artifact gates. Preserve TD-003 limitations. |
 | 36 — protocol/configuration freeze | [Frozen](compatibility.md#m36-freeze-record) | Fresh installations and unchanged restarts only. Require deployment preflight. |
 | 37 — first-run experience | [Walkthrough](operator/first-run.md) and [worksheet](milestone-37-plan.md#review-worksheet) in review, independent acceptance pending | Repeatable setup and actionable recovery without bypassing security prerequisites |
-| 38 — operator documentation set | [In progress](milestone-38-plan.md), [R1 restart rehearsed](archive/m38-engineering-3.md) | Validate the supported install, operate, upgrade, backup/recovery and removal procedures end to end |
+| 38 — operator documentation set | [In progress](milestone-38-plan.md), [R1 exercises rehearsed](archive/m38-operator-exercises.md) | Validate the supported install, operate, upgrade, backup/recovery and removal procedures end to end |
 
 Milestone 33 merged in [PR #28](https://github.com/epochgrid/epochgrid/pull/28)
 as `57d2739`. [Hosted CI run #90](https://github.com/epochgrid/epochgrid/actions/runs/42326075288)
