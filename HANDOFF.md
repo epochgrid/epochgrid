@@ -1,5 +1,15 @@
 # Working handoff
 
+## 2026-12-16 — stay on M36
+
+Keep M35 adversarial qualification deferred. Use `./scripts/dev/verify.sh compatibility`
+for the ordinary M36 subset. The [comparison record](docs/compatibility.md#engineering2-offline-deployment-comparison)
+covers engineering.2 bundle and image plus the local service, configuration and pre-signing
+operator-JWT mode at R1/R3. No hosted results or upgrade claims. Continue M36 before onboarding work.
+The next gaps are signed operator-JWT operation, status and online report
+references, signed record and application compatibility, and the reviewed
+upgrade matrix. The freeze still depends on M35 and final hosted acceptance.
+
 ## 2026-12-15 — minimal install and capacity compatibility
 
 The [stock Ubuntu check](docs/operator/installation-rehearsal.md#repeat-the-minimal-ubuntu-install)

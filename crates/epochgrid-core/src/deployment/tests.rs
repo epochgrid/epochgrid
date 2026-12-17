@@ -341,3 +341,31 @@ fn historical_capacity_preserves_v1_files_and_matches_v2_resources() -> Result<(
     }
     Ok(())
 }
+
+#[test]
+fn engineering_2_public_deployment_documents() -> Result<()> {
+    for (replicas, fixture) in [
+        (
+            1,
+            include_str!("../../../../scripts/ci/compatibility/deployment-engineering-2-r1.json"),
+        ),
+        (
+            3,
+            include_str!("../../../../scripts/ci/compatibility/deployment-engineering-2-r3.json"),
+        ),
+    ] {
+        let expected: BTreeMap<String, Value> = serde_json::from_str(fixture)?;
+        let manifest: DeploymentManifest = serde_json::from_value(expected[MANIFEST_FILE].clone())?;
+        assert_eq!(manifest.replicas(), replicas);
+        let actual = manifest.artifacts()?;
+        assert_eq!(actual.len(), expected.len());
+        for (name, document) in actual {
+            assert_eq!(
+                serde_json::from_str::<Value>(&document)?,
+                expected[&name],
+                "{name}"
+            );
+        }
+    }
+    Ok(())
+}

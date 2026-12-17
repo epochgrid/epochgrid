@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "fixtures": [
+    {
+      "path": "crates/epochgrid-core/src/wire/v1-reference.json",
+      "source": "8e41a291a219f597b26dab096414e6cf5af01253",
+      "format": "wire v1",
+      "expected": "24 synthetic vectors round-trip byte for byte",
+      "sha256": "fc000804e04cc23d60d6479b536a2327aedb7a3876a45e26e7ae00dd1f9f06d0"
+    },
+    {
+      "path": "crates/epochgrid-service/src/roles/ipc-v1.json",
+      "source": "8e41a291a219f597b26dab096414e6cf5af01253",
+      "format": "local IPC v1",
+      "expected": "8 operations round-trip with JSON equality",
+      "sha256": "dc15fd25659824d6f74b03e5252c204f0b06a91f80052ea8c57b14c2a6e0aa68"
+    },
+    {
+      "path": "crates/epochgrid-core/src/deployment/engineering-2-capacity.json",
+      "source": "5215927a849a2ccc1f0ee91a829a1e2605bda710",
+      "format": "capacity v1",
+      "expected": "Explicit capacity bounds legacy R1 and R3 without rewriting the manifest",
+      "sha256": "58c09dbed811a755773cea9ff2efd5fc6b6cc60a5daacb39176663018619befb"
+    },
+    {
+      "path": "scripts/ci/compatibility/deployment-engineering-2-r1.json",
+      "source": "5215927a849a2ccc1f0ee91a829a1e2605bda710",
+      "format": "deployment v2 R1",
+      "expected": "Reproduce all seven public JSON documents semantically",
+      "sha256": "7c9b69a0ca599540c68f918ea84ffaf00f4c958e3104aa16e9d7af3c9024267d"
+    },
+    {
+      "path": "scripts/ci/compatibility/validation-engineering-2-r1.json",
+      "source": "5215927a849a2ccc1f0ee91a829a1e2605bda710",
+      "format": "offline validation v1 R1",
+      "expected": "Successful validation with network and operator coverage unchecked",
+      "sha256": "b528ff06f68d4de71a0f4b3d4dcc2f004ebdddee1ae1205b9cffbf5e4c89ce09"
+    },
+    {
+      "path": "scripts/ci/compatibility/deployment-engineering-2-r3.json",
+      "source": "5215927a849a2ccc1f0ee91a829a1e2605bda710",
+      "format": "deployment v2 R3",
+      "expected": "Reproduce all seven public JSON documents semantically",
+      "sha256": "f649dba25cfa2dcebbad3aa203c9219c637d9e60b6931bcd11a68cfa9594967e"
+    },
+    {
+      "path": "scripts/ci/compatibility/validation-engineering-2-r3.json",
+      "source": "5215927a849a2ccc1f0ee91a829a1e2605bda710",
+      "format": "offline validation v1 R3",
+      "expected": "Successful validation with network and operator coverage unchecked",
+      "sha256": "5eb8d2601d2df0c3b252e3cf700c6167020cfb9cae6ff10e4555ec4a2bc17ce3"
+    },
+    {
+      "path": "scripts/ci/compatibility/delegation-engineering-2.json",
+      "source": "5215927a849a2ccc1f0ee91a829a1e2605bda710",
+      "format": "operator delegation v1",
+      "expected": "Compare public account bindings and service settings after substituting fresh public keys",
+      "sha256": "f837db5f0c7e57f7a528e8745ef6a1b47de4254bad55af408e58337bc2b0a6bc"
+    },
+    {
+      "path": "scripts/ci/compatibility/pending-engineering-2-r1.json",
+      "source": "5215927a849a2ccc1f0ee91a829a1e2605bda710",
+      "format": "offline validation v1 operator-JWT R1",
+      "expected": "Operator signing pending with local.auth_config reporting operator_setup_incomplete",
+      "sha256": "9c3e44ce6823f0d089ef83aa7caa73da745e0a2ec5ceffedba71e4e19e2b349a"
+    },
+    {
+      "path": "scripts/ci/compatibility/pending-engineering-2-r3.json",
+      "source": "5215927a849a2ccc1f0ee91a829a1e2605bda710",
+      "format": "offline validation v1 operator-JWT R3",
+      "expected": "Operator signing pending with local.auth_config reporting operator_setup_incomplete",
+      "sha256": "cb7eebdae8e5c6848c4c7beea24cc3a535b9978cbbb28726c944d92a4edcb5f7"
+    }
+  ]
+}

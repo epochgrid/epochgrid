@@ -38,6 +38,8 @@ def source_digest():
     # Includes uncommitted local edits; excludes runtime state and generated files.
     paths = sorted({*ROOT.glob('Cargo.*'), *ROOT.glob('rust-toolchain.toml'),
                     ROOT / 'docs/operator/first-run.md',
+                    ROOT / 'scripts/ci/compatibility.json',
+                    *ROOT.glob('scripts/ci/compatibility/*.json'),
                     *(p for p in ROOT.glob('vendor/**/*') if p.is_file()),
                     *ROOT.glob('crates/**/Cargo.toml'), *ROOT.glob('crates/**/*.rs'),
                     *ROOT.glob('crates/**/src/**/*.json')})
@@ -196,6 +198,7 @@ def run(phase, case=None):
             env = {'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/nonexistent/epochgrid-test-bus'} if unavailable else {}
             bounded(30 if unavailable else 120, [str(ROOT / core), name, '--ignored', '--exact'],
                     keyring=not unavailable, EPOCHGRID_CHECK_LABEL=name, **env)
+        bounded(90, ['python3', 'scripts/dev/check-compatibility.py', '--live'], keyring=True)
         bounded(60, ['python3', 'scripts/dev/test-secrets-live.py'], keyring=True)
     else:
         groups = partition(listed(registration, True))

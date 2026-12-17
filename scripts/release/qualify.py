@@ -33,6 +33,7 @@ def inside(args):
         subprocess.run(['python3', 'scripts/dev/run-bounded.py', str(seconds),
                         'scripts/dev/with-test-keyring.sh', *command], env=env, check=True)
     if args.suite == 'smoke':
+        run(90, ['python3', 'scripts/dev/check-compatibility.py', '--live'])
         run(90, ['python3', 'scripts/dev/test-secrets-live.py'])
         run(60, [args.harness, 'artifact_audit_upgrade', '--exact', '--nocapture'])
         for script, options, seconds in [('tui-smoke.py', [], 180),

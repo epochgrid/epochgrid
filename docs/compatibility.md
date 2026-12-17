@@ -87,3 +87,66 @@ each twice, checks the original bytes, compares all five stream budgets
 and reloads v2 artifacts from a separate directory. It also checks a custom
 chat budget. This covers file interpretation only. Broker changes, database
 migration and interoperation with engineering binaries remain unqualified.
+
+## Engineering.2 offline deployment comparison
+
+On 2026-12-16 US Eastern, three service builds initialized separate synthetic
+homes in both authorization modes using the production profile. Each pass in
+the table covers two comparisons per replica count. Configuration mode returned
+exit 0. Operator-JWT mode reached the external signing handoff with exit 1 and
+`local.auth_config` reporting `operator_setup_incomplete` as the sole failed
+check. A match in that mode does not mean that deployment was ready. The R1 and R3 settings describe desired resources. No broker ran during
+these comparisons.
+
+| Input | Identity | R1 | R3 |
+| --- | --- | --- | --- |
+| [Verified bundle](operator/installation-rehearsal.md) | Service SHA-256 `aa736bd0e07be0d865592a1a2c988a536d5fec1ed0719156fd374ac45f600212` | Pass | Pass |
+| Published GHCR image | Registry digest `sha256:2a8f87c8f164f559dce80582be97ab2d2a558bc341523c4079d9ca7040114bb1` | Pass | Pass |
+| Local debug service | SHA-256 `ab18a2cbbd260b49b5b4837494571a29e97dc1219aa622af615561c7ff479731` from `eb1c02a555697955dae0d03e981346c2ec9ea2b8` | Pass | Pass |
+
+The [fixture inventory](../scripts/ci/compatibility.json) records the source,
+format, expected result and checksum of each reference. The new inputs came
+from the extracted engineering.2 service in [release run 49672204618](https://github.com/epochgrid/epochgrid/actions/runs/49672204618).
+Each deployment fixture groups the seven shared JSON files by filename.
+The additional operator delegation fixture uses synthetic public accounts.
+The runner substitutes the new home's public issuer, connection and encryption
+keys into the fixed delegation template and compares the complete document.
+The two connection key references must agree. Reports retain
+the original stdout bytes. Private homes, account-specific NATS configuration
+and credentials are excluded. Keep references fixed when the implementation
+changes. Review changes against the named source before adding new fixtures.
+
+The focused gate verifies inventory hashes, loads the historical data through
+the Rust readers and compares fresh CLI output. JSON object order and report
+check order are immaterial. All check IDs, outcomes and details must match.
+Both coverage checks remain unchecked. Run from the repository root with the
+[disposable keyring prerequisites](secret-storage.md).
+
+```sh
+./scripts/dev/verify.sh compatibility
+```
+
+For an independently [verified release](operator/releases.md#verify-as-a-consumer),
+set `BUNDLE` to the extracted directory and `IMAGE` to the cached GHCR digest
+reference. Set `FIXTURE` to the trusted local Ubuntu qualification image with
+D-Bus and GNOME Keyring. The standalone Docker rehearsal assumes native UID/GID
+1000 and uses an offline helper. The helper used here had image ID
+`sha256:d8b5847183dd4768c04744abdd51eb13f5b311a11e2a9d88eb4abfbc23156e72`.
+
+```sh
+EPOCHGRID_RELEASE_BIN_DIR="$BUNDLE/bin" scripts/dev/with-test-keyring.sh python3 scripts/dev/check-compatibility.py --live
+python3 scripts/dev/check-compatibility.py --image "$IMAGE" --fixture "$FIXTURE"
+```
+
+The initial R1 checker predicted sidecar checks from a pre-validation directory
+listing and failed. Both binaries created WAL and SHM bookkeeping during
+[inspection](operator/validation.md). Comparing the actual report against the
+captured report resolved the discrepancy. The first Docker attempt could not use
+the disposable host keyring. A separate offline Ubuntu helper supplied a working
+session through its bus socket. Direct host-session integration remains unverified.
+
+The CI harness checks the inventory. Native unit and keyring phases and the
+bundle and image smoke phases include the corresponding regressions. Hosted
+execution is pending. No old home was opened by a newer binary. These checks
+do not establish an upgrade path, externally signed operator-JWT operation,
+online readiness, mixed-version interoperability or split-role compatibility.

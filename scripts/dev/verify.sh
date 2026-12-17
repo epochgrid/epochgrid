@@ -6,6 +6,19 @@ keyring() { ./scripts/dev/with-test-keyring.sh "$@"; }
 require_one_test_result() {
   awk '/^test result: ok\. 1 passed;/ {count++} {print} END {exit count != 1}'
 }
+compatibility_checks() {
+  python3 scripts/dev/run-bounded.py 10 python3 scripts/dev/check-compatibility.py
+  local case_name
+  for case_name in deployment::tests::historical_capacity_preserves_v1_files_and_matches_v2_resources \
+      deployment::tests::engineering_2_public_deployment_documents \
+      validation::tests::engineering_2_operator_handoff_reports \
+      validation::tests::engineering_2_offline_reports; do
+    python3 scripts/dev/run-bounded.py 600 cargo test --locked -p epochgrid-core --lib \
+      "$case_name" -- --exact | require_one_test_result
+  done
+  python3 scripts/dev/run-bounded.py 90 scripts/dev/with-test-keyring.sh \
+    python3 scripts/dev/check-compatibility.py --live
+}
 ordinary_delivery_checks() {
   # Keep this opt-in check separate from the complete qualification gate.
   export EPOCHGRID_PROFILE=development
@@ -20,9 +33,7 @@ ordinary_delivery_checks() {
   }
   python3 scripts/dev/run-bounded.py 900 cargo build --locked --workspace --bins
   python3 scripts/dev/run-bounded.py 120 bash scripts/dev/rehearse-recovery.sh
-  python3 scripts/dev/run-bounded.py 600 cargo test --locked -p epochgrid-core --lib \
-    deployment::tests::historical_capacity_preserves_v1_files_and_matches_v2_resources \
-    -- --exact | require_one_test_result
+  compatibility_checks
   local example=first_run_examples::first_run_examples_parse
   local package
   for package in epochgrid-client epochgrid-service; do
@@ -35,6 +46,10 @@ ordinary_delivery_checks() {
 phase() {
   export EPOCHGRID_CHECK_LABEL="$1"
   case "$1" in
+    compatibility)
+      unset EPOCHGRID_IMAGE_BIN_DIR EPOCHGRID_RELEASE_BIN_DIR
+      python3 scripts/dev/run-bounded.py 900 cargo build --locked -p epochgrid-service --bin epochgrid-service
+      compatibility_checks ;;
     ordinary) ordinary_delivery_checks ;;
     fmt) python3 scripts/dev/run-bounded.py 60 cargo fmt --check ;;
     clippy) python3 scripts/dev/run-bounded.py 600 cargo clippy --locked --workspace --all-targets --all-features -- -D warnings ;;
@@ -50,7 +65,8 @@ phase() {
     dynamic-join) NATS_SERVER="$PWD/.dev/nats-image/nats-server" keyring python3 scripts/dev/run-bounded.py 180 python3 scripts/dev/dynamic-tui-smoke.py --disconnect-before-join ;;
     relations-tui) NATS_SERVER="$PWD/.dev/nats-image/nats-server" keyring python3 scripts/dev/run-bounded.py 90 python3 scripts/dev/tui-smoke.py --relationships-only ;;
     participants-tui) NATS_SERVER="$PWD/.dev/nats-image/nats-server" keyring python3 scripts/dev/run-bounded.py 120 python3 scripts/dev/tui-smoke.py --participants-only ;;
-    harness) python3 scripts/dev/run-bounded.py 30 python3 scripts/release/test-artifact.py
+    harness) python3 scripts/dev/run-bounded.py 10 python3 scripts/dev/check-compatibility.py
+             python3 scripts/dev/run-bounded.py 30 python3 scripts/release/test-artifact.py
              python3 scripts/dev/run-bounded.py 10 python3 scripts/release/test-qualification.py
              python3 scripts/dev/run-bounded.py 10 python3 scripts/release/test-image.py
              python3 scripts/dev/run-bounded.py 10 python3 scripts/release/test-image-process.py
