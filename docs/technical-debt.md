@@ -11,10 +11,13 @@ Historical failures remain evidence; they are not erased by later passing reruns
 | ID | Status | Category | Impact |
 |----|--------|----------|--------|
 | TD-001 | Deferred | UI Reliability | Live typing indicators unreliable; disabled by default |
-| TD-002 | In qualification | CI/Authorization | Short-lease checks required again. Cold evidence pending |
-| TD-003 | In progress | CI Reliability | Lock-lifetime defect repaired; daemon crash and cold-run evidence remain open |
+| TD-002 | Hosted sample passed | CI/Authorization | Retain required short-lease checks and prior failures |
+| TD-003 | In progress | CI Reliability | Cold sample passed. Shared-daemon reliability and historical cause remain open |
 
-**Status reviewed** on 2026-12-15 for the alpha remediation branch.
+**Status reviewed** on 2026-12-17 UTC. The [M35 sample](adversarial-qualification.md#v2-qualification-result)
+passed 5/5, including dynamic authorization, join, bidirectional chat, offline
+history and revocation. Earlier pending-sample notes below are historical.
+Short-lease checks remain required. The shared daemon finding remains open.
 TD-003 updated 2026-11-12 for the bounded milestone 35 repair below.
 See the [roadmap](milestones.md) for delivery scope. Evidence dates below identify
 the revisions investigated; historical timings are not current test budgets.

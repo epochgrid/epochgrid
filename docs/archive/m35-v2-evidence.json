@@ -1,0 +1,3847 @@
+{
+ "revision": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+ "phase_columns": [
+  "label",
+  "seconds",
+  "exit_code",
+  "category"
+ ],
+ "runs": [
+  {
+   "url": "https://github.com/epochgrid/epochgrid/actions/runs/49971987888",
+   "createdAt": "2026-12-17T03:59:08Z",
+   "updatedAt": "2026-12-17T04:10:06Z",
+   "number": 116,
+   "conclusion": "success",
+   "attempt": 1,
+   "sample": "native",
+   "jobs": {
+    "build": {
+     "id": 154032254713,
+     "result": "success",
+     "seconds": 245
+    },
+    "byo-nats (operator_jwt_standalone)": {
+     "id": 154034098888,
+     "result": "success",
+     "seconds": 142
+    },
+    "byo-nats (configuration_standalone)": {
+     "id": 154034098947,
+     "result": "success",
+     "seconds": 153
+    },
+    "byo-nats (operator_jwt_cluster)": {
+     "id": 154034098959,
+     "result": "success",
+     "seconds": 162
+    },
+    "tests (nats-2)": {
+     "id": 154034098969,
+     "result": "success",
+     "seconds": 163
+    },
+    "byo-nats (configuration_cluster)": {
+     "id": 154034099004,
+     "result": "success",
+     "seconds": 146
+    },
+    "tests (secrets)": {
+     "id": 154034099046,
+     "result": "success",
+     "seconds": 58
+    },
+    "tests (nats-3)": {
+     "id": 154034099052,
+     "result": "success",
+     "seconds": 145
+    },
+    "tests (nats-0)": {
+     "id": 154034099054,
+     "result": "success",
+     "seconds": 90
+    },
+    "tests (unit)": {
+     "id": 154034099056,
+     "result": "success",
+     "seconds": 106
+    },
+    "tests (nats-1)": {
+     "id": 154034099071,
+     "result": "success",
+     "seconds": 155
+    },
+    "tests (smoke)": {
+     "id": 154034099072,
+     "result": "success",
+     "seconds": 247
+    },
+    "native-sample": {
+     "id": 154035973868,
+     "result": "success",
+     "seconds": 2
+    }
+   },
+   "phases": {
+    "build": [
+     [
+      "harness",
+      0.064,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.214,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.164,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.164,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      4.222,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "fmt",
+      0.365,
+      0,
+      "passed"
+     ],
+     [
+      "clippy",
+      118.389,
+      0,
+      "passed"
+     ],
+     [
+      "build",
+      86.228,
+      0,
+      "passed"
+     ],
+     [
+      "doctest",
+      10.315,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (operator_jwt_standalone)": [
+     [
+      "byo-nats",
+      0.365,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::operator_jwt_standalone",
+      107.079,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (configuration_standalone)": [
+     [
+      "byo-nats",
+      0.314,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::configuration_standalone",
+      79.485,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (operator_jwt_cluster)": [
+     [
+      "byo-nats",
+      0.264,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::operator_jwt_cluster",
+      125.275,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-2)": [
+     [
+      "nats",
+      0.364,
+      0,
+      "passed"
+     ],
+     [
+      "durable_history_offline_ack_recovery_and_server_restart",
+      57.681,
+      0,
+      "passed"
+     ],
+     [
+      "mvp::cli_mvp_ciphertext_only_and_restart",
+      18.33,
+      0,
+      "passed"
+     ],
+     [
+      "receipts::three_device_receipts_offline_restart_and_ciphertext_only",
+      27.129,
+      0,
+      "passed"
+     ],
+     [
+      "revocation::revoke_live_device_rekey_and_enforce_after_restart",
+      25.274,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (configuration_cluster)": [
+     [
+      "byo-nats",
+      0.515,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::configuration_cluster",
+      104.627,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (secrets)": [
+     [
+      "secrets::tests::live_keyring_restart_binding_duplicate_and_lock",
+      0.915,
+      0,
+      "passed"
+     ],
+     [
+      "validation::tests::live_validation_duplicate_swapped_and_locked_credentials",
+      3.269,
+      0,
+      "passed"
+     ],
+     [
+      "secrets::tests::live_unavailable_bus_is_bounded",
+      0.008,
+      0,
+      "passed"
+     ],
+     [
+      "secrets",
+      5.622,
+      0,
+      "passed"
+     ],
+     [
+      "secrets",
+      11.416,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-3)": [
+     [
+      "nats",
+      0.364,
+      0,
+      "passed"
+     ],
+     [
+      "encrypted_recovery::encrypted_identity_recovery_and_fresh_device_messaging",
+      34.573,
+      0,
+      "passed"
+     ],
+     [
+      "nats_registration_and_restart",
+      21.918,
+      0,
+      "passed"
+     ],
+     [
+      "relationships::append_only_relationships_offline_replay_and_restart",
+      24.522,
+      0,
+      "passed"
+     ],
+     [
+      "tls::production_tls_enrollment_negative_trust_and_certificate_rotation",
+      28.131,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-0)": [
+     [
+      "nats",
+      0.315,
+      0,
+      "passed"
+     ],
+     [
+      "attachments::encrypted_object_roundtrip_restart_tamper_and_expiration",
+      13.926,
+      0,
+      "passed"
+     ],
+     [
+      "ephemeral::encrypted_core_events_are_not_durable",
+      5.076,
+      0,
+      "passed"
+     ],
+     [
+      "ordinary_delivery_across_client_and_broker_restart",
+      5.729,
+      0,
+      "passed"
+     ],
+     [
+      "resume_pending_invitation_and_ambiguous_publish",
+      13.424,
+      0,
+      "passed"
+     ],
+     [
+      "verification::transparency_atomic_competing_appends_and_idempotence",
+      2.119,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (unit)": [
+     [
+      "unit-epochgrid",
+      1.923,
+      0,
+      "passed"
+     ],
+     [
+      "unit-epochgrid-service",
+      9.199,
+      0,
+      "passed"
+     ],
+     [
+      "unit-registration",
+      1.968,
+      0,
+      "passed"
+     ],
+     [
+      "unit-epochgrid_core",
+      53.326,
+      0,
+      "passed"
+     ],
+     [
+      "AQ-PARSER-01",
+      0.064,
+      0,
+      "passed"
+     ],
+     [
+      "AQ-PARSER-02",
+      0.265,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-1)": [
+     [
+      "nats",
+      0.365,
+      0,
+      "passed"
+     ],
+     [
+      "auth_callout::dynamic_enrollment_inbox_isolation_revocation_without_reload",
+      31.618,
+      0,
+      "passed"
+     ],
+     [
+      "multi_device::enrollment_three_device_epochs_offline_and_restart",
+      25.328,
+      0,
+      "passed"
+     ],
+     [
+      "participants::explicit_service_participant_restart_and_removal",
+      21.367,
+      0,
+      "passed"
+     ],
+     [
+      "revocation::durable_intent_retries_failed_enforcement_and_service_restart",
+      5.074,
+      0,
+      "passed"
+     ],
+     [
+      "verification::verified_directory_migration_rollback_substitution_and_restart",
+      13.722,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (smoke)": [
+     [
+      "download-nats.sh",
+      0.364,
+      0,
+      "passed"
+     ],
+     [
+      "compose",
+      0.264,
+      0,
+      "passed"
+     ],
+     [
+      "compose",
+      27.028,
+      0,
+      "passed"
+     ],
+     [
+      "tui",
+      88.601,
+      0,
+      "passed"
+     ],
+     [
+      "dynamic-join",
+      11.467,
+      0,
+      "passed"
+     ],
+     [
+      "dynamic-tui",
+      22.821,
+      0,
+      "passed"
+     ],
+     [
+      "relations-tui",
+      29.637,
+      0,
+      "passed"
+     ],
+     [
+      "participants-tui",
+      37.489,
+      0,
+      "passed"
+     ]
+    ]
+   },
+   "core": {
+    "attachments::tests::encryption_binding_tamper_expiry_limits_and_safe_rendering": 0.113,
+    "audit::tests::admission_audit_serializes_before_reading_sequence": 0.125,
+    "audit::tests::corrupt_metadata_and_byte_quota_fail_closed": 0.118,
+    "attachments::tests::migration_preserves_history_and_rolls_back_on_failure": 1.131,
+    "audit::tests::activation_policy_and_revocation_under_write_failure": 1.467,
+    "audit::tests::export_uses_reserve_and_survives_total_audit_exhaustion": 0.505,
+    "audit::tests::interrupted_migration_rolls_back_all_schema_changes": 0.093,
+    "audit::tests::incomplete_effect_survives_restart_and_denials_are_bounded": 0.427,
+    "audit::tests::encrypted_restart_export_and_retention": 1.612,
+    "audit::tests::migration_is_atomic_and_references_are_opaque": 0.095,
+    "audit::tests::rollback_reserve_sequence_and_schema": 0.095,
+    "audit::tests::issuance_rolls_back_when_audit_insert_fails": 0.377,
+    "audit::tests::missing_export_tail_leaves_only_incomplete_artifact": 0.483,
+    "attachments::tests::manifest_index_is_atomic_authenticated_and_survives_restart": 2.556,
+    "auth_callout::tests::control_role_lease_is_bounded_independently_of_device_ttl": 1.732,
+    "auth_callout::tests::audit_failure_closes_device_grants_but_preserves_repair_leases": 1.812,
+    "auth_callout::tests::diagnostic_counters_observe_decisions_and_known_overload": 1.793,
+    "auth_callout::tests::encrypted_claim_binding_and_negative_admission": 1.825,
+    "auth_callout::tests::enrollment_grants_only_enrollment_and_tampering_fails": 1.751,
+    "auth_callout::tests::failure_stages_exclude_private_error_text_and_preserve_storage_category": 1.754,
+    "auth_callout::tests::group_claims_are_exact_and_revocation_invalidates_reconnect": 1.785,
+    "auth_callout::tests::isolated_worker_cannot_gain_authority_grants": 1.933,
+    "authorization::tests::migration_preserves_existing_registry_and_rejects_invalid_groups": 0.448,
+    "auth_callout::tests::maximum_group_grant_fits_signed_encrypted_response_budget": 1.78,
+    "backend_roles::tests::runtime_roles_cannot_administer_streams_or_read_chat": 0.083,
+    "auth_callout::tests::operator_account_binding_and_signed_service_credential": 1.962,
+    "capacity::integration_tests::authenticated_audit_observation_can_use_recovery_space": 0.771,
+    "capacity::integration_tests::client_policy_refuses_active_home_and_lower_retained_usage": 1.013,
+    "capacity::integration_tests::concurrent_invites_cannot_oversubscribe": 0.56,
+    "authorization::delivery::tests::durable_epoch_order_and_relay_authentication": 2.929,
+    "capacity::integration_tests::pending_byte_boundary_recovery_reserve_and_sqlite_full_preserve_state": 0.748,
+    "authorization::tests::signed_policy_replay_removal_revocation_and_restart": 3.181,
+    "capacity::integration_tests::outbox_capacity_rolls_back_mls_and_retains_history": 1.941,
+    "capacity::tests::rate_boundaries_and_clock_regression": 0.533,
+    "capacity::tests::strict_capacity_ranges": 0.48,
+    "database::tests::crash_writer": 0.557,
+    "capacity::integration_tests::registry_limit_rollback_idempotence_revocation_and_restart": 4.596,
+    "database::tests::encrypted_pages_wal_journal_restart_and_independent_keys": 2.315,
+    "capacity::integration_tests::policy_limits_roll_back_membership_generations_and_new_groups": 4.991,
+    "database::tests::inspection_missing_partial_plaintext_and_wrong_metadata_never_initialize": 0.51,
+    "database::tests::inspection_rejects_swapped_database_keys_and_corruption": 0.708,
+    "database::tests::interrupted_creation_reuses_key_and_never_resets_established_state": 0.387,
+    "database::tests::inspection_rejects_bindings_schema_and_control_identity_without_repair": 1.642,
+    "database::tests::process_crash_recovers_encrypted_wal": 0.393,
+    "database::tests::inspection_observes_live_wal_snapshot_without_writes_or_lock_loss": 1.938,
+    "database::tests::provisioning_lock_prevents_competing_creation": 0.328,
+    "database::tests::registry_external_writer": 0.127,
+    "database::tests::registry_connections_see_other_process_invites_and_commits": 0.539,
+    "delivery::tests::ack_recovery_requires_timeout_and_new_admission": 0.125,
+    "database::tests::wrong_binding_corruption_and_plaintext_are_rejected_without_data_changes": 0.497,
+    "deployment::tests::bounded_contract_preserves_v1_and_enforces_finite_budgets": 0.157,
+    "deployment::tests::duplicate_subjects_and_multiple_failures_are_not_hidden": 0.094,
+    "deployment::tests::engineering_2_public_deployment_documents": 0.111,
+    "database::tests::real_identity_private_signer_transcript_and_registry_are_not_plaintext": 1.132,
+    "deployment::tests::generated_artifacts_match_independent_contract": 0.092,
+    "deployment::tests::historical_capacity_preserves_v1_files_and_matches_v2_resources": 0.09,
+    "deployment::tests::incompatible_fields_are_reported_individually": 0.08,
+    "deployment::tests::manifest_is_versioned_strict_and_roundtrips": 0.101,
+    "deployment::tests::operator_budgets_and_unrelated_settings_are_preserved": 0.087,
+    "diagnostics::tests::bounded_versions_unknown_exit_and_saturation": 0.107,
+    "delivery::tests::welcome_authentication_rollback_and_retry": 1.878,
+    "ephemeral::tests::typing_stop_reordering_expiry_epoch_and_capacity": 0.095,
+    "devices::tests::lists_validate_binding_duplicates_and_wire_abi": 1.461,
+    "file_lock::tests::child_drop_cannot_unlock_live_parent_and_failed_acquisition_cannot_unlock_owner": 0.09,
+    "groups::tests::group_persists_and_creation_is_atomic": 0.899,
+    "history::tests::legacy_plaintext_gaps_and_other_groups_are_preserved": 2.017,
+    "epochs::tests::third_device_commit_rollback_epoch_floor_and_restart": 3.809,
+    "history::tests::ordered_history_replay_quarantine_and_restart": 2.105,
+    "history::tests::transcript_failure_rolls_back_ratchet_and_delivery_progress": 1.943,
+    "identity::tests::persisted_identity_and_binding": 1.167,
+    "identity_model::tests::canonical_users_tokens_device_binding_and_restart": 2.487,
+    "identity_model::tests::expired_tokens_fail_without_rebinding": 0.575,
+    "identity_model::tests::concurrent_redemption_has_one_winner_and_preserves_exact_retry": 2.501,
+    "messaging::tests::authenticated_ciphertext_tampering_replay_and_restart": 2.816,
+    "participants::tests::participant_response_atomic_restart_replay_and_no_loops": 2.885,
+    "receipts::tests::migration_backfills_without_reset_and_rolls_back_failure": 1.714,
+    "participants::tests::removal_advances_epoch_and_excludes_service_from_future_plaintext": 3.014,
+    "receipts::tests::receipt_states_authentication_idempotence_and_restart": 2.342,
+    "capacity::integration_tests::maximum_retained_snapshots_fit_with_revocation_headroom": 26.801,
+    "recovery::tests::rejects_tamper_truncation_versions_trailing_bytes_and_invalid_secrets": 0.715,
+    "recovery::tests::encrypted_recovery_preserves_control_and_trust_but_no_mls_state": 2.268,
+    "recovery::tests::restore_and_migration_are_atomic_and_preserve_existing_state": 1.815,
+    "recovery_tests::crash_worker": 0.101,
+    "relationships::tests::codec_ids_and_validation": 1.522,
+    "recovery::tests::sticky_key_changes_revocations_and_expired_identity_survive_recovery": 3.585,
+    "recovery_tests::abrupt_exit_recovers_invitation_ratchets_transcript_and_device_lock": 4.085,
+    "relationships::tests::duplicate_application_ids_bind_sender_and_share_presentation": 1.82,
+    "relationships::tests::late_targets_counter_order_reactions_ownership_and_replay": 2.377,
+    "relationships::tests::legacy_migration_and_index_failure_preserve_crypto_and_transcript": 1.874,
+    "relationships::tests::multi_device_reactions_remove_only_that_devices_contribution": 2.742,
+    "ephemeral::tests::authenticated_events_loss_and_restart_leave_durable_ratchets_intact": 26.759,
+    "revocation_tests::historical_creator_commits_and_stale_peer_outbox": 3.528,
+    "revocation_tests::creator_revocation_successor_and_reused_leaf_slot": 3.869,
+    "secrets::tests::database_key_provisioning_retries_and_rejects_replacement": 0.091,
+    "secrets::tests::existing_lookup_never_provisions_or_rewrites_metadata": 0.126,
+    "revocation_tests::revocation_signatures_prefixes_wire_and_migration": 3.142,
+    "secrets::tests::locked_backend_leaves_pending_state_without_plaintext_fallback": 0.14,
+    "secrets::tests::metadata_commit_failure_is_resumable_and_never_deletes_an_item": 0.092,
+    "secrets::tests::identity_transaction_failure_reuses_the_protected_key_on_restart": 1.083,
+    "secrets::tests::missing_committed_key_and_wrong_binding_never_regenerate": 0.125,
+    "secrets::tests::old_plaintext_database_is_rejected_without_modification": 0.114,
+    "secrets::tests::pending_creation_survives_lost_response_without_replacing_key": 0.101,
+    "secrets::tests::process_locks::unrelated_child_cannot_extend_credential_lock_after_success_or_error": 0.117,
+    "secrets::tests::restore_retries_same_key_but_rejects_other_identity_or_kind": 0.099,
+    "tls::tests::defaults_and_invalid_configuration_fail_closed": 0.083,
+    "tls::tests::missing_empty_and_malformed_ca_are_rejected": 0.095,
+    "transport::consumer_retry_tests::lost_consumer_response_recovers_once": 0.083,
+    "transport::consumer_retry_tests::failed_readmission_does_not_retry_consumer_read": 0.099,
+    "transport::consumer_retry_tests::new_admission_recovers_pending_info_inside_send_deadline": 0.102,
+    "transport::consumer_retry_tests::persistent_timeout_is_bounded_and_other_errors_are_not_retried": 0.101,
+    "transport::consumer_retry_tests::staged_ack_completes_once_with_or_without_reconnect": 0.086,
+    "transport::consumer_retry_tests::ready_rejection_wins_over_concurrent_admission": 0.089,
+    "transport::consumer_retry_tests::staged_ack_replays_only_pending_confirmation_once": 0.085,
+    "revocation_tests::unsupported_mls_identity_rotation_cannot_escape_revocation_binding": 2.777,
+    "revocation_tests::revoke_leaf_atomic_remove_restart_and_future_secrecy": 3.6,
+    "trust_tests::expired_packages_remain_auditable_but_cannot_be_used_for_discovery": 1.511,
+    "trust_tests::migration_preserves_state_and_rolls_back_on_failure": 1.113,
+    "validation::online::tests::replica_health_requires_leader_and_all_current_peers": 0.113,
+    "validation::online::tests::reports_and_connect_errors_are_sanitized_and_versioned": 0.094,
+    "validation::tests::engineering_2_offline_reports": 0.096,
+    "validation::tests::engineering_2_operator_handoff_reports": 0.087,
+    "validation::tests::keyring_errors_have_distinct_safe_diagnostics": 0.109,
+    "trust_tests::fingerprints_verification_key_change_and_restart": 2.447,
+    "validation::tests::missing_home_is_never_initialized_and_reports_roundtrip": 0.147,
+    "wire::compatibility::v1_reference_bytes_and_refusals": 0.079,
+    "validation::tests::raw_errors_never_enter_reports": 0.2,
+    "wire::tests::ids_and_wire": 0.105,
+    "transport::enrollment_tests::public_enrollment_preserves_bindings_and_rejects_aliases": 5.13,
+    "trust_tests::merkle_prefixes_tamper_signer_rollback_and_wire": 4.895
+   },
+   "marker_jobs": [
+    "byo-nats (operator_jwt_standalone)",
+    "byo-nats (configuration_standalone)",
+    "byo-nats (operator_jwt_cluster)",
+    "byo-nats (configuration_cluster)"
+   ]
+  },
+  {
+   "url": "https://github.com/epochgrid/epochgrid/actions/runs/49971990510",
+   "createdAt": "2026-12-17T03:59:09Z",
+   "updatedAt": "2026-12-17T04:11:52Z",
+   "number": 117,
+   "conclusion": "success",
+   "attempt": 1,
+   "sample": "native",
+   "jobs": {
+    "build": {
+     "id": 154032262556,
+     "result": "success",
+     "seconds": 287
+    },
+    "byo-nats (configuration_standalone)": {
+     "id": 154034412452,
+     "result": "success",
+     "seconds": 118
+    },
+    "byo-nats (operator_jwt_standalone)": {
+     "id": 154034412491,
+     "result": "success",
+     "seconds": 173
+    },
+    "byo-nats (configuration_cluster)": {
+     "id": 154034412523,
+     "result": "success",
+     "seconds": 168
+    },
+    "tests (unit)": {
+     "id": 154034412527,
+     "result": "success",
+     "seconds": 147
+    },
+    "tests (nats-2)": {
+     "id": 154034412538,
+     "result": "success",
+     "seconds": 178
+    },
+    "tests (smoke)": {
+     "id": 154034412571,
+     "result": "success",
+     "seconds": 343
+    },
+    "tests (nats-0)": {
+     "id": 154034412579,
+     "result": "success",
+     "seconds": 114
+    },
+    "tests (nats-1)": {
+     "id": 154034412596,
+     "result": "success",
+     "seconds": 173
+    },
+    "tests (secrets)": {
+     "id": 154034412612,
+     "result": "success",
+     "seconds": 98
+    },
+    "byo-nats (operator_jwt_cluster)": {
+     "id": 154034412642,
+     "result": "success",
+     "seconds": 176
+    },
+    "tests (nats-3)": {
+     "id": 154034412707,
+     "result": "success",
+     "seconds": 127
+    },
+    "native-sample": {
+     "id": 154037938378,
+     "result": "success",
+     "seconds": 2
+    }
+   },
+   "phases": {
+    "build": [
+     [
+      "harness",
+      0.064,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.214,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.164,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.164,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.215,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.164,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      4.323,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "fmt",
+      0.465,
+      0,
+      "passed"
+     ],
+     [
+      "clippy",
+      136.391,
+      0,
+      "passed"
+     ],
+     [
+      "build",
+      102.123,
+      0,
+      "passed"
+     ],
+     [
+      "doctest",
+      12.324,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (configuration_standalone)": [
+     [
+      "byo-nats",
+      0.365,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::configuration_standalone",
+      78.735,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (operator_jwt_standalone)": [
+     [
+      "byo-nats",
+      0.415,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::operator_jwt_standalone",
+      91.218,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (configuration_cluster)": [
+     [
+      "byo-nats",
+      0.515,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::configuration_cluster",
+      92.971,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (unit)": [
+     [
+      "unit-epochgrid",
+      1.324,
+      0,
+      "passed"
+     ],
+     [
+      "unit-epochgrid-service",
+      8.039,
+      0,
+      "passed"
+     ],
+     [
+      "unit-registration",
+      1.466,
+      0,
+      "passed"
+     ],
+     [
+      "unit-epochgrid_core",
+      37.804,
+      0,
+      "passed"
+     ],
+     [
+      "AQ-PARSER-01",
+      0.032,
+      0,
+      "passed"
+     ],
+     [
+      "AQ-PARSER-02",
+      0.164,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-2)": [
+     [
+      "nats",
+      0.415,
+      0,
+      "passed"
+     ],
+     [
+      "durable_history_offline_ack_recovery_and_server_restart",
+      42.07,
+      0,
+      "passed"
+     ],
+     [
+      "mvp::cli_mvp_ciphertext_only_and_restart",
+      13.921,
+      0,
+      "passed"
+     ],
+     [
+      "receipts::three_device_receipts_offline_restart_and_ciphertext_only",
+      23.02,
+      0,
+      "passed"
+     ],
+     [
+      "revocation::revoke_live_device_rekey_and_enforce_after_restart",
+      19.231,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (smoke)": [
+     [
+      "download-nats.sh",
+      0.515,
+      0,
+      "passed"
+     ],
+     [
+      "compose",
+      0.264,
+      0,
+      "passed"
+     ],
+     [
+      "compose",
+      32.621,
+      0,
+      "passed"
+     ],
+     [
+      "tui",
+      100.266,
+      0,
+      "passed"
+     ],
+     [
+      "dynamic-join",
+      13.526,
+      0,
+      "passed"
+     ],
+     [
+      "dynamic-tui",
+      20.467,
+      0,
+      "passed"
+     ],
+     [
+      "relations-tui",
+      33.721,
+      0,
+      "passed"
+     ],
+     [
+      "participants-tui",
+      36.942,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-0)": [
+     [
+      "nats",
+      0.415,
+      0,
+      "passed"
+     ],
+     [
+      "attachments::encrypted_object_roundtrip_restart_tamper_and_expiration",
+      19.833,
+      0,
+      "passed"
+     ],
+     [
+      "ephemeral::encrypted_core_events_are_not_durable",
+      6.726,
+      0,
+      "passed"
+     ],
+     [
+      "ordinary_delivery_across_client_and_broker_restart",
+      8.43,
+      0,
+      "passed"
+     ],
+     [
+      "resume_pending_invitation_and_ambiguous_publish",
+      16.176,
+      0,
+      "passed"
+     ],
+     [
+      "verification::transparency_atomic_competing_appends_and_idempotence",
+      3.019,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-1)": [
+     [
+      "nats",
+      0.315,
+      0,
+      "passed"
+     ],
+     [
+      "auth_callout::dynamic_enrollment_inbox_isolation_revocation_without_reload",
+      31.066,
+      0,
+      "passed"
+     ],
+     [
+      "multi_device::enrollment_three_device_epochs_offline_and_restart",
+      25.281,
+      0,
+      "passed"
+     ],
+     [
+      "participants::explicit_service_participant_restart_and_removal",
+      21.467,
+      0,
+      "passed"
+     ],
+     [
+      "revocation::durable_intent_retries_failed_enforcement_and_service_restart",
+      5.126,
+      0,
+      "passed"
+     ],
+     [
+      "verification::verified_directory_migration_rollback_substitution_and_restart",
+      13.873,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (secrets)": [
+     [
+      "secrets::tests::live_keyring_restart_binding_duplicate_and_lock",
+      0.816,
+      0,
+      "passed"
+     ],
+     [
+      "validation::tests::live_validation_duplicate_swapped_and_locked_credentials",
+      3.222,
+      0,
+      "passed"
+     ],
+     [
+      "secrets::tests::live_unavailable_bus_is_bounded",
+      0.008,
+      0,
+      "passed"
+     ],
+     [
+      "secrets",
+      4.875,
+      0,
+      "passed"
+     ],
+     [
+      "secrets",
+      10.365,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (operator_jwt_cluster)": [
+     [
+      "byo-nats",
+      0.415,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::operator_jwt_cluster",
+      124.423,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-3)": [
+     [
+      "nats",
+      0.515,
+      0,
+      "passed"
+     ],
+     [
+      "encrypted_recovery::encrypted_identity_recovery_and_fresh_device_messaging",
+      22.77,
+      0,
+      "passed"
+     ],
+     [
+      "nats_registration_and_restart",
+      15.878,
+      0,
+      "passed"
+     ],
+     [
+      "relationships::append_only_relationships_offline_replay_and_restart",
+      14.424,
+      0,
+      "passed"
+     ],
+     [
+      "tls::production_tls_enrollment_negative_trust_and_certificate_rotation",
+      23.522,
+      0,
+      "passed"
+     ]
+    ]
+   },
+   "core": {
+    "attachments::tests::encryption_binding_tamper_expiry_limits_and_safe_rendering": 0.073,
+    "audit::tests::admission_audit_serializes_before_reading_sequence": 0.092,
+    "audit::tests::corrupt_metadata_and_byte_quota_fail_closed": 0.067,
+    "attachments::tests::migration_preserves_history_and_rolls_back_on_failure": 0.819,
+    "audit::tests::activation_policy_and_revocation_under_write_failure": 1.113,
+    "audit::tests::export_uses_reserve_and_survives_total_audit_exhaustion": 0.361,
+    "audit::tests::interrupted_migration_rolls_back_all_schema_changes": 0.076,
+    "audit::tests::incomplete_effect_survives_restart_and_denials_are_bounded": 0.327,
+    "audit::tests::migration_is_atomic_and_references_are_opaque": 0.075,
+    "audit::tests::issuance_rolls_back_when_audit_insert_fails": 0.283,
+    "audit::tests::rollback_reserve_sequence_and_schema": 0.062,
+    "audit::tests::encrypted_restart_export_and_retention": 1.383,
+    "attachments::tests::manifest_index_is_atomic_authenticated_and_survives_restart": 1.822,
+    "audit::tests::missing_export_tail_leaves_only_incomplete_artifact": 0.363,
+    "auth_callout::tests::control_role_lease_is_bounded_independently_of_device_ttl": 1.345,
+    "auth_callout::tests::audit_failure_closes_device_grants_but_preserves_repair_leases": 1.43,
+    "auth_callout::tests::diagnostic_counters_observe_decisions_and_known_overload": 1.484,
+    "auth_callout::tests::encrypted_claim_binding_and_negative_admission": 1.471,
+    "auth_callout::tests::enrollment_grants_only_enrollment_and_tampering_fails": 1.347,
+    "auth_callout::tests::failure_stages_exclude_private_error_text_and_preserve_storage_category": 1.412,
+    "auth_callout::tests::group_claims_are_exact_and_revocation_invalidates_reconnect": 1.398,
+    "auth_callout::tests::isolated_worker_cannot_gain_authority_grants": 1.504,
+    "authorization::tests::migration_preserves_existing_registry_and_rejects_invalid_groups": 0.343,
+    "auth_callout::tests::maximum_group_grant_fits_signed_encrypted_response_budget": 1.439,
+    "backend_roles::tests::runtime_roles_cannot_administer_streams_or_read_chat": 0.068,
+    "auth_callout::tests::operator_account_binding_and_signed_service_credential": 1.527,
+    "capacity::integration_tests::authenticated_audit_observation_can_use_recovery_space": 0.572,
+    "capacity::integration_tests::concurrent_invites_cannot_oversubscribe": 0.42,
+    "capacity::integration_tests::client_policy_refuses_active_home_and_lower_retained_usage": 0.841,
+    "authorization::delivery::tests::durable_epoch_order_and_relay_authentication": 2.155,
+    "capacity::integration_tests::pending_byte_boundary_recovery_reserve_and_sqlite_full_preserve_state": 0.547,
+    "authorization::tests::signed_policy_replay_removal_revocation_and_restart": 2.413,
+    "capacity::integration_tests::outbox_capacity_rolls_back_mls_and_retains_history": 1.435,
+    "capacity::tests::rate_boundaries_and_clock_regression": 0.078,
+    "capacity::tests::strict_capacity_ranges": 0.075,
+    "database::tests::crash_writer": 0.076,
+    "capacity::integration_tests::policy_limits_roll_back_membership_generations_and_new_groups": 1.445,
+    "capacity::integration_tests::registry_limit_rollback_idempotence_revocation_and_restart": 1.379,
+    "database::tests::encrypted_pages_wal_journal_restart_and_independent_keys": 0.729,
+    "database::tests::inspection_missing_partial_plaintext_and_wrong_metadata_never_initialize": 0.384,
+    "database::tests::inspection_rejects_swapped_database_keys_and_corruption": 0.678,
+    "database::tests::interrupted_creation_reuses_key_and_never_resets_established_state": 0.368,
+    "database::tests::process_crash_recovers_encrypted_wal": 0.366,
+    "database::tests::inspection_rejects_bindings_schema_and_control_identity_without_repair": 1.518,
+    "database::tests::inspection_observes_live_wal_snapshot_without_writes_or_lock_loss": 1.801,
+    "database::tests::provisioning_lock_prevents_competing_creation": 0.384,
+    "database::tests::registry_external_writer": 0.071,
+    "database::tests::registry_connections_see_other_process_invites_and_commits": 0.551,
+    "delivery::tests::ack_recovery_requires_timeout_and_new_admission": 0.11,
+    "database::tests::wrong_binding_corruption_and_plaintext_are_rejected_without_data_changes": 0.38,
+    "deployment::tests::bounded_contract_preserves_v1_and_enforces_finite_budgets": 0.106,
+    "deployment::tests::duplicate_subjects_and_multiple_failures_are_not_hidden": 0.11,
+    "database::tests::real_identity_private_signer_transcript_and_registry_are_not_plaintext": 1.001,
+    "deployment::tests::engineering_2_public_deployment_documents": 0.078,
+    "deployment::tests::generated_artifacts_match_independent_contract": 0.094,
+    "deployment::tests::historical_capacity_preserves_v1_files_and_matches_v2_resources": 0.083,
+    "deployment::tests::incompatible_fields_are_reported_individually": 0.101,
+    "deployment::tests::manifest_is_versioned_strict_and_roundtrips": 0.092,
+    "deployment::tests::operator_budgets_and_unrelated_settings_are_preserved": 0.089,
+    "diagnostics::tests::bounded_versions_unknown_exit_and_saturation": 0.098,
+    "delivery::tests::welcome_authentication_rollback_and_retry": 1.736,
+    "ephemeral::tests::typing_stop_reordering_expiry_epoch_and_capacity": 0.12,
+    "devices::tests::lists_validate_binding_duplicates_and_wire_abi": 1.46,
+    "file_lock::tests::child_drop_cannot_unlock_live_parent_and_failed_acquisition_cannot_unlock_owner": 0.101,
+    "groups::tests::group_persists_and_creation_is_atomic": 0.962,
+    "history::tests::legacy_plaintext_gaps_and_other_groups_are_preserved": 1.63,
+    "epochs::tests::third_device_commit_rollback_epoch_floor_and_restart": 3.156,
+    "history::tests::ordered_history_replay_quarantine_and_restart": 1.454,
+    "history::tests::transcript_failure_rolls_back_ratchet_and_delivery_progress": 1.239,
+    "identity::tests::persisted_identity_and_binding": 0.751,
+    "identity_model::tests::canonical_users_tokens_device_binding_and_restart": 1.38,
+    "identity_model::tests::expired_tokens_fail_without_rebinding": 0.268,
+    "identity_model::tests::concurrent_redemption_has_one_winner_and_preserves_exact_retry": 1.433,
+    "messaging::tests::authenticated_ciphertext_tampering_replay_and_restart": 1.618,
+    "participants::tests::participant_response_atomic_restart_replay_and_no_loops": 1.476,
+    "receipts::tests::migration_backfills_without_reset_and_rolls_back_failure": 1.309,
+    "participants::tests::removal_advances_epoch_and_excludes_service_from_future_plaintext": 2.075,
+    "capacity::integration_tests::maximum_retained_snapshots_fit_with_revocation_headroom": 17.152,
+    "receipts::tests::receipt_states_authentication_idempotence_and_restart": 1.745,
+    "recovery::tests::rejects_tamper_truncation_versions_trailing_bytes_and_invalid_secrets": 0.564,
+    "recovery::tests::encrypted_recovery_preserves_control_and_trust_but_no_mls_state": 1.759,
+    "recovery::tests::restore_and_migration_are_atomic_and_preserve_existing_state": 1.43,
+    "recovery_tests::crash_worker": 0.075,
+    "relationships::tests::codec_ids_and_validation": 1.147,
+    "recovery::tests::sticky_key_changes_revocations_and_expired_identity_survive_recovery": 2.726,
+    "recovery_tests::abrupt_exit_recovers_invitation_ratchets_transcript_and_device_lock": 3.239,
+    "relationships::tests::duplicate_application_ids_bind_sender_and_share_presentation": 1.224,
+    "relationships::tests::late_targets_counter_order_reactions_ownership_and_replay": 1.623,
+    "relationships::tests::legacy_migration_and_index_failure_preserve_crypto_and_transcript": 1.41,
+    "relationships::tests::multi_device_reactions_remove_only_that_devices_contribution": 1.969,
+    "revocation_tests::creator_revocation_successor_and_reused_leaf_slot": 2.746,
+    "revocation_tests::historical_creator_commits_and_stale_peer_outbox": 2.615,
+    "revocation_tests::revocation_signatures_prefixes_wire_and_migration": 2.3,
+    "secrets::tests::database_key_provisioning_retries_and_rejects_replacement": 0.074,
+    "secrets::tests::existing_lookup_never_provisions_or_rewrites_metadata": 0.077,
+    "ephemeral::tests::authenticated_events_loss_and_restart_leave_durable_ratchets_intact": 21.175,
+    "secrets::tests::locked_backend_leaves_pending_state_without_plaintext_fallback": 0.079,
+    "secrets::tests::metadata_commit_failure_is_resumable_and_never_deletes_an_item": 0.068,
+    "secrets::tests::identity_transaction_failure_reuses_the_protected_key_on_restart": 0.864,
+    "secrets::tests::missing_committed_key_and_wrong_binding_never_regenerate": 0.063,
+    "secrets::tests::old_plaintext_database_is_rejected_without_modification": 0.064,
+    "secrets::tests::process_locks::unrelated_child_cannot_extend_credential_lock_after_success_or_error": 0.067,
+    "secrets::tests::pending_creation_survives_lost_response_without_replacing_key": 0.076,
+    "secrets::tests::restore_retries_same_key_but_rejects_other_identity_or_kind": 0.063,
+    "tls::tests::defaults_and_invalid_configuration_fail_closed": 0.065,
+    "transport::consumer_retry_tests::failed_readmission_does_not_retry_consumer_read": 0.063,
+    "tls::tests::missing_empty_and_malformed_ca_are_rejected": 0.073,
+    "transport::consumer_retry_tests::lost_consumer_response_recovers_once": 0.067,
+    "transport::consumer_retry_tests::new_admission_recovers_pending_info_inside_send_deadline": 0.067,
+    "transport::consumer_retry_tests::ready_rejection_wins_over_concurrent_admission": 0.064,
+    "transport::consumer_retry_tests::persistent_timeout_is_bounded_and_other_errors_are_not_retried": 0.071,
+    "transport::consumer_retry_tests::staged_ack_completes_once_with_or_without_reconnect": 0.062,
+    "transport::consumer_retry_tests::staged_ack_replays_only_pending_confirmation_once": 0.067,
+    "revocation_tests::unsupported_mls_identity_rotation_cannot_escape_revocation_binding": 1.918,
+    "revocation_tests::revoke_leaf_atomic_remove_restart_and_future_secrecy": 2.613,
+    "trust_tests::expired_packages_remain_auditable_but_cannot_be_used_for_discovery": 0.929,
+    "trust_tests::fingerprints_verification_key_change_and_restart": 1.643,
+    "trust_tests::migration_preserves_state_and_rolls_back_on_failure": 0.842,
+    "validation::online::tests::replica_health_requires_leader_and_all_current_peers": 0.072,
+    "validation::online::tests::reports_and_connect_errors_are_sanitized_and_versioned": 0.056,
+    "validation::tests::engineering_2_offline_reports": 0.068,
+    "validation::tests::engineering_2_operator_handoff_reports": 0.07,
+    "validation::tests::keyring_errors_have_distinct_safe_diagnostics": 0.063,
+    "validation::tests::missing_home_is_never_initialized_and_reports_roundtrip": 0.092,
+    "validation::tests::raw_errors_never_enter_reports": 0.07,
+    "wire::compatibility::v1_reference_bytes_and_refusals": 0.062,
+    "wire::tests::ids_and_wire": 0.06,
+    "trust_tests::merkle_prefixes_tamper_signer_rollback_and_wire": 3.425,
+    "transport::enrollment_tests::public_enrollment_preserves_bindings_and_rejects_aliases": 3.846
+   },
+   "marker_jobs": [
+    "byo-nats (configuration_standalone)",
+    "byo-nats (operator_jwt_standalone)",
+    "byo-nats (configuration_cluster)",
+    "byo-nats (operator_jwt_cluster)"
+   ]
+  },
+  {
+   "url": "https://github.com/epochgrid/epochgrid/actions/runs/49971993559",
+   "createdAt": "2026-12-17T03:59:11Z",
+   "updatedAt": "2026-12-17T04:10:10Z",
+   "number": 118,
+   "conclusion": "success",
+   "attempt": 1,
+   "sample": "native",
+   "jobs": {
+    "build": {
+     "id": 154032273109,
+     "result": "success",
+     "seconds": 260
+    },
+    "byo-nats (operator_jwt_standalone)": {
+     "id": 154034225263,
+     "result": "success",
+     "seconds": 121
+    },
+    "byo-nats (operator_jwt_cluster)": {
+     "id": 154034225310,
+     "result": "success",
+     "seconds": 200
+    },
+    "byo-nats (configuration_cluster)": {
+     "id": 154034225320,
+     "result": "success",
+     "seconds": 131
+    },
+    "tests (unit)": {
+     "id": 154034225353,
+     "result": "success",
+     "seconds": 128
+    },
+    "tests (secrets)": {
+     "id": 154034225363,
+     "result": "success",
+     "seconds": 72
+    },
+    "byo-nats (configuration_standalone)": {
+     "id": 154034225371,
+     "result": "success",
+     "seconds": 141
+    },
+    "tests (nats-2)": {
+     "id": 154034225377,
+     "result": "success",
+     "seconds": 194
+    },
+    "tests (smoke)": {
+     "id": 154034225389,
+     "result": "success",
+     "seconds": 349
+    },
+    "tests (nats-1)": {
+     "id": 154034225397,
+     "result": "success",
+     "seconds": 155
+    },
+    "tests (nats-3)": {
+     "id": 154034225420,
+     "result": "success",
+     "seconds": 144
+    },
+    "tests (nats-0)": {
+     "id": 154034225531,
+     "result": "success",
+     "seconds": 103
+    },
+    "native-sample": {
+     "id": 154036873728,
+     "result": "success",
+     "seconds": 3
+    }
+   },
+   "phases": {
+    "build": [
+     [
+      "harness",
+      0.064,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.215,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.164,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.164,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.164,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      4.224,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "fmt",
+      0.365,
+      0,
+      "passed"
+     ],
+     [
+      "clippy",
+      120.52,
+      0,
+      "passed"
+     ],
+     [
+      "build",
+      94.229,
+      0,
+      "passed"
+     ],
+     [
+      "doctest",
+      11.671,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (operator_jwt_standalone)": [
+     [
+      "byo-nats",
+      0.264,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::operator_jwt_standalone",
+      89.381,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (operator_jwt_cluster)": [
+     [
+      "byo-nats",
+      0.465,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::operator_jwt_cluster",
+      104.524,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (configuration_cluster)": [
+     [
+      "byo-nats",
+      0.514,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::configuration_cluster",
+      91.618,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (unit)": [
+     [
+      "unit-epochgrid",
+      2.074,
+      0,
+      "passed"
+     ],
+     [
+      "unit-epochgrid-service",
+      10.566,
+      0,
+      "passed"
+     ],
+     [
+      "unit-registration",
+      2.169,
+      0,
+      "passed"
+     ],
+     [
+      "unit-epochgrid_core",
+      62.721,
+      0,
+      "passed"
+     ],
+     [
+      "AQ-PARSER-01",
+      0.064,
+      0,
+      "passed"
+     ],
+     [
+      "AQ-PARSER-02",
+      0.465,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (secrets)": [
+     [
+      "secrets::tests::live_keyring_restart_binding_duplicate_and_lock",
+      1.066,
+      0,
+      "passed"
+     ],
+     [
+      "validation::tests::live_validation_duplicate_swapped_and_locked_credentials",
+      3.42,
+      0,
+      "passed"
+     ],
+     [
+      "secrets::tests::live_unavailable_bus_is_bounded",
+      0.008,
+      0,
+      "passed"
+     ],
+     [
+      "secrets",
+      5.824,
+      0,
+      "passed"
+     ],
+     [
+      "secrets",
+      11.617,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (configuration_standalone)": [
+     [
+      "byo-nats",
+      0.415,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::configuration_standalone",
+      92.87,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-2)": [
+     [
+      "nats",
+      0.465,
+      0,
+      "passed"
+     ],
+     [
+      "durable_history_offline_ack_recovery_and_server_restart",
+      44.128,
+      0,
+      "passed"
+     ],
+     [
+      "mvp::cli_mvp_ciphertext_only_and_restart",
+      14.576,
+      0,
+      "passed"
+     ],
+     [
+      "receipts::three_device_receipts_offline_restart_and_ciphertext_only",
+      23.323,
+      0,
+      "passed"
+     ],
+     [
+      "revocation::revoke_live_device_rekey_and_enforce_after_restart",
+      19.538,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (smoke)": [
+     [
+      "download-nats.sh",
+      0.465,
+      0,
+      "passed"
+     ],
+     [
+      "compose",
+      0.264,
+      0,
+      "passed"
+     ],
+     [
+      "compose",
+      30.165,
+      0,
+      "passed"
+     ],
+     [
+      "tui",
+      99.654,
+      0,
+      "passed"
+     ],
+     [
+      "dynamic-join",
+      15.575,
+      0,
+      "passed"
+     ],
+     [
+      "dynamic-tui",
+      29.791,
+      0,
+      "passed"
+     ],
+     [
+      "relations-tui",
+      44.825,
+      0,
+      "passed"
+     ],
+     [
+      "participants-tui",
+      41.269,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-1)": [
+     [
+      "nats",
+      0.314,
+      0,
+      "passed"
+     ],
+     [
+      "auth_callout::dynamic_enrollment_inbox_isolation_revocation_without_reload",
+      30.032,
+      0,
+      "passed"
+     ],
+     [
+      "multi_device::enrollment_three_device_epochs_offline_and_restart",
+      25.127,
+      0,
+      "passed"
+     ],
+     [
+      "participants::explicit_service_participant_restart_and_removal",
+      21.317,
+      0,
+      "passed"
+     ],
+     [
+      "revocation::durable_intent_retries_failed_enforcement_and_service_restart",
+      5.075,
+      0,
+      "passed"
+     ],
+     [
+      "verification::verified_directory_migration_rollback_substitution_and_restart",
+      13.723,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-3)": [
+     [
+      "nats",
+      0.264,
+      0,
+      "passed"
+     ],
+     [
+      "encrypted_recovery::encrypted_identity_recovery_and_fresh_device_messaging",
+      34.623,
+      0,
+      "passed"
+     ],
+     [
+      "nats_registration_and_restart",
+      16.677,
+      0,
+      "passed"
+     ],
+     [
+      "relationships::append_only_relationships_offline_replay_and_restart",
+      20.565,
+      0,
+      "passed"
+     ],
+     [
+      "tls::production_tls_enrollment_negative_trust_and_certificate_rotation",
+      26.377,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-0)": [
+     [
+      "nats",
+      0.515,
+      0,
+      "passed"
+     ],
+     [
+      "attachments::encrypted_object_roundtrip_restart_tamper_and_expiration",
+      18.128,
+      0,
+      "passed"
+     ],
+     [
+      "ephemeral::encrypted_core_events_are_not_durable",
+      8.928,
+      0,
+      "passed"
+     ],
+     [
+      "ordinary_delivery_across_client_and_broker_restart",
+      8.478,
+      0,
+      "passed"
+     ],
+     [
+      "resume_pending_invitation_and_ambiguous_publish",
+      16.525,
+      0,
+      "passed"
+     ],
+     [
+      "verification::transparency_atomic_competing_appends_and_idempotence",
+      3.069,
+      0,
+      "passed"
+     ]
+    ]
+   },
+   "core": {
+    "attachments::tests::encryption_binding_tamper_expiry_limits_and_safe_rendering": 0.124,
+    "audit::tests::admission_audit_serializes_before_reading_sequence": 0.147,
+    "audit::tests::corrupt_metadata_and_byte_quota_fail_closed": 0.123,
+    "attachments::tests::migration_preserves_history_and_rolls_back_on_failure": 1.362,
+    "audit::tests::activation_policy_and_revocation_under_write_failure": 1.778,
+    "audit::tests::export_uses_reserve_and_survives_total_audit_exhaustion": 0.63,
+    "audit::tests::interrupted_migration_rolls_back_all_schema_changes": 0.118,
+    "audit::tests::incomplete_effect_survives_restart_and_denials_are_bounded": 0.545,
+    "audit::tests::migration_is_atomic_and_references_are_opaque": 0.124,
+    "audit::tests::issuance_rolls_back_when_audit_insert_fails": 0.458,
+    "audit::tests::encrypted_restart_export_and_retention": 2.392,
+    "audit::tests::rollback_reserve_sequence_and_schema": 1.508,
+    "audit::tests::missing_export_tail_leaves_only_incomplete_artifact": 2.478,
+    "attachments::tests::manifest_index_is_atomic_authenticated_and_survives_restart": 5.209,
+    "auth_callout::tests::control_role_lease_is_bounded_independently_of_device_ttl": 2.717,
+    "auth_callout::tests::audit_failure_closes_device_grants_but_preserves_repair_leases": 4.047,
+    "auth_callout::tests::diagnostic_counters_observe_decisions_and_known_overload": 2.3,
+    "auth_callout::tests::encrypted_claim_binding_and_negative_admission": 2.356,
+    "auth_callout::tests::enrollment_grants_only_enrollment_and_tampering_fails": 2.197,
+    "auth_callout::tests::failure_stages_exclude_private_error_text_and_preserve_storage_category": 2.169,
+    "auth_callout::tests::group_claims_are_exact_and_revocation_invalidates_reconnect": 2.253,
+    "auth_callout::tests::isolated_worker_cannot_gain_authority_grants": 2.427,
+    "authorization::tests::migration_preserves_existing_registry_and_rejects_invalid_groups": 0.572,
+    "auth_callout::tests::maximum_group_grant_fits_signed_encrypted_response_budget": 2.31,
+    "backend_roles::tests::runtime_roles_cannot_administer_streams_or_read_chat": 0.105,
+    "auth_callout::tests::operator_account_binding_and_signed_service_credential": 2.485,
+    "capacity::integration_tests::authenticated_audit_observation_can_use_recovery_space": 0.906,
+    "capacity::integration_tests::client_policy_refuses_active_home_and_lower_retained_usage": 1.413,
+    "authorization::delivery::tests::durable_epoch_order_and_relay_authentication": 3.47,
+    "capacity::integration_tests::concurrent_invites_cannot_oversubscribe": 0.694,
+    "capacity::integration_tests::pending_byte_boundary_recovery_reserve_and_sqlite_full_preserve_state": 0.908,
+    "authorization::tests::signed_policy_replay_removal_revocation_and_restart": 3.981,
+    "capacity::integration_tests::outbox_capacity_rolls_back_mls_and_retains_history": 2.346,
+    "capacity::tests::rate_boundaries_and_clock_regression": 0.123,
+    "capacity::tests::strict_capacity_ranges": 0.1,
+    "database::tests::crash_writer": 0.118,
+    "capacity::integration_tests::policy_limits_roll_back_membership_generations_and_new_groups": 2.406,
+    "database::tests::encrypted_pages_wal_journal_restart_and_independent_keys": 1.171,
+    "capacity::integration_tests::registry_limit_rollback_idempotence_revocation_and_restart": 2.323,
+    "database::tests::inspection_missing_partial_plaintext_and_wrong_metadata_never_initialize": 0.615,
+    "database::tests::inspection_rejects_swapped_database_keys_and_corruption": 0.946,
+    "database::tests::interrupted_creation_reuses_key_and_never_resets_established_state": 0.478,
+    "database::tests::process_crash_recovers_encrypted_wal": 0.502,
+    "database::tests::inspection_observes_live_wal_snapshot_without_writes_or_lock_loss": 2.18,
+    "database::tests::inspection_rejects_bindings_schema_and_control_identity_without_repair": 2.17,
+    "database::tests::provisioning_lock_prevents_competing_creation": 0.427,
+    "database::tests::registry_external_writer": 0.109,
+    "database::tests::registry_connections_see_other_process_invites_and_commits": 0.716,
+    "delivery::tests::ack_recovery_requires_timeout_and_new_admission": 0.12,
+    "database::tests::wrong_binding_corruption_and_plaintext_are_rejected_without_data_changes": 0.573,
+    "deployment::tests::bounded_contract_preserves_v1_and_enforces_finite_budgets": 0.119,
+    "deployment::tests::duplicate_subjects_and_multiple_failures_are_not_hidden": 0.11,
+    "deployment::tests::engineering_2_public_deployment_documents": 0.12,
+    "database::tests::real_identity_private_signer_transcript_and_registry_are_not_plaintext": 1.414,
+    "deployment::tests::generated_artifacts_match_independent_contract": 0.116,
+    "deployment::tests::historical_capacity_preserves_v1_files_and_matches_v2_resources": 0.115,
+    "deployment::tests::incompatible_fields_are_reported_individually": 0.125,
+    "deployment::tests::manifest_is_versioned_strict_and_roundtrips": 0.112,
+    "deployment::tests::operator_budgets_and_unrelated_settings_are_preserved": 0.111,
+    "diagnostics::tests::bounded_versions_unknown_exit_and_saturation": 0.112,
+    "delivery::tests::welcome_authentication_rollback_and_retry": 2.283,
+    "ephemeral::tests::typing_stop_reordering_expiry_epoch_and_capacity": 0.13,
+    "devices::tests::lists_validate_binding_duplicates_and_wire_abi": 1.895,
+    "file_lock::tests::child_drop_cannot_unlock_live_parent_and_failed_acquisition_cannot_unlock_owner": 0.119,
+    "groups::tests::group_persists_and_creation_is_atomic": 1.157,
+    "history::tests::legacy_plaintext_gaps_and_other_groups_are_preserved": 2.374,
+    "epochs::tests::third_device_commit_rollback_epoch_floor_and_restart": 4.603,
+    "history::tests::ordered_history_replay_quarantine_and_restart": 3.388,
+    "history::tests::transcript_failure_rolls_back_ratchet_and_delivery_progress": 2.695,
+    "identity::tests::persisted_identity_and_binding": 1.596,
+    "identity_model::tests::canonical_users_tokens_device_binding_and_restart": 3.306,
+    "identity_model::tests::expired_tokens_fail_without_rebinding": 0.632,
+    "identity_model::tests::concurrent_redemption_has_one_winner_and_preserves_exact_retry": 3.04,
+    "messaging::tests::authenticated_ciphertext_tampering_replay_and_restart": 2.609,
+    "participants::tests::participant_response_atomic_restart_replay_and_no_loops": 2.479,
+    "receipts::tests::migration_backfills_without_reset_and_rolls_back_failure": 2.12,
+    "participants::tests::removal_advances_epoch_and_excludes_service_from_future_plaintext": 3.405,
+    "capacity::integration_tests::maximum_retained_snapshots_fit_with_revocation_headroom": 28.526,
+    "receipts::tests::receipt_states_authentication_idempotence_and_restart": 2.8,
+    "recovery::tests::rejects_tamper_truncation_versions_trailing_bytes_and_invalid_secrets": 0.953,
+    "recovery::tests::encrypted_recovery_preserves_control_and_trust_but_no_mls_state": 2.949,
+    "recovery::tests::restore_and_migration_are_atomic_and_preserve_existing_state": 2.303,
+    "recovery_tests::crash_worker": 0.126,
+    "relationships::tests::codec_ids_and_validation": 1.916,
+    "recovery::tests::sticky_key_changes_revocations_and_expired_identity_survive_recovery": 4.409,
+    "recovery_tests::abrupt_exit_recovers_invitation_ratchets_transcript_and_device_lock": 5.297,
+    "relationships::tests::duplicate_application_ids_bind_sender_and_share_presentation": 2.106,
+    "relationships::tests::late_targets_counter_order_reactions_ownership_and_replay": 2.662,
+    "relationships::tests::legacy_migration_and_index_failure_preserve_crypto_and_transcript": 2.319,
+    "relationships::tests::multi_device_reactions_remove_only_that_devices_contribution": 3.327,
+    "ephemeral::tests::authenticated_events_loss_and_restart_leave_durable_ratchets_intact": 31.02,
+    "revocation_tests::creator_revocation_successor_and_reused_leaf_slot": 4.608,
+    "revocation_tests::historical_creator_commits_and_stale_peer_outbox": 4.374,
+    "secrets::tests::database_key_provisioning_retries_and_rejects_replacement": 0.115,
+    "secrets::tests::existing_lookup_never_provisions_or_rewrites_metadata": 0.107,
+    "revocation_tests::revocation_signatures_prefixes_wire_and_migration": 3.762,
+    "secrets::tests::locked_backend_leaves_pending_state_without_plaintext_fallback": 0.124,
+    "secrets::tests::metadata_commit_failure_is_resumable_and_never_deletes_an_item": 0.119,
+    "secrets::tests::missing_committed_key_and_wrong_binding_never_regenerate": 0.111,
+    "secrets::tests::old_plaintext_database_is_rejected_without_modification": 0.121,
+    "secrets::tests::pending_creation_survives_lost_response_without_replacing_key": 0.117,
+    "secrets::tests::process_locks::unrelated_child_cannot_extend_credential_lock_after_success_or_error": 0.141,
+    "secrets::tests::restore_retries_same_key_but_rejects_other_identity_or_kind": 0.139,
+    "tls::tests::defaults_and_invalid_configuration_fail_closed": 0.122,
+    "secrets::tests::identity_transaction_failure_reuses_the_protected_key_on_restart": 1.437,
+    "revocation_tests::revoke_leaf_atomic_remove_restart_and_future_secrecy": 4.402,
+    "tls::tests::missing_empty_and_malformed_ca_are_rejected": 0.12,
+    "transport::consumer_retry_tests::failed_readmission_does_not_retry_consumer_read": 0.119,
+    "transport::consumer_retry_tests::lost_consumer_response_recovers_once": 0.114,
+    "transport::consumer_retry_tests::persistent_timeout_is_bounded_and_other_errors_are_not_retried": 0.113,
+    "transport::consumer_retry_tests::new_admission_recovers_pending_info_inside_send_deadline": 0.119,
+    "transport::consumer_retry_tests::ready_rejection_wins_over_concurrent_admission": 0.114,
+    "transport::consumer_retry_tests::staged_ack_completes_once_with_or_without_reconnect": 0.111,
+    "transport::consumer_retry_tests::staged_ack_replays_only_pending_confirmation_once": 0.106,
+    "revocation_tests::unsupported_mls_identity_rotation_cannot_escape_revocation_binding": 3.177,
+    "trust_tests::expired_packages_remain_auditable_but_cannot_be_used_for_discovery": 1.478,
+    "trust_tests::fingerprints_verification_key_change_and_restart": 2.632,
+    "validation::online::tests::replica_health_requires_leader_and_all_current_peers": 0.112,
+    "validation::online::tests::reports_and_connect_errors_are_sanitized_and_versioned": 0.121,
+    "trust_tests::migration_preserves_state_and_rolls_back_on_failure": 1.397,
+    "validation::tests::engineering_2_offline_reports": 0.121,
+    "validation::tests::engineering_2_operator_handoff_reports": 0.122,
+    "validation::tests::keyring_errors_have_distinct_safe_diagnostics": 0.117,
+    "validation::tests::missing_home_is_never_initialized_and_reports_roundtrip": 0.187,
+    "validation::tests::raw_errors_never_enter_reports": 0.112,
+    "wire::compatibility::v1_reference_bytes_and_refusals": 0.118,
+    "wire::tests::ids_and_wire": 0.102,
+    "trust_tests::merkle_prefixes_tamper_signer_rollback_and_wire": 5.32,
+    "transport::enrollment_tests::public_enrollment_preserves_bindings_and_rejects_aliases": 6.193
+   },
+   "marker_jobs": [
+    "byo-nats (operator_jwt_standalone)",
+    "byo-nats (operator_jwt_cluster)",
+    "byo-nats (configuration_cluster)",
+    "byo-nats (configuration_standalone)"
+   ]
+  },
+  {
+   "url": "https://github.com/epochgrid/epochgrid/actions/runs/49971997341",
+   "createdAt": "2026-12-17T03:59:13Z",
+   "updatedAt": "2026-12-17T04:14:19Z",
+   "number": 119,
+   "conclusion": "success",
+   "attempt": 1,
+   "sample": "native",
+   "jobs": {
+    "build": {
+     "id": 154032283746,
+     "result": "success",
+     "seconds": 318
+    },
+    "byo-nats (operator_jwt_standalone)": {
+     "id": 154034672573,
+     "result": "success",
+     "seconds": 149
+    },
+    "byo-nats (configuration_cluster)": {
+     "id": 154034672585,
+     "result": "success",
+     "seconds": 174
+    },
+    "byo-nats (configuration_standalone)": {
+     "id": 154034672654,
+     "result": "success",
+     "seconds": 133
+    },
+    "byo-nats (operator_jwt_cluster)": {
+     "id": 154034672700,
+     "result": "success",
+     "seconds": 169
+    },
+    "tests (nats-3)": {
+     "id": 154034672833,
+     "result": "success",
+     "seconds": 177
+    },
+    "tests (unit)": {
+     "id": 154034672841,
+     "result": "success",
+     "seconds": 117
+    },
+    "tests (secrets)": {
+     "id": 154034672850,
+     "result": "success",
+     "seconds": 57
+    },
+    "tests (nats-0)": {
+     "id": 154034672859,
+     "result": "success",
+     "seconds": 80
+    },
+    "tests (smoke)": {
+     "id": 154034672889,
+     "result": "success",
+     "seconds": 304
+    },
+    "tests (nats-2)": {
+     "id": 154034672903,
+     "result": "success",
+     "seconds": 138
+    },
+    "tests (nats-1)": {
+     "id": 154034672923,
+     "result": "success",
+     "seconds": 175
+    },
+    "native-sample": {
+     "id": 154039041230,
+     "result": "success",
+     "seconds": 2
+    }
+   },
+   "phases": {
+    "build": [
+     [
+      "harness",
+      0.064,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.315,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.164,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.164,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.164,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.214,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.164,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      4.374,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "fmt",
+      0.465,
+      0,
+      "passed"
+     ],
+     [
+      "clippy",
+      159.453,
+      0,
+      "passed"
+     ],
+     [
+      "build",
+      115.482,
+      0,
+      "passed"
+     ],
+     [
+      "doctest",
+      13.781,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (operator_jwt_standalone)": [
+     [
+      "byo-nats",
+      0.365,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::operator_jwt_standalone",
+      110.466,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (configuration_cluster)": [
+     [
+      "byo-nats",
+      0.465,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::configuration_cluster",
+      93.373,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (configuration_standalone)": [
+     [
+      "byo-nats",
+      0.515,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::configuration_standalone",
+      92.27,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (operator_jwt_cluster)": [
+     [
+      "byo-nats",
+      0.264,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::operator_jwt_cluster",
+      105.127,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-3)": [
+     [
+      "nats",
+      0.465,
+      0,
+      "passed"
+     ],
+     [
+      "encrypted_recovery::encrypted_identity_recovery_and_fresh_device_messaging",
+      23.722,
+      0,
+      "passed"
+     ],
+     [
+      "nats_registration_and_restart",
+      13.172,
+      0,
+      "passed"
+     ],
+     [
+      "relationships::append_only_relationships_offline_replay_and_restart",
+      14.576,
+      0,
+      "passed"
+     ],
+     [
+      "tls::production_tls_enrollment_negative_trust_and_certificate_rotation",
+      23.623,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (unit)": [
+     [
+      "unit-epochgrid",
+      1.724,
+      0,
+      "passed"
+     ],
+     [
+      "unit-epochgrid-service",
+      10.866,
+      0,
+      "passed"
+     ],
+     [
+      "unit-registration",
+      1.968,
+      0,
+      "passed"
+     ],
+     [
+      "unit-epochgrid_core",
+      51.972,
+      0,
+      "passed"
+     ],
+     [
+      "AQ-PARSER-01",
+      0.032,
+      0,
+      "passed"
+     ],
+     [
+      "AQ-PARSER-02",
+      0.214,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (secrets)": [
+     [
+      "secrets::tests::live_keyring_restart_binding_duplicate_and_lock",
+      0.816,
+      0,
+      "passed"
+     ],
+     [
+      "validation::tests::live_validation_duplicate_swapped_and_locked_credentials",
+      2.971,
+      0,
+      "passed"
+     ],
+     [
+      "secrets::tests::live_unavailable_bus_is_bounded",
+      0.008,
+      0,
+      "passed"
+     ],
+     [
+      "secrets",
+      5.125,
+      0,
+      "passed"
+     ],
+     [
+      "secrets",
+      11.066,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-0)": [
+     [
+      "nats",
+      0.515,
+      0,
+      "passed"
+     ],
+     [
+      "attachments::encrypted_object_roundtrip_restart_tamper_and_expiration",
+      11.868,
+      0,
+      "passed"
+     ],
+     [
+      "ephemeral::encrypted_core_events_are_not_durable",
+      4.674,
+      0,
+      "passed"
+     ],
+     [
+      "ordinary_delivery_across_client_and_broker_restart",
+      6.077,
+      0,
+      "passed"
+     ],
+     [
+      "resume_pending_invitation_and_ambiguous_publish",
+      17.128,
+      0,
+      "passed"
+     ],
+     [
+      "verification::transparency_atomic_competing_appends_and_idempotence",
+      1.968,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (smoke)": [
+     [
+      "download-nats.sh",
+      0.515,
+      0,
+      "passed"
+     ],
+     [
+      "compose",
+      0.264,
+      0,
+      "passed"
+     ],
+     [
+      "compose",
+      33.571,
+      0,
+      "passed"
+     ],
+     [
+      "tui",
+      107.895,
+      0,
+      "passed"
+     ],
+     [
+      "dynamic-join",
+      13.47,
+      0,
+      "passed"
+     ],
+     [
+      "dynamic-tui",
+      23.223,
+      0,
+      "passed"
+     ],
+     [
+      "relations-tui",
+      50.365,
+      0,
+      "passed"
+     ],
+     [
+      "participants-tui",
+      37.182,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-2)": [
+     [
+      "nats",
+      0.515,
+      0,
+      "passed"
+     ],
+     [
+      "durable_history_offline_ack_recovery_and_server_restart",
+      43.873,
+      0,
+      "passed"
+     ],
+     [
+      "mvp::cli_mvp_ciphertext_only_and_restart",
+      13.219,
+      0,
+      "passed"
+     ],
+     [
+      "receipts::three_device_receipts_offline_restart_and_ciphertext_only",
+      22.218,
+      0,
+      "passed"
+     ],
+     [
+      "revocation::revoke_live_device_rekey_and_enforce_after_restart",
+      18.078,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-1)": [
+     [
+      "nats",
+      0.264,
+      0,
+      "passed"
+     ],
+     [
+      "auth_callout::dynamic_enrollment_inbox_isolation_revocation_without_reload",
+      41.969,
+      0,
+      "passed"
+     ],
+     [
+      "multi_device::enrollment_three_device_epochs_offline_and_restart",
+      34.576,
+      0,
+      "passed"
+     ],
+     [
+      "participants::explicit_service_participant_restart_and_removal",
+      32.92,
+      0,
+      "passed"
+     ],
+     [
+      "revocation::durable_intent_retries_failed_enforcement_and_service_restart",
+      8.532,
+      0,
+      "passed"
+     ],
+     [
+      "verification::verified_directory_migration_rollback_substitution_and_restart",
+      18.232,
+      0,
+      "passed"
+     ]
+    ]
+   },
+   "core": {
+    "attachments::tests::encryption_binding_tamper_expiry_limits_and_safe_rendering": 0.102,
+    "audit::tests::admission_audit_serializes_before_reading_sequence": 0.13,
+    "audit::tests::corrupt_metadata_and_byte_quota_fail_closed": 0.096,
+    "attachments::tests::migration_preserves_history_and_rolls_back_on_failure": 1.198,
+    "audit::tests::activation_policy_and_revocation_under_write_failure": 1.542,
+    "audit::tests::export_uses_reserve_and_survives_total_audit_exhaustion": 0.503,
+    "audit::tests::interrupted_migration_rolls_back_all_schema_changes": 0.098,
+    "audit::tests::incomplete_effect_survives_restart_and_denials_are_bounded": 0.459,
+    "audit::tests::migration_is_atomic_and_references_are_opaque": 0.103,
+    "audit::tests::encrypted_restart_export_and_retention": 1.85,
+    "audit::tests::issuance_rolls_back_when_audit_insert_fails": 0.384,
+    "audit::tests::rollback_reserve_sequence_and_schema": 0.093,
+    "audit::tests::missing_export_tail_leaves_only_incomplete_artifact": 0.492,
+    "attachments::tests::manifest_index_is_atomic_authenticated_and_survives_restart": 2.659,
+    "auth_callout::tests::control_role_lease_is_bounded_independently_of_device_ttl": 1.791,
+    "auth_callout::tests::audit_failure_closes_device_grants_but_preserves_repair_leases": 2.008,
+    "auth_callout::tests::diagnostic_counters_observe_decisions_and_known_overload": 2.045,
+    "auth_callout::tests::encrypted_claim_binding_and_negative_admission": 2.118,
+    "auth_callout::tests::enrollment_grants_only_enrollment_and_tampering_fails": 2.25,
+    "auth_callout::tests::failure_stages_exclude_private_error_text_and_preserve_storage_category": 2.418,
+    "auth_callout::tests::group_claims_are_exact_and_revocation_invalidates_reconnect": 2.486,
+    "auth_callout::tests::isolated_worker_cannot_gain_authority_grants": 2.588,
+    "authorization::tests::migration_preserves_existing_registry_and_rejects_invalid_groups": 0.575,
+    "auth_callout::tests::maximum_group_grant_fits_signed_encrypted_response_budget": 2.473,
+    "backend_roles::tests::runtime_roles_cannot_administer_streams_or_read_chat": 0.112,
+    "auth_callout::tests::operator_account_binding_and_signed_service_credential": 2.709,
+    "capacity::integration_tests::authenticated_audit_observation_can_use_recovery_space": 0.974,
+    "capacity::integration_tests::concurrent_invites_cannot_oversubscribe": 0.714,
+    "authorization::delivery::tests::durable_epoch_order_and_relay_authentication": 3.686,
+    "capacity::integration_tests::client_policy_refuses_active_home_and_lower_retained_usage": 1.501,
+    "capacity::integration_tests::pending_byte_boundary_recovery_reserve_and_sqlite_full_preserve_state": 0.976,
+    "authorization::tests::signed_policy_replay_removal_revocation_and_restart": 4.257,
+    "capacity::integration_tests::outbox_capacity_rolls_back_mls_and_retains_history": 2.165,
+    "capacity::tests::rate_boundaries_and_clock_regression": 0.09,
+    "capacity::tests::strict_capacity_ranges": 0.091,
+    "database::tests::crash_writer": 0.086,
+    "capacity::integration_tests::policy_limits_roll_back_membership_generations_and_new_groups": 2.111,
+    "capacity::integration_tests::registry_limit_rollback_idempotence_revocation_and_restart": 1.902,
+    "database::tests::encrypted_pages_wal_journal_restart_and_independent_keys": 1.004,
+    "database::tests::inspection_missing_partial_plaintext_and_wrong_metadata_never_initialize": 0.531,
+    "database::tests::inspection_rejects_swapped_database_keys_and_corruption": 0.758,
+    "database::tests::interrupted_creation_reuses_key_and_never_resets_established_state": 0.431,
+    "database::tests::process_crash_recovers_encrypted_wal": 0.413,
+    "database::tests::inspection_observes_live_wal_snapshot_without_writes_or_lock_loss": 1.993,
+    "database::tests::inspection_rejects_bindings_schema_and_control_identity_without_repair": 1.854,
+    "database::tests::provisioning_lock_prevents_competing_creation": 0.375,
+    "database::tests::registry_external_writer": 0.09,
+    "database::tests::registry_connections_see_other_process_invites_and_commits": 0.576,
+    "delivery::tests::ack_recovery_requires_timeout_and_new_admission": 0.096,
+    "database::tests::wrong_binding_corruption_and_plaintext_are_rejected_without_data_changes": 0.5,
+    "deployment::tests::bounded_contract_preserves_v1_and_enforces_finite_budgets": 0.101,
+    "deployment::tests::duplicate_subjects_and_multiple_failures_are_not_hidden": 0.085,
+    "deployment::tests::engineering_2_public_deployment_documents": 0.081,
+    "database::tests::real_identity_private_signer_transcript_and_registry_are_not_plaintext": 1.25,
+    "deployment::tests::generated_artifacts_match_independent_contract": 0.076,
+    "deployment::tests::historical_capacity_preserves_v1_files_and_matches_v2_resources": 0.092,
+    "deployment::tests::incompatible_fields_are_reported_individually": 0.1,
+    "deployment::tests::manifest_is_versioned_strict_and_roundtrips": 0.096,
+    "deployment::tests::operator_budgets_and_unrelated_settings_are_preserved": 0.093,
+    "diagnostics::tests::bounded_versions_unknown_exit_and_saturation": 0.087,
+    "delivery::tests::welcome_authentication_rollback_and_retry": 2.032,
+    "ephemeral::tests::typing_stop_reordering_expiry_epoch_and_capacity": 0.106,
+    "devices::tests::lists_validate_binding_duplicates_and_wire_abi": 1.609,
+    "file_lock::tests::child_drop_cannot_unlock_live_parent_and_failed_acquisition_cannot_unlock_owner": 0.093,
+    "groups::tests::group_persists_and_creation_is_atomic": 0.896,
+    "history::tests::legacy_plaintext_gaps_and_other_groups_are_preserved": 1.751,
+    "epochs::tests::third_device_commit_rollback_epoch_floor_and_restart": 3.603,
+    "history::tests::ordered_history_replay_quarantine_and_restart": 1.971,
+    "history::tests::transcript_failure_rolls_back_ratchet_and_delivery_progress": 1.751,
+    "identity::tests::persisted_identity_and_binding": 1.055,
+    "identity_model::tests::canonical_users_tokens_device_binding_and_restart": 1.936,
+    "identity_model::tests::expired_tokens_fail_without_rebinding": 0.381,
+    "identity_model::tests::concurrent_redemption_has_one_winner_and_preserves_exact_retry": 2.014,
+    "messaging::tests::authenticated_ciphertext_tampering_replay_and_restart": 2.17,
+    "participants::tests::participant_response_atomic_restart_replay_and_no_loops": 2.067,
+    "receipts::tests::migration_backfills_without_reset_and_rolls_back_failure": 1.82,
+    "participants::tests::removal_advances_epoch_and_excludes_service_from_future_plaintext": 2.83,
+    "capacity::integration_tests::maximum_retained_snapshots_fit_with_revocation_headroom": 22.536,
+    "receipts::tests::receipt_states_authentication_idempotence_and_restart": 2.337,
+    "recovery::tests::rejects_tamper_truncation_versions_trailing_bytes_and_invalid_secrets": 0.806,
+    "recovery::tests::encrypted_recovery_preserves_control_and_trust_but_no_mls_state": 2.425,
+    "recovery::tests::restore_and_migration_are_atomic_and_preserve_existing_state": 1.95,
+    "recovery_tests::crash_worker": 0.092,
+    "relationships::tests::codec_ids_and_validation": 1.618,
+    "recovery::tests::sticky_key_changes_revocations_and_expired_identity_survive_recovery": 3.761,
+    "recovery_tests::abrupt_exit_recovers_invitation_ratchets_transcript_and_device_lock": 4.369,
+    "relationships::tests::duplicate_application_ids_bind_sender_and_share_presentation": 1.828,
+    "relationships::tests::late_targets_counter_order_reactions_ownership_and_replay": 2.363,
+    "relationships::tests::legacy_migration_and_index_failure_preserve_crypto_and_transcript": 1.967,
+    "relationships::tests::multi_device_reactions_remove_only_that_devices_contribution": 2.836,
+    "revocation_tests::creator_revocation_successor_and_reused_leaf_slot": 3.921,
+    "revocation_tests::historical_creator_commits_and_stale_peer_outbox": 3.718,
+    "ephemeral::tests::authenticated_events_loss_and_restart_leave_durable_ratchets_intact": 26.494,
+    "secrets::tests::database_key_provisioning_retries_and_rejects_replacement": 0.089,
+    "secrets::tests::existing_lookup_never_provisions_or_rewrites_metadata": 0.1,
+    "revocation_tests::revocation_signatures_prefixes_wire_and_migration": 3.179,
+    "secrets::tests::locked_backend_leaves_pending_state_without_plaintext_fallback": 0.086,
+    "secrets::tests::metadata_commit_failure_is_resumable_and_never_deletes_an_item": 0.094,
+    "secrets::tests::missing_committed_key_and_wrong_binding_never_regenerate": 0.111,
+    "secrets::tests::old_plaintext_database_is_rejected_without_modification": 0.092,
+    "secrets::tests::pending_creation_survives_lost_response_without_replacing_key": 0.102,
+    "secrets::tests::process_locks::unrelated_child_cannot_extend_credential_lock_after_success_or_error": 0.107,
+    "secrets::tests::restore_retries_same_key_but_rejects_other_identity_or_kind": 0.089,
+    "tls::tests::defaults_and_invalid_configuration_fail_closed": 0.087,
+    "tls::tests::missing_empty_and_malformed_ca_are_rejected": 0.094,
+    "secrets::tests::identity_transaction_failure_reuses_the_protected_key_on_restart": 1.205,
+    "transport::consumer_retry_tests::failed_readmission_does_not_retry_consumer_read": 0.092,
+    "transport::consumer_retry_tests::lost_consumer_response_recovers_once": 0.087,
+    "transport::consumer_retry_tests::new_admission_recovers_pending_info_inside_send_deadline": 0.086,
+    "transport::consumer_retry_tests::persistent_timeout_is_bounded_and_other_errors_are_not_retried": 0.096,
+    "transport::consumer_retry_tests::ready_rejection_wins_over_concurrent_admission": 0.09,
+    "transport::consumer_retry_tests::staged_ack_completes_once_with_or_without_reconnect": 0.092,
+    "transport::consumer_retry_tests::staged_ack_replays_only_pending_confirmation_once": 0.101,
+    "revocation_tests::unsupported_mls_identity_rotation_cannot_escape_revocation_binding": 2.777,
+    "trust_tests::expired_packages_remain_auditable_but_cannot_be_used_for_discovery": 1.242,
+    "revocation_tests::revoke_leaf_atomic_remove_restart_and_future_secrecy": 3.853,
+    "trust_tests::migration_preserves_state_and_rolls_back_on_failure": 1.211,
+    "validation::online::tests::replica_health_requires_leader_and_all_current_peers": 0.108,
+    "trust_tests::fingerprints_verification_key_change_and_restart": 2.301,
+    "validation::online::tests::reports_and_connect_errors_are_sanitized_and_versioned": 0.099,
+    "validation::tests::engineering_2_offline_reports": 0.103,
+    "validation::tests::keyring_errors_have_distinct_safe_diagnostics": 0.085,
+    "validation::tests::engineering_2_operator_handoff_reports": 0.094,
+    "validation::tests::raw_errors_never_enter_reports": 0.086,
+    "validation::tests::missing_home_is_never_initialized_and_reports_roundtrip": 0.143,
+    "wire::compatibility::v1_reference_bytes_and_refusals": 0.103,
+    "wire::tests::ids_and_wire": 0.087,
+    "transport::enrollment_tests::public_enrollment_preserves_bindings_and_rejects_aliases": 5.516,
+    "trust_tests::merkle_prefixes_tamper_signer_rollback_and_wire": 4.741
+   },
+   "marker_jobs": [
+    "byo-nats (operator_jwt_standalone)",
+    "byo-nats (configuration_cluster)",
+    "byo-nats (configuration_standalone)",
+    "byo-nats (operator_jwt_cluster)"
+   ]
+  },
+  {
+   "url": "https://github.com/epochgrid/epochgrid/actions/runs/49972000847",
+   "createdAt": "2026-12-17T03:59:14Z",
+   "updatedAt": "2026-12-17T04:13:15Z",
+   "number": 120,
+   "conclusion": "success",
+   "attempt": 1,
+   "sample": "full",
+   "jobs": {
+    "linux-build": {
+     "id": 154032294350,
+     "result": "success",
+     "seconds": 420
+    },
+    "qualification-environment": {
+     "id": 154032294736,
+     "result": "success",
+     "seconds": 66
+    },
+    "build": {
+     "id": 154032294786,
+     "result": "success",
+     "seconds": 307
+    },
+    "byo-nats (operator_jwt_standalone)": {
+     "id": 154034602904,
+     "result": "success",
+     "seconds": 163
+    },
+    "tests (nats-0)": {
+     "id": 154034602916,
+     "result": "success",
+     "seconds": 77
+    },
+    "byo-nats (configuration_cluster)": {
+     "id": 154034602926,
+     "result": "success",
+     "seconds": 169
+    },
+    "byo-nats (configuration_standalone)": {
+     "id": 154034602929,
+     "result": "success",
+     "seconds": 145
+    },
+    "tests (nats-2)": {
+     "id": 154034602934,
+     "result": "success",
+     "seconds": 151
+    },
+    "tests (unit)": {
+     "id": 154034602948,
+     "result": "success",
+     "seconds": 101
+    },
+    "byo-nats (operator_jwt_cluster)": {
+     "id": 154034602978,
+     "result": "success",
+     "seconds": 183
+    },
+    "tests (nats-3)": {
+     "id": 154034602986,
+     "result": "success",
+     "seconds": 157
+    },
+    "tests (nats-1)": {
+     "id": 154034603018,
+     "result": "success",
+     "seconds": 166
+    },
+    "tests (smoke)": {
+     "id": 154034603042,
+     "result": "success",
+     "seconds": 276
+    },
+    "tests (secrets)": {
+     "id": 154034603092,
+     "result": "success",
+     "seconds": 75
+    },
+    "image-build": {
+     "id": 154035456518,
+     "result": "success",
+     "seconds": 40
+    },
+    "linux-qualify (smoke)": {
+     "id": 154035456560,
+     "result": "success",
+     "seconds": 119
+    },
+    "linux-qualify (configuration_cluster)": {
+     "id": 154035456605,
+     "result": "success",
+     "seconds": 144
+    },
+    "linux-qualify (configuration_standalone)": {
+     "id": 154035456607,
+     "result": "success",
+     "seconds": 134
+    },
+    "linux-qualify (operator_jwt_cluster)": {
+     "id": 154035456614,
+     "result": "success",
+     "seconds": 152
+    },
+    "linux-qualify (operator_jwt_standalone)": {
+     "id": 154035456628,
+     "result": "success",
+     "seconds": 130
+    },
+    "image-qualify (configuration_standalone)": {
+     "id": 154037129154,
+     "result": "success",
+     "seconds": 132
+    },
+    "image-qualify (configuration_cluster)": {
+     "id": 154037129176,
+     "result": "success",
+     "seconds": 145
+    },
+    "image-qualify (operator_jwt_cluster)": {
+     "id": 154037129214,
+     "result": "success",
+     "seconds": 169
+    },
+    "image-qualify (operator_jwt_standalone)": {
+     "id": 154037129255,
+     "result": "success",
+     "seconds": 155
+    },
+    "image-qualify (smoke)": {
+     "id": 154037129360,
+     "result": "success",
+     "seconds": 125
+    },
+    "validate": {
+     "id": 154038532010,
+     "result": "success",
+     "seconds": 7
+    }
+   },
+   "phases": {
+    "linux-build": [
+     [
+      "python3",
+      399.092,
+      0,
+      "passed"
+     ]
+    ],
+    "qualification-environment": [
+     [
+      "docker",
+      51.404,
+      0,
+      "passed"
+     ]
+    ],
+    "build": [
+     [
+      "harness",
+      0.064,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.264,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.164,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.164,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.214,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.164,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      4.374,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "harness",
+      0.114,
+      0,
+      "passed"
+     ],
+     [
+      "fmt",
+      0.465,
+      0,
+      "passed"
+     ],
+     [
+      "clippy",
+      153.576,
+      0,
+      "passed"
+     ],
+     [
+      "build",
+      111.319,
+      0,
+      "passed"
+     ],
+     [
+      "doctest",
+      13.183,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (operator_jwt_standalone)": [
+     [
+      "byo-nats",
+      1.266,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::operator_jwt_standalone",
+      91.819,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-0)": [
+     [
+      "nats",
+      0.314,
+      0,
+      "passed"
+     ],
+     [
+      "attachments::encrypted_object_roundtrip_restart_tamper_and_expiration",
+      12.569,
+      0,
+      "passed"
+     ],
+     [
+      "ephemeral::encrypted_core_events_are_not_durable",
+      5.023,
+      0,
+      "passed"
+     ],
+     [
+      "ordinary_delivery_across_client_and_broker_restart",
+      10.164,
+      0,
+      "passed"
+     ],
+     [
+      "resume_pending_invitation_and_ambiguous_publish",
+      13.471,
+      0,
+      "passed"
+     ],
+     [
+      "verification::transparency_atomic_competing_appends_and_idempotence",
+      2.218,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (configuration_cluster)": [
+     [
+      "byo-nats",
+      0.315,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::configuration_cluster",
+      118.586,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (configuration_standalone)": [
+     [
+      "byo-nats",
+      0.365,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::configuration_standalone",
+      80.416,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-2)": [
+     [
+      "nats",
+      0.214,
+      0,
+      "passed"
+     ],
+     [
+      "durable_history_offline_ack_recovery_and_server_restart",
+      42.771,
+      0,
+      "passed"
+     ],
+     [
+      "mvp::cli_mvp_ciphertext_only_and_restart",
+      13.771,
+      0,
+      "passed"
+     ],
+     [
+      "receipts::three_device_receipts_offline_restart_and_ciphertext_only",
+      22.97,
+      0,
+      "passed"
+     ],
+     [
+      "revocation::revoke_live_device_rekey_and_enforce_after_restart",
+      19.031,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (unit)": [
+     [
+      "unit-epochgrid",
+      1.673,
+      0,
+      "passed"
+     ],
+     [
+      "unit-epochgrid-service",
+      8.898,
+      0,
+      "passed"
+     ],
+     [
+      "unit-registration",
+      2.068,
+      0,
+      "passed"
+     ],
+     [
+      "unit-epochgrid_core",
+      53.931,
+      0,
+      "passed"
+     ],
+     [
+      "AQ-PARSER-01",
+      0.064,
+      0,
+      "passed"
+     ],
+     [
+      "AQ-PARSER-02",
+      0.265,
+      0,
+      "passed"
+     ]
+    ],
+    "byo-nats (operator_jwt_cluster)": [
+     [
+      "byo-nats",
+      0.314,
+      0,
+      "passed"
+     ],
+     [
+      "byo_nats::operator_jwt_cluster",
+      99.835,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-3)": [
+     [
+      "nats",
+      0.415,
+      0,
+      "passed"
+     ],
+     [
+      "encrypted_recovery::encrypted_identity_recovery_and_fresh_device_messaging",
+      23.522,
+      0,
+      "passed"
+     ],
+     [
+      "nats_registration_and_restart",
+      13.172,
+      0,
+      "passed"
+     ],
+     [
+      "relationships::append_only_relationships_offline_replay_and_restart",
+      14.524,
+      0,
+      "passed"
+     ],
+     [
+      "tls::production_tls_enrollment_negative_trust_and_certificate_rotation",
+      23.523,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (nats-1)": [
+     [
+      "nats",
+      0.365,
+      0,
+      "passed"
+     ],
+     [
+      "auth_callout::dynamic_enrollment_inbox_isolation_revocation_without_reload",
+      30.032,
+      0,
+      "passed"
+     ],
+     [
+      "multi_device::enrollment_three_device_epochs_offline_and_restart",
+      25.329,
+      0,
+      "passed"
+     ],
+     [
+      "participants::explicit_service_participant_restart_and_removal",
+      21.619,
+      0,
+      "passed"
+     ],
+     [
+      "revocation::durable_intent_retries_failed_enforcement_and_service_restart",
+      5.075,
+      0,
+      "passed"
+     ],
+     [
+      "verification::verified_directory_migration_rollback_substitution_and_restart",
+      13.972,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (smoke)": [
+     [
+      "download-nats.sh",
+      0.314,
+      0,
+      "passed"
+     ],
+     [
+      "compose",
+      0.264,
+      0,
+      "passed"
+     ],
+     [
+      "compose",
+      32.168,
+      0,
+      "passed"
+     ],
+     [
+      "tui",
+      91.724,
+      0,
+      "passed"
+     ],
+     [
+      "dynamic-join",
+      13.02,
+      0,
+      "passed"
+     ],
+     [
+      "dynamic-tui",
+      15.678,
+      0,
+      "passed"
+     ],
+     [
+      "relations-tui",
+      33.67,
+      0,
+      "passed"
+     ],
+     [
+      "participants-tui",
+      41.469,
+      0,
+      "passed"
+     ]
+    ],
+    "tests (secrets)": [
+     [
+      "secrets::tests::live_keyring_restart_binding_duplicate_and_lock",
+      1.016,
+      0,
+      "passed"
+     ],
+     [
+      "validation::tests::live_validation_duplicate_swapped_and_locked_credentials",
+      3.823,
+      0,
+      "passed"
+     ],
+     [
+      "secrets::tests::live_unavailable_bus_is_bounded",
+      0.008,
+      0,
+      "passed"
+     ],
+     [
+      "secrets",
+      6.327,
+      0,
+      "passed"
+     ],
+     [
+      "secrets",
+      11.92,
+      0,
+      "passed"
+     ]
+    ],
+    "image-build": [
+     [
+      "python3",
+      23.522,
+      0,
+      "passed"
+     ]
+    ],
+    "linux-qualify (smoke)": [
+     [
+      "docker",
+      3.271,
+      0,
+      "passed"
+     ],
+     [
+      "download-nats.sh",
+      0.314,
+      0,
+      "passed"
+     ],
+     [
+      "docker",
+      5.826,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      1.266,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      6.429,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      0.464,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      33.721,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      5.524,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      4.472,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      5.475,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      3.871,
+      0,
+      "passed"
+     ],
+     [
+      "python3",
+      62.118,
+      0,
+      "passed"
+     ]
+    ],
+    "linux-qualify (configuration_cluster)": [
+     [
+      "docker",
+      4.364,
+      0,
+      "passed"
+     ],
+     [
+      "download-nats.sh",
+      0.214,
+      0,
+      "passed"
+     ],
+     [
+      "docker",
+      4.122,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      66.478,
+      0,
+      "passed"
+     ],
+     [
+      "python3",
+      67.23,
+      0,
+      "passed"
+     ]
+    ],
+    "linux-qualify (configuration_standalone)": [
+     [
+      "docker",
+      11.718,
+      0,
+      "passed"
+     ],
+     [
+      "download-nats.sh",
+      0.365,
+      0,
+      "passed"
+     ],
+     [
+      "docker",
+      0.816,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      54.927,
+      0,
+      "passed"
+     ],
+     [
+      "python3",
+      55.878,
+      0,
+      "passed"
+     ]
+    ],
+    "linux-qualify (operator_jwt_cluster)": [
+     [
+      "docker",
+      7.832,
+      0,
+      "passed"
+     ],
+     [
+      "download-nats.sh",
+      0.515,
+      0,
+      "passed"
+     ],
+     [
+      "docker",
+      0.415,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      79.837,
+      0,
+      "passed"
+     ],
+     [
+      "python3",
+      80.767,
+      0,
+      "passed"
+     ]
+    ],
+    "linux-qualify (operator_jwt_standalone)": [
+     [
+      "docker",
+      11.868,
+      0,
+      "passed"
+     ],
+     [
+      "download-nats.sh",
+      0.465,
+      0,
+      "passed"
+     ],
+     [
+      "docker",
+      0.866,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      65.829,
+      0,
+      "passed"
+     ],
+     [
+      "python3",
+      66.682,
+      0,
+      "passed"
+     ]
+    ],
+    "image-qualify (configuration_standalone)": [
+     [
+      "docker",
+      8.537,
+      0,
+      "passed"
+     ],
+     [
+      "download-nats.sh",
+      0.415,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      79.989,
+      0,
+      "passed"
+     ],
+     [
+      "python3",
+      82.02,
+      0,
+      "passed"
+     ]
+    ],
+    "image-qualify (configuration_cluster)": [
+     [
+      "docker",
+      8.53,
+      0,
+      "passed"
+     ],
+     [
+      "download-nats.sh",
+      0.264,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      91.068,
+      0,
+      "passed"
+     ],
+     [
+      "python3",
+      93.022,
+      0,
+      "passed"
+     ]
+    ],
+    "image-qualify (operator_jwt_cluster)": [
+     [
+      "docker",
+      4.809,
+      0,
+      "passed"
+     ],
+     [
+      "download-nats.sh",
+      0.465,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      89.483,
+      0,
+      "passed"
+     ],
+     [
+      "python3",
+      93.672,
+      0,
+      "passed"
+     ]
+    ],
+    "image-qualify (operator_jwt_standalone)": [
+     [
+      "docker",
+      8.333,
+      0,
+      "passed"
+     ],
+     [
+      "download-nats.sh",
+      0.415,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      90.968,
+      0,
+      "passed"
+     ],
+     [
+      "python3",
+      92.821,
+      0,
+      "passed"
+     ]
+    ],
+    "image-qualify (smoke)": [
+     [
+      "docker",
+      3.972,
+      0,
+      "passed"
+     ],
+     [
+      "download-nats.sh",
+      0.364,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      2.418,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      9.736,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      1.517,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      6.527,
+      0,
+      "passed"
+     ],
+     [
+      "with-test-keyring.sh",
+      5.124,
+      0,
+      "passed"
+     ],
+     [
+      "python3",
+      25.525,
+      0,
+      "passed"
+     ],
+     [
+      "python3",
+      29.485,
+      0,
+      "passed"
+     ],
+     [
+      "python3",
+      8.484,
+      0,
+      "passed"
+     ]
+    ]
+   },
+   "core": {
+    "attachments::tests::encryption_binding_tamper_expiry_limits_and_safe_rendering": 0.139,
+    "audit::tests::admission_audit_serializes_before_reading_sequence": 0.12,
+    "audit::tests::corrupt_metadata_and_byte_quota_fail_closed": 0.118,
+    "attachments::tests::migration_preserves_history_and_rolls_back_on_failure": 1.117,
+    "audit::tests::activation_policy_and_revocation_under_write_failure": 1.492,
+    "audit::tests::export_uses_reserve_and_survives_total_audit_exhaustion": 0.461,
+    "audit::tests::interrupted_migration_rolls_back_all_schema_changes": 0.098,
+    "audit::tests::incomplete_effect_survives_restart_and_denials_are_bounded": 0.422,
+    "audit::tests::migration_is_atomic_and_references_are_opaque": 0.098,
+    "audit::tests::issuance_rolls_back_when_audit_insert_fails": 0.377,
+    "audit::tests::encrypted_restart_export_and_retention": 1.728,
+    "audit::tests::rollback_reserve_sequence_and_schema": 0.108,
+    "attachments::tests::manifest_index_is_atomic_authenticated_and_survives_restart": 2.449,
+    "audit::tests::missing_export_tail_leaves_only_incomplete_artifact": 0.479,
+    "auth_callout::tests::control_role_lease_is_bounded_independently_of_device_ttl": 1.638,
+    "auth_callout::tests::audit_failure_closes_device_grants_but_preserves_repair_leases": 1.816,
+    "auth_callout::tests::diagnostic_counters_observe_decisions_and_known_overload": 2.045,
+    "auth_callout::tests::encrypted_claim_binding_and_negative_admission": 2.194,
+    "auth_callout::tests::enrollment_grants_only_enrollment_and_tampering_fails": 6.848,
+    "auth_callout::tests::failure_stages_exclude_private_error_text_and_preserve_storage_category": 6.777,
+    "auth_callout::tests::group_claims_are_exact_and_revocation_invalidates_reconnect": 6.352,
+    "auth_callout::tests::isolated_worker_cannot_gain_authority_grants": 6.298,
+    "authorization::tests::migration_preserves_existing_registry_and_rejects_invalid_groups": 0.464,
+    "auth_callout::tests::maximum_group_grant_fits_signed_encrypted_response_budget": 1.791,
+    "backend_roles::tests::runtime_roles_cannot_administer_streams_or_read_chat": 0.085,
+    "auth_callout::tests::operator_account_binding_and_signed_service_credential": 1.951,
+    "capacity::integration_tests::authenticated_audit_observation_can_use_recovery_space": 0.702,
+    "authorization::delivery::tests::durable_epoch_order_and_relay_authentication": 2.803,
+    "capacity::integration_tests::client_policy_refuses_active_home_and_lower_retained_usage": 1.06,
+    "capacity::integration_tests::concurrent_invites_cannot_oversubscribe": 0.539,
+    "capacity::integration_tests::pending_byte_boundary_recovery_reserve_and_sqlite_full_preserve_state": 0.695,
+    "authorization::tests::signed_policy_replay_removal_revocation_and_restart": 3.044,
+    "capacity::integration_tests::outbox_capacity_rolls_back_mls_and_retains_history": 1.973,
+    "capacity::tests::rate_boundaries_and_clock_regression": 0.101,
+    "capacity::tests::strict_capacity_ranges": 0.08,
+    "database::tests::crash_writer": 0.112,
+    "capacity::integration_tests::registry_limit_rollback_idempotence_revocation_and_restart": 1.836,
+    "capacity::integration_tests::policy_limits_roll_back_membership_generations_and_new_groups": 1.971,
+    "database::tests::inspection_missing_partial_plaintext_and_wrong_metadata_never_initialize": 0.464,
+    "database::tests::encrypted_pages_wal_journal_restart_and_independent_keys": 0.906,
+    "database::tests::inspection_rejects_swapped_database_keys_and_corruption": 0.644,
+    "database::tests::interrupted_creation_reuses_key_and_never_resets_established_state": 0.366,
+    "database::tests::process_crash_recovers_encrypted_wal": 0.36,
+    "database::tests::inspection_observes_live_wal_snapshot_without_writes_or_lock_loss": 1.959,
+    "database::tests::inspection_rejects_bindings_schema_and_control_identity_without_repair": 1.697,
+    "database::tests::provisioning_lock_prevents_competing_creation": 0.328,
+    "database::tests::registry_external_writer": 0.107,
+    "database::tests::registry_connections_see_other_process_invites_and_commits": 0.542,
+    "delivery::tests::ack_recovery_requires_timeout_and_new_admission": 0.085,
+    "database::tests::wrong_binding_corruption_and_plaintext_are_rejected_without_data_changes": 0.431,
+    "deployment::tests::bounded_contract_preserves_v1_and_enforces_finite_budgets": 0.089,
+    "deployment::tests::duplicate_subjects_and_multiple_failures_are_not_hidden": 0.126,
+    "deployment::tests::engineering_2_public_deployment_documents": 0.129,
+    "deployment::tests::generated_artifacts_match_independent_contract": 0.12,
+    "database::tests::real_identity_private_signer_transcript_and_registry_are_not_plaintext": 1.223,
+    "deployment::tests::historical_capacity_preserves_v1_files_and_matches_v2_resources": 0.111,
+    "deployment::tests::incompatible_fields_are_reported_individually": 0.113,
+    "deployment::tests::manifest_is_versioned_strict_and_roundtrips": 0.108,
+    "deployment::tests::operator_budgets_and_unrelated_settings_are_preserved": 0.104,
+    "diagnostics::tests::bounded_versions_unknown_exit_and_saturation": 0.126,
+    "delivery::tests::welcome_authentication_rollback_and_retry": 2.164,
+    "ephemeral::tests::typing_stop_reordering_expiry_epoch_and_capacity": 0.129,
+    "devices::tests::lists_validate_binding_duplicates_and_wire_abi": 1.839,
+    "file_lock::tests::child_drop_cannot_unlock_live_parent_and_failed_acquisition_cannot_unlock_owner": 0.165,
+    "groups::tests::group_persists_and_creation_is_atomic": 1.216,
+    "history::tests::legacy_plaintext_gaps_and_other_groups_are_preserved": 2.267,
+    "epochs::tests::third_device_commit_rollback_epoch_floor_and_restart": 4.196,
+    "history::tests::transcript_failure_rolls_back_ratchet_and_delivery_progress": 1.599,
+    "history::tests::ordered_history_replay_quarantine_and_restart": 1.916,
+    "identity::tests::persisted_identity_and_binding": 0.974,
+    "identity_model::tests::canonical_users_tokens_device_binding_and_restart": 1.83,
+    "identity_model::tests::expired_tokens_fail_without_rebinding": 0.363,
+    "identity_model::tests::concurrent_redemption_has_one_winner_and_preserves_exact_retry": 1.981,
+    "messaging::tests::authenticated_ciphertext_tampering_replay_and_restart": 2.058,
+    "participants::tests::participant_response_atomic_restart_replay_and_no_loops": 1.997,
+    "receipts::tests::migration_backfills_without_reset_and_rolls_back_failure": 1.621,
+    "participants::tests::removal_advances_epoch_and_excludes_service_from_future_plaintext": 2.741,
+    "receipts::tests::receipt_states_authentication_idempotence_and_restart": 2.364,
+    "capacity::integration_tests::maximum_retained_snapshots_fit_with_revocation_headroom": 22.539,
+    "recovery::tests::rejects_tamper_truncation_versions_trailing_bytes_and_invalid_secrets": 0.687,
+    "recovery::tests::encrypted_recovery_preserves_control_and_trust_but_no_mls_state": 2.649,
+    "recovery::tests::restore_and_migration_are_atomic_and_preserve_existing_state": 1.767,
+    "recovery_tests::crash_worker": 0.094,
+    "relationships::tests::codec_ids_and_validation": 1.511,
+    "recovery::tests::sticky_key_changes_revocations_and_expired_identity_survive_recovery": 3.305,
+    "recovery_tests::abrupt_exit_recovers_invitation_ratchets_transcript_and_device_lock": 4.069,
+    "relationships::tests::duplicate_application_ids_bind_sender_and_share_presentation": 1.672,
+    "relationships::tests::late_targets_counter_order_reactions_ownership_and_replay": 2.118,
+    "relationships::tests::legacy_migration_and_index_failure_preserve_crypto_and_transcript": 1.79,
+    "relationships::tests::multi_device_reactions_remove_only_that_devices_contribution": 2.606,
+    "revocation_tests::creator_revocation_successor_and_reused_leaf_slot": 3.807,
+    "revocation_tests::historical_creator_commits_and_stale_peer_outbox": 3.453,
+    "revocation_tests::revocation_signatures_prefixes_wire_and_migration": 3.149,
+    "secrets::tests::database_key_provisioning_retries_and_rejects_replacement": 0.099,
+    "secrets::tests::existing_lookup_never_provisions_or_rewrites_metadata": 0.096,
+    "ephemeral::tests::authenticated_events_loss_and_restart_leave_durable_ratchets_intact": 27.331,
+    "secrets::tests::locked_backend_leaves_pending_state_without_plaintext_fallback": 0.108,
+    "secrets::tests::metadata_commit_failure_is_resumable_and_never_deletes_an_item": 0.099,
+    "secrets::tests::missing_committed_key_and_wrong_binding_never_regenerate": 0.109,
+    "secrets::tests::old_plaintext_database_is_rejected_without_modification": 0.101,
+    "secrets::tests::pending_creation_survives_lost_response_without_replacing_key": 0.101,
+    "secrets::tests::process_locks::unrelated_child_cannot_extend_credential_lock_after_success_or_error": 0.102,
+    "secrets::tests::restore_retries_same_key_but_rejects_other_identity_or_kind": 0.106,
+    "tls::tests::defaults_and_invalid_configuration_fail_closed": 0.1,
+    "tls::tests::missing_empty_and_malformed_ca_are_rejected": 0.096,
+    "secrets::tests::identity_transaction_failure_reuses_the_protected_key_on_restart": 1.081,
+    "transport::consumer_retry_tests::failed_readmission_does_not_retry_consumer_read": 0.088,
+    "transport::consumer_retry_tests::lost_consumer_response_recovers_once": 0.092,
+    "transport::consumer_retry_tests::new_admission_recovers_pending_info_inside_send_deadline": 0.089,
+    "transport::consumer_retry_tests::persistent_timeout_is_bounded_and_other_errors_are_not_retried": 0.081,
+    "transport::consumer_retry_tests::ready_rejection_wins_over_concurrent_admission": 0.09,
+    "transport::consumer_retry_tests::staged_ack_completes_once_with_or_without_reconnect": 0.085,
+    "transport::consumer_retry_tests::staged_ack_replays_only_pending_confirmation_once": 0.087,
+    "revocation_tests::unsupported_mls_identity_rotation_cannot_escape_revocation_binding": 2.581,
+    "revocation_tests::revoke_leaf_atomic_remove_restart_and_future_secrecy": 3.524,
+    "trust_tests::expired_packages_remain_auditable_but_cannot_be_used_for_discovery": 1.195,
+    "trust_tests::migration_preserves_state_and_rolls_back_on_failure": 1.061,
+    "trust_tests::fingerprints_verification_key_change_and_restart": 2.112,
+    "validation::online::tests::replica_health_requires_leader_and_all_current_peers": 0.089,
+    "validation::online::tests::reports_and_connect_errors_are_sanitized_and_versioned": 0.09,
+    "validation::tests::engineering_2_offline_reports": 0.095,
+    "validation::tests::engineering_2_operator_handoff_reports": 0.092,
+    "validation::tests::keyring_errors_have_distinct_safe_diagnostics": 0.094,
+    "validation::tests::missing_home_is_never_initialized_and_reports_roundtrip": 0.144,
+    "validation::tests::raw_errors_never_enter_reports": 0.094,
+    "wire::compatibility::v1_reference_bytes_and_refusals": 0.092,
+    "wire::tests::ids_and_wire": 0.093,
+    "transport::enrollment_tests::public_enrollment_preserves_bindings_and_rejects_aliases": 4.913,
+    "trust_tests::merkle_prefixes_tamper_signer_rollback_and_wire": 4.28
+   },
+   "marker_jobs": [
+    "byo-nats (operator_jwt_standalone)",
+    "byo-nats (configuration_cluster)",
+    "byo-nats (configuration_standalone)",
+    "byo-nats (operator_jwt_cluster)",
+    "linux-qualify (configuration_cluster)",
+    "linux-qualify (configuration_standalone)",
+    "linux-qualify (operator_jwt_cluster)",
+    "linux-qualify (operator_jwt_standalone)",
+    "image-qualify (configuration_standalone)",
+    "image-qualify (configuration_cluster)",
+    "image-qualify (operator_jwt_cluster)",
+    "image-qualify (operator_jwt_standalone)"
+   ]
+  }
+ ],
+ "receipts": {
+  "image-results-configuration_cluster/qualification-configuration_cluster.json": {
+   "commit": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+   "execution_seconds": 91.522,
+   "fixture_image_id": "sha256:cd43c4e4d930fe449f6b0fbfdc6db1a3bea2b238d9bc241157148c8e9abc75ac",
+   "fixture_prefix": "eg-image-375fe31f0b96",
+   "image_id": "sha256:7ce4fdb89ecfa919acca58cfc4ca1fb3bc469807d99b66babe9ae3dde577a77d",
+   "phase": "complete",
+   "result": "passed",
+   "schema": 1,
+   "seconds": 92.911,
+   "setup_seconds": 1.094,
+   "source_sha256": "d4758d1a2f5c98c5c98a9faa85e4d804d5eb66183ec4cd98372b3b8591a410df",
+   "suite": "configuration_cluster"
+  },
+  "image-results-configuration_standalone/qualification-configuration_standalone.json": {
+   "commit": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+   "execution_seconds": 80.495,
+   "fixture_image_id": "sha256:cd43c4e4d930fe449f6b0fbfdc6db1a3bea2b238d9bc241157148c8e9abc75ac",
+   "fixture_prefix": "eg-image-c8de7cd3f088",
+   "image_id": "sha256:7ce4fdb89ecfa919acca58cfc4ca1fb3bc469807d99b66babe9ae3dde577a77d",
+   "phase": "complete",
+   "result": "passed",
+   "schema": 1,
+   "seconds": 81.9,
+   "setup_seconds": 1.11,
+   "source_sha256": "d4758d1a2f5c98c5c98a9faa85e4d804d5eb66183ec4cd98372b3b8591a410df",
+   "suite": "configuration_standalone"
+  },
+  "image-results-operator_jwt_cluster/qualification-operator_jwt_cluster.json": {
+   "commit": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+   "execution_seconds": 90.366,
+   "fixture_image_id": "sha256:cd43c4e4d930fe449f6b0fbfdc6db1a3bea2b238d9bc241157148c8e9abc75ac",
+   "fixture_prefix": "eg-image-28a8e01c0ccd",
+   "image_id": "sha256:7ce4fdb89ecfa919acca58cfc4ca1fb3bc469807d99b66babe9ae3dde577a77d",
+   "phase": "complete",
+   "result": "passed",
+   "schema": 1,
+   "seconds": 93.546,
+   "setup_seconds": 3.025,
+   "source_sha256": "d4758d1a2f5c98c5c98a9faa85e4d804d5eb66183ec4cd98372b3b8591a410df",
+   "suite": "operator_jwt_cluster"
+  },
+  "image-results-operator_jwt_standalone/qualification-operator_jwt_standalone.json": {
+   "commit": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+   "execution_seconds": 91.453,
+   "fixture_image_id": "sha256:cd43c4e4d930fe449f6b0fbfdc6db1a3bea2b238d9bc241157148c8e9abc75ac",
+   "fixture_prefix": "eg-image-92cbd3cc3ea4",
+   "image_id": "sha256:7ce4fdb89ecfa919acca58cfc4ca1fb3bc469807d99b66babe9ae3dde577a77d",
+   "phase": "complete",
+   "result": "passed",
+   "schema": 1,
+   "seconds": 92.742,
+   "setup_seconds": 1.045,
+   "source_sha256": "d4758d1a2f5c98c5c98a9faa85e4d804d5eb66183ec4cd98372b3b8591a410df",
+   "suite": "operator_jwt_standalone"
+  },
+  "image-results-smoke/boundary.json": {
+   "authority_uid": 21001,
+   "checks": [
+    "separate_uid_initialization_and_binding",
+    "independent_keyrings_and_private_authority_state",
+    "production_tls_standalone_readiness",
+    "readonly_ipc_and_unrelated_uid_denial",
+    "docker_sigint_stop_and_worker_recreation",
+    "authority_socket_cleanup_and_fresh_worker_restart",
+    "missing_keyring_preserves_binding",
+    "locked_keyring_preserves_binding"
+   ],
+   "commit": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+   "fixture_image_id": "sha256:cd43c4e4d930fe449f6b0fbfdc6db1a3bea2b238d9bc241157148c8e9abc75ac",
+   "host_uid": 1001,
+   "image_id": "sha256:7ce4fdb89ecfa919acca58cfc4ca1fb3bc469807d99b66babe9ae3dde577a77d",
+   "phase": "complete",
+   "result": "passed",
+   "schema": 1,
+   "seconds": 8.371,
+   "source_sha256": "d4758d1a2f5c98c5c98a9faa85e4d804d5eb66183ec4cd98372b3b8591a410df",
+   "worker_uid": 21002
+  },
+  "image-results-smoke/qualification-smoke.json": {
+   "commit": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+   "execution_seconds": 26.339,
+   "fixture_image_id": "sha256:cd43c4e4d930fe449f6b0fbfdc6db1a3bea2b238d9bc241157148c8e9abc75ac",
+   "fixture_prefix": "eg-image-91dd7d9ef566",
+   "image_id": "sha256:7ce4fdb89ecfa919acca58cfc4ca1fb3bc469807d99b66babe9ae3dde577a77d",
+   "phase": "complete",
+   "result": "passed",
+   "schema": 1,
+   "seconds": 29.391,
+   "setup_seconds": 2.848,
+   "source_sha256": "d4758d1a2f5c98c5c98a9faa85e4d804d5eb66183ec4cd98372b3b8591a410df",
+   "suite": "smoke"
+  },
+  "linux-qualification-configuration_cluster/artifact-verification.json": {
+   "archive_sha256": "5f824c1d527b77f7da7d4709956f8105530f2bdb99ee8c7248a7f7c269461393",
+   "commit": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+   "local": false
+  },
+  "linux-qualification-configuration_cluster/qualification-configuration_cluster.json": {
+   "schema": 1,
+   "suite": "configuration_cluster",
+   "result": "passed",
+   "commit": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+   "manifest_sha256": "8fee89ea592067f73daef32e41e240bd35cad5a8567307d9e2fbfb92ae09b754",
+   "binary_sha256": {
+    "epochgrid": "ad314e749a08ebb1dcdebf702a9c0c4d45cdae7d3aea9c8b282fe8af4493b5ac",
+    "epochgrid-service": "a0e446b6b16d303840bd73d5a387145848c87540195240df9f1339b8d45a1821"
+   },
+   "image": "sha256:cd43c4e4d930fe449f6b0fbfdc6db1a3bea2b238d9bc241157148c8e9abc75ac"
+  },
+  "linux-qualification-configuration_standalone/artifact-verification.json": {
+   "archive_sha256": "5f824c1d527b77f7da7d4709956f8105530f2bdb99ee8c7248a7f7c269461393",
+   "commit": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+   "local": false
+  },
+  "linux-qualification-configuration_standalone/qualification-configuration_standalone.json": {
+   "schema": 1,
+   "suite": "configuration_standalone",
+   "result": "passed",
+   "commit": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+   "manifest_sha256": "8fee89ea592067f73daef32e41e240bd35cad5a8567307d9e2fbfb92ae09b754",
+   "binary_sha256": {
+    "epochgrid": "ad314e749a08ebb1dcdebf702a9c0c4d45cdae7d3aea9c8b282fe8af4493b5ac",
+    "epochgrid-service": "a0e446b6b16d303840bd73d5a387145848c87540195240df9f1339b8d45a1821"
+   },
+   "image": "sha256:cd43c4e4d930fe449f6b0fbfdc6db1a3bea2b238d9bc241157148c8e9abc75ac"
+  },
+  "linux-qualification-operator_jwt_cluster/artifact-verification.json": {
+   "archive_sha256": "5f824c1d527b77f7da7d4709956f8105530f2bdb99ee8c7248a7f7c269461393",
+   "commit": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+   "local": false
+  },
+  "linux-qualification-operator_jwt_cluster/qualification-operator_jwt_cluster.json": {
+   "schema": 1,
+   "suite": "operator_jwt_cluster",
+   "result": "passed",
+   "commit": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+   "manifest_sha256": "8fee89ea592067f73daef32e41e240bd35cad5a8567307d9e2fbfb92ae09b754",
+   "binary_sha256": {
+    "epochgrid": "ad314e749a08ebb1dcdebf702a9c0c4d45cdae7d3aea9c8b282fe8af4493b5ac",
+    "epochgrid-service": "a0e446b6b16d303840bd73d5a387145848c87540195240df9f1339b8d45a1821"
+   },
+   "image": "sha256:cd43c4e4d930fe449f6b0fbfdc6db1a3bea2b238d9bc241157148c8e9abc75ac"
+  },
+  "linux-qualification-operator_jwt_standalone/artifact-verification.json": {
+   "archive_sha256": "5f824c1d527b77f7da7d4709956f8105530f2bdb99ee8c7248a7f7c269461393",
+   "commit": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+   "local": false
+  },
+  "linux-qualification-operator_jwt_standalone/qualification-operator_jwt_standalone.json": {
+   "schema": 1,
+   "suite": "operator_jwt_standalone",
+   "result": "passed",
+   "commit": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+   "manifest_sha256": "8fee89ea592067f73daef32e41e240bd35cad5a8567307d9e2fbfb92ae09b754",
+   "binary_sha256": {
+    "epochgrid": "ad314e749a08ebb1dcdebf702a9c0c4d45cdae7d3aea9c8b282fe8af4493b5ac",
+    "epochgrid-service": "a0e446b6b16d303840bd73d5a387145848c87540195240df9f1339b8d45a1821"
+   },
+   "image": "sha256:cd43c4e4d930fe449f6b0fbfdc6db1a3bea2b238d9bc241157148c8e9abc75ac"
+  },
+  "linux-qualification-smoke/artifact-verification.json": {
+   "archive_sha256": "5f824c1d527b77f7da7d4709956f8105530f2bdb99ee8c7248a7f7c269461393",
+   "commit": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+   "local": false
+  },
+  "linux-qualification-smoke/qualification-smoke.json": {
+   "schema": 1,
+   "suite": "smoke",
+   "result": "passed",
+   "commit": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20",
+   "manifest_sha256": "8fee89ea592067f73daef32e41e240bd35cad5a8567307d9e2fbfb92ae09b754",
+   "binary_sha256": {
+    "epochgrid": "ad314e749a08ebb1dcdebf702a9c0c4d45cdae7d3aea9c8b282fe8af4493b5ac",
+    "epochgrid-service": "a0e446b6b16d303840bd73d5a387145848c87540195240df9f1339b8d45a1821"
+   },
+   "image": "sha256:cd43c4e4d930fe449f6b0fbfdc6db1a3bea2b238d9bc241157148c8e9abc75ac"
+  },
+  "qualification-gate/gate.json": {
+   "jobs": {
+    "build": {
+     "outputs": {},
+     "result": "success"
+    },
+    "byo-nats": {
+     "outputs": {},
+     "result": "success"
+    },
+    "image-build": {
+     "outputs": {},
+     "result": "success"
+    },
+    "image-qualify": {
+     "outputs": {},
+     "result": "success"
+    },
+    "linux-build": {
+     "outputs": {},
+     "result": "success"
+    },
+    "linux-qualify": {
+     "outputs": {},
+     "result": "success"
+    },
+    "tests": {
+     "outputs": {},
+     "result": "success"
+    }
+   },
+   "result": "passed",
+   "run": {
+    "GITHUB_REPOSITORY_ID": "1360374944",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_RUN_ID": "49972000847",
+    "GITHUB_SHA": "a5c3ff3e26f163b32900b8d0b8ac4e186e775b20"
+   },
+   "schema": 1,
+   "source_sha256": "d4758d1a2f5c98c5c98a9faa85e4d804d5eb66183ec4cd98372b3b8591a410df"
+  }
+ },
+ "markers": [
+  "AQ-OUTPUT-01",
+  "AQ-RUNTIME-01",
+  "AQ-WORKER-01"
+ ]
+}

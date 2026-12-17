@@ -1,9 +1,52 @@
 # Adversarial qualification
 
-Implementation started 2026-11-12; acceptance and scope review remain pending.
+The frozen v2 hosted sample passed. The original planning notes below retain historical gaps.
 This is the evidence register for [milestone 35](milestone-35-plan.md), not an
 alpha-readiness or release decision. [Technical debt](technical-debt.md) owns
 TD-001/002/003. No risk disposition or narrower support scope is accepted here.
+
+## V2 qualification result
+
+**Five of five first attempts passed** on Ubuntu 24.04 at protected main
+`a5c3ff3e26f163b32900b8d0b8ac4e186e775b20`. All three frozen hashes below
+matched. This revision includes the staged ACK repair, production policy
+request path, client keyring isolation, compatibility checks and MPL-2.0.
+The first set's failures remain in the record. No v1 or PR job counted.
+
+| Attempt | Hosted run on 2026-12-17 UTC | UTC interval including queue | Result |
+| --- | --- | --- | --- |
+| 1 | [116](https://github.com/epochgrid/epochgrid/actions/runs/49971987888) | 03:59:08–04:10:06 | 13 native jobs passed |
+| 2 | [117](https://github.com/epochgrid/epochgrid/actions/runs/49971990510) | 03:59:09–04:11:52 | 13 native jobs passed |
+| 3 | [118](https://github.com/epochgrid/epochgrid/actions/runs/49971993559) | 03:59:11–04:10:10 | 13 native jobs passed |
+| 4 | [119](https://github.com/epochgrid/epochgrid/actions/runs/49971997341) | 03:59:13–04:14:19 | 13 native jobs passed |
+| 5 | [120](https://github.com/epochgrid/epochgrid/actions/runs/49972000847) | 03:59:14–04:13:15 | 26 full jobs passed |
+
+The [retained records](archive/m35-v2-evidence.json) contain job IDs and
+durations, bounded phase and NATS timings, 129 isolated core timings per run,
+the aggregate gate, five bundle receipts, five image receipts and the image
+role-boundary proof. Timings are seconds. All 28 applicable broker jobs
+emitted all three required markers (84 total). Native jobs ran both modes
+at R1/R3 on every attempt. The full run repeated them on both distributions.
+
+- Candidate archive SHA-256 `5f824c1d527b77f7da7d4709956f8105530f2bdb99ee8c7248a7f7c269461393`
+- Local image configuration ID `sha256:7ce4fdb89ecfa919acca58cfc4ca1fb3bc469807d99b66babe9ae3dde577a77d`
+- Gate source SHA-256 `d4758d1a2f5c98c5c98a9faa85e4d804d5eb66183ec4cd98372b3b8591a410df`
+
+### Disposition and handoff
+
+The frozen hosted obligation for AQ-F01 and AQ-F03 passed. Retain short-lease
+checks in required CI. AQ-F04's lock regression passed. For AQ-F02, independent
+test keyrings and the revised readiness checks passed this sample. TD-003
+still tracks shared-daemon crashes and the unconfirmed historical failover
+cause. No additional exploratory campaign was run. This is bounded evidence,
+not a statistical reliability estimate or a claim about future revisions.
+
+Carry forward separate roles and keyrings, TLS, both broker modes, R1/R3,
+the 38-case inventory and the supported CLI/TUI path. Dynamic attachments
+and live typing remain outside alpha. The ACK change repeats only a pending
+confirmation after readmission. No wire, storage or grant format was changed
+by that repair. The [M36 contract](compatibility.md) keeps fresh enrollment
+as the initial release policy. Neither qualification artifact was published.
 
 ## Review against milestone 34
 
@@ -255,10 +298,9 @@ checked for their claimed boundary and state assertions.
 | Machine reports | AQ-REPORT-01; retained release manifest/evidence negative fixtures | Optional: mutation corpus for every reader |
 
 No additional parser exploration has been performed under the two-hour allocation.
-Both parser campaigns passed locally under the declared budgets. Hosted acceptance
-and the remaining non-parser gaps are still outstanding.
+Both parser campaigns passed locally under the declared budgets. See the v2 result above for the subsequent hosted sample.
 
-## Findings and scope decisions
+## Findings before the v2 sample
 
 | Finding | Severity / affected scope | Reproduction and evidence | Fix or mitigation, regression and disposition |
 | --- | --- | --- | --- |
@@ -286,8 +328,7 @@ missing required result, never success.
 The existing CI `tests` job now requires the deterministic inventory through its
 unit gate, so the existing milestone 34 aggregate gate also requires these cases.
 Historical TD-002 exclusions remain visible; this does not turn ordinary green CI into full
-milestone 35 qualification. Final native, five bundle suites, five image suites and
-image role-boundary proof plus the reviewed hosted sample remain outstanding.
+milestone 35 qualification. The v2 record above supersedes the earlier pending hosted checks.
 
 Milestone 36 can reuse the inventory and seed corpus. This change alters no wire,
 configuration or storage semantics. Supported scope is still proposed, not reviewed:

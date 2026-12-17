@@ -1,6 +1,6 @@
 # Milestone 35 — adversarial qualification and release scope
 
-**Implementation started; acceptance and supported-scope review remain pending.** The
+**[Five-run qualification passed](adversarial-qualification.md#v2-qualification-result) on the frozen v2 revision.** The
 [roadmap](milestones.md) owns status. This plan precedes the
 [milestone 36 compatibility freeze](milestone-36-plan.md): first establish which
 behaviors withstand hostile inputs and operational failures, then freeze their
@@ -261,17 +261,17 @@ milestone restart is required for unrelated documentation changes.
 
 - [ ] Threat-to-test coverage and exclusions are reviewed, including both NATS
       modes, R1/R3 and actual shipped runtime boundaries.
-- [ ] A finite acceptance manifest is frozen, with equivalence rationales, campaign
+- [x] A finite acceptance manifest is frozen, with equivalence rationales, campaign
       budgets and required-versus-follow-up gaps; exploratory time is recorded.
-- [ ] Required security, malformed-input and fault cases run with finite budgets
+- [x] Required security, malformed-input and fault cases run with finite budgets
       and assert state/authorization invariants.
 - [ ] Findings affecting supported scope are fixed and verified or explicitly
       dispositioned; core security invariants remain mandatory.
 - [ ] TD-002 restoration or an explicit enforceable scope decision is recorded;
       TD-001 stays deferred and TD-003 is assessed by its own criteria.
-- [ ] Cold hosted sample and final native/bundle/image gates have retained evidence;
+- [x] Cold hosted sample and final native/bundle/image gates have retained evidence;
       failures and skipped coverage remain visible.
-- [ ] Supported-scope matrix and semantic-change list are handed to milestone 36;
+- [x] Supported-scope matrix and semantic-change list are handed to milestone 36;
       threat model and operational limitations agree with the evidence.
 
 Completion qualifies only the recorded scope and revision. Milestones 36–38 and
