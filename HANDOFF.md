@@ -1,6 +1,68 @@
 # Working handoff
 
-## 2026-12-15 — M35 qualification
+## 2026-12-16 — M35 reliability resumed
+
+M35 takes priority over the earlier M36 instruction below. See the
+[local delivery record](docs/technical-debt.md#m35-local-delivery-evidence-2026-12-16).
+Both short-lease terminal checks passed locally. No hosted sample was
+started. TD-002 and TD-003 remain open. Continue ordinary reliability work.
+If another Daybreak warning appears, stop M35 and transfer remaining items
+to tracked debt per the maintainer. Preserve any unmet release criteria.
+
+## 2026-12-16 — earlier M36 checkpoint
+
+Keep M35 adversarial qualification deferred. Use `./scripts/dev/verify.sh compatibility`
+for the ordinary M36 subset. The [comparison record](docs/compatibility.md#engineering2-offline-deployment-comparison)
+covers engineering.2 bundle and image plus the local service, configuration and pre-signing
+operator-JWT mode at R1/R3. No hosted results or upgrade claims. Continue M36 before onboarding work.
+The next gaps are signed operator-JWT operation, status and online report
+references, signed record and application compatibility, and the reviewed
+upgrade matrix. The freeze still depends on M35 and final hosted acceptance.
+
+## 2026-12-15 — minimal install and capacity compatibility
+
+The [stock Ubuntu check](docs/operator/installation-rehearsal.md#repeat-the-minimal-ubuntu-install)
+passed with the published bundle. The ordinary gate now includes the
+[historical capacity rehearsal](docs/compatibility.md#historical-capacity-rehearsal).
+Next exercise live roles with separate accounts and an operator-managed
+broker. The minimal image check covers CLI startup only.
+
+## 2026-12-15 — ordinary recovery and installation
+
+The [installation record](docs/operator/installation-rehearsal.md) separates
+published engineering.2 checks from development builds. The ordinary gate
+now exercises a fresh-keyring administrative restore and parses 19 CLI
+examples. Next repeat the [walkthrough](docs/operator/first-run.md) with
+an independent operator on clean hosts. Keep the M35 hold in place.
+
+## Local delivery and onboarding checks
+
+Use `./scripts/dev/verify.sh ordinary` for the focused development checks.
+It builds the local binaries, checks the documented commands with both
+CLI parsers, tests staged acknowledgement completion and runs an offline
+delivery exercise through a client and broker restart. It uses disposable
+state, the development profile and NATS 2.14.5. It downloads the pinned
+broker if missing. Keep the full qualification gate separate.
+
+The [first-run sequence](docs/operator/first-run.md) now checks offline
+state before startup and online state after both roles are running.
+The [restart procedure](docs/operator/routine-restart.md) needs a live
+two-role rehearsal and independent review. Parser success does not prove
+the operational sequence. When resuming M35, use a new candidate SHA.
+The added integration case changes the discovered NATS partitions.
+
+## 2026-12-15 — M35 partial hold
+
+The maintainer deferred adversarial work. No new sample or alpha signoff
+during the pause. PR #41 merged at `468b4ce`. The first sample had two
+short-lease failures. Keep the [run records](docs/adversarial-qualification.md#retained-v1-sample-failure).
+The second manifest is prepared only. No v2 attempts have been dispatched.
+
+Continue with [ordinary reliability and operator work](docs/milestones.md#work-that-can-proceed-during-the-pause).
+Keep the immutable engineering.2 release under its original MIT terms.
+The prospective MPL change applies to new revisions.
+
+## Earlier checkpoint — M35 qualification
 
 M34 signed [engineering.2](https://github.com/epochgrid/epochgrid/releases/tag/v0.1.0-engineering.2)
 at `5215927`. The [workflow](https://github.com/epochgrid/epochgrid/actions/runs/49672204618)

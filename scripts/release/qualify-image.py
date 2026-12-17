@@ -160,6 +160,7 @@ os.execvp(sys.argv[1],sys.argv[1:])
 def main():
     if len(sys.argv) == 3 and sys.argv[1] == '--inside-smoke':
         for seconds, command in [
+            (90, ['python3', 'scripts/dev/check-compatibility.py', '--live']),
             (90, ['python3', 'scripts/dev/test-secrets-live.py']),
             (60, [sys.argv[2], 'artifact_audit_upgrade', '--exact', '--nocapture']),
             (180, ['python3', 'scripts/dev/dynamic-tui-smoke.py', '--disconnect-before-join']),

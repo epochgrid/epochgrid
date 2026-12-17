@@ -474,6 +474,36 @@ async fn first_reply<T>(
     }
 }
 
+// After durable staging, only repeat the same explicit JetStream ACK. A
+// reconnect can orphan the first confirmation inbox. Never apply the local
+// mutation twice or treat a lost confirmation as an acknowledged delivery.
+pub(crate) async fn confirm_staged(
+    client: &async_nats::Client,
+    message: &async_nats::jetstream::Message,
+) -> Result<()> {
+    let stats = client.statistics();
+    confirm_after_admission(
+        || message.double_ack(),
+        || stats.connects.load(std::sync::atomic::Ordering::Relaxed),
+    )
+    .await
+    .map_err(|e| anyhow::anyhow!("{e}"))
+}
+
+async fn confirm_after_admission<F, Fut, E>(
+    mut ack: F,
+    admission: impl Fn() -> u64,
+) -> std::result::Result<(), E>
+where
+    F: FnMut() -> Fut,
+    Fut: Future<Output = std::result::Result<(), E>>,
+{
+    match first_reply(ack(), admission).await {
+        Some(result) => result,
+        None => ack().await,
+    }
+}
+
 /// Recover once on a new connection, or explicitly renew after a timeout.
 pub async fn request_idempotent(
     client: &async_nats::Client,
@@ -553,6 +583,62 @@ mod consumer_retry_tests {
     use super::*;
     use async_nats::jetstream::stream::{ConsumerError, ConsumerErrorKind};
     use std::cell::Cell;
+
+    #[tokio::test]
+    async fn staged_ack_completes_once_with_or_without_reconnect() {
+        for reconnect in [false, true] {
+            let calls = Cell::new(0);
+            let generation = Cell::new(1);
+            let confirmation = confirm_after_admission(
+                || async {
+                    calls.set(calls.get() + 1);
+                    if reconnect && calls.get() == 1 {
+                        generation.set(2);
+                        std::future::pending::<()>().await;
+                    }
+                    Ok::<(), ()>(())
+                },
+                || generation.get(),
+            );
+            assert_eq!(
+                tokio::time::timeout(Duration::from_secs(1), confirmation)
+                    .await
+                    .unwrap(),
+                Ok(())
+            );
+            assert_eq!(calls.get(), if reconnect { 2 } else { 1 });
+        }
+    }
+
+    #[tokio::test]
+    async fn staged_ack_replays_only_pending_confirmation_once() {
+        let generation = Cell::new(1);
+        let calls = Cell::new(0);
+        let result = confirm_after_admission(
+            || async {
+                calls.set(calls.get() + 1);
+                generation.set(generation.get() + 1);
+                if calls.get() == 1 {
+                    std::future::pending::<()>().await;
+                }
+                Err("confirmation lost")
+            },
+            || generation.get(),
+        )
+        .await;
+        assert_eq!((calls.get(), result), (2, Err("confirmation lost")));
+        calls.set(0);
+        let result = confirm_after_admission(
+            || async {
+                calls.set(calls.get() + 1);
+                generation.set(generation.get() + 1);
+                Err("denied")
+            },
+            || generation.get(),
+        )
+        .await;
+        assert_eq!((calls.get(), result), (1, Err("denied")));
+    }
 
     #[tokio::test]
     async fn new_admission_recovers_pending_info_inside_send_deadline() -> Result<()> {

@@ -1,5 +1,6 @@
 {
   "AQ-LEASE-01": ["epochgrid_core", "transport::consumer_retry_tests::new_admission_recovers_pending_info_inside_send_deadline"],
+  "AQ-LEASE-03": ["epochgrid_core", "transport::consumer_retry_tests::staged_ack_replays_only_pending_confirmation_once"],
   "AQ-LEASE-02": ["epochgrid_core", "transport::consumer_retry_tests::ready_rejection_wins_over_concurrent_admission"],
   "AQ-ENROLL-01": ["epochgrid_core", "identity_model::tests::canonical_users_tokens_device_binding_and_restart"],
   "AQ-ENROLL-02": ["epochgrid_core", "identity_model::tests::concurrent_redemption_has_one_winner_and_preserves_exact_retry"],

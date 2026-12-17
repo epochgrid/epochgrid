@@ -1,0 +1,28 @@
+{
+  "application_account": "ADEMSAE6NRYAGQPUC47AALH22IJ4YWXCMUNSSM77PFQIQLV4SV4VZSFJ",
+  "application_signing_keys": [
+    "ACMMCJIOGHDBVIKNTIBPVJ7M7LBUGDPGNSHRXUZKL5N5DA22V4CN7ULG"
+  ],
+  "authentication_account": "AD2BZJW2DFE65RDWWCQ2AP4XADN7B2BJMGJMZAHC45M256CTG236HY4Z",
+  "external_authorization": {
+    "allowed_accounts": [
+      "ADEMSAE6NRYAGQPUC47AALH22IJ4YWXCMUNSSM77PFQIQLV4SV4VZSFJ"
+    ],
+    "auth_users": [
+      "UC4THDUDPVOKBIBYMDEEMT2LXSNYBDTGBO7AUWN7P5DSB7REB5EXITHE"
+    ],
+    "xkey": "XDTZ727MNK6R5QCKA6V6QEBAWRXBGO7G7HSCOF3ZCK244SIFMK3CRICT"
+  },
+  "service_user": {
+    "bearer_token": false,
+    "publish": [
+      "$SYS._INBOX.>"
+    ],
+    "subject": "UC4THDUDPVOKBIBYMDEEMT2LXSNYBDTGBO7AUWN7P5DSB7REB5EXITHE",
+    "subscribe": [
+      "$SYS.REQ.USER.AUTH",
+      "_INBOX.>"
+    ]
+  },
+  "version": 1
+}

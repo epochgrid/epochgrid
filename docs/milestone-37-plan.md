@@ -16,7 +16,7 @@ or end user. Keep credentials out of shell arguments, logs and screenshots.
 | --- | --- | --- |
 | FR-01 | Verify the bundle or image, inspect prerequisites and select a deployment mode | Version and digest match. Missing TLS roots, unavailable Secret Service or invalid role separation give actionable remediation before serving |
 | FR-02 | Initialize once, export broker inputs and complete the operator handoff | Existing homes survive a second initialization attempt. An incomplete operator-JWT setup names the missing external step and cannot start |
-| FR-03 | Run [offline and online validation](operator/validation.md), then start both roles | Offline output distinguishes unchecked transport. Authenticated readiness succeeds only after online checks and role handshake |
+| FR-03 | Run [offline validation](operator/validation.md), start authority and control in order, then run online validation | Offline output distinguishes unchecked transport. Authenticated readiness succeeds only after online checks and role handshake |
 | FR-04 | Enroll two fresh clients, verify identity, invite and join | Each device has independent credentials. A reused token with a different binding fails. The operator can issue a replacement without resetting existing clients |
 | FR-05 | Exchange a message each way, take one client offline, send again and restart | The supported clients recover the channel and display the accepted history exactly once. A failed send visibly preserves unsent text |
 | FR-06 | Lock the keyring and supply an incorrect CA in separate trials | Each error identifies a safe recovery step. Unlock or correct trust and restart with the original identity and history intact |

@@ -82,7 +82,7 @@ def compiled_inventory(metadata, compiled):
 def spdx(components, subject, subject_digest, epoch):
     packages = [dict(SPDXID='SPDXRef-Subject', name=subject, downloadLocation='NOASSERTION',
                      filesAnalyzed=False, checksums=[dict(algorithm='SHA256', checksumValue=subject_digest)],
-                     licenseConcluded='NOASSERTION', licenseDeclared='NOASSERTION', copyrightText='NOASSERTION')]
+                     licenseConcluded='NOASSERTION', licenseDeclared='MPL-2.0', copyrightText='NOASSERTION')]
     relationships = [dict(spdxElementId='SPDXRef-DOCUMENT', relationshipType='DESCRIBES',
                           relatedSpdxElement='SPDXRef-Subject')]
     for index, item in enumerate(components):

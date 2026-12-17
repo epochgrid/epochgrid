@@ -40,12 +40,12 @@ def write_json(path, value):
 
 def source():
     # Fingerprint build/test inputs, including untracked scripts and notices.
-    # Narrative docs/handoff are not compiler or qualification inputs.
+    # The first-run guide is embedded in both CLI parser tests.
     names = output('git', 'ls-files', '-c', '-o', '--exclude-standard', '-z').split('\0')
     value = hashlib.sha256()
     for name in sorted(set(filter(None, names))):
         if not (name.startswith(('crates/', 'vendor/', 'scripts/', '.cargo/', '.github/')) or
-                name in ('Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'LICENSE')):
+                name in ('Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'LICENSE', 'docs/operator/first-run.md')):
             continue
         path = ROOT / name
         value.update(name.encode() + b'\0')
@@ -92,6 +92,8 @@ def licenses(metadata, compiled):
     chunks = ['Third-party notices for the locked compiled dependency graph.\n'
               'Includes build dependencies conservatively. openmls_sqlite_storage 0.3.0 has a manifest patch for rusqlite 0.43 and refinery 0.10.\n'
               'Exact crate source archives: https://static.crates.io/crates/NAME/NAME-VERSION.crate\n']
+    chunks.append('\nHistorical notice for pre-MPL EpochGrid source\n' +
+                  (ROOT / 'scripts/release/licenses/epochgrid-mit.txt').read_text())
     for package in sorted(metadata['packages'], key=lambda p: (p['name'], p['version'])):
         if package['id'] not in compiled or package['id'] in metadata['workspace_members']:
             continue

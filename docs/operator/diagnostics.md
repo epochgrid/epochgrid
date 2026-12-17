@@ -99,6 +99,19 @@ predicates. Fixed reason codes describe only causes established by the gate.
 
 ## Troubleshooting
 
+Start with status from both accounts. Record the time, role, exit code,
+instance and reason codes. If status is unavailable, check the supervisor
+before attempting a restart. If the gate is closed, resolve the reported
+dependency before retrying enrollment. If both roles report ready but one
+client fails, check that client's selected home, session, TLS settings and
+invitation expiry before changing shared infrastructure.
+
+After correction, repeat status and the [online checks](first-run.md#start-control-and-verify-both-roles)
+for both roles. Compare instance IDs before interpreting counter changes.
+Use a disposable channel to confirm delivery and check existing history
+before retrying any ambiguous send. If state is missing, stop and consult
+the [recovery limits](backup.md).
+
 | Result | Action |
 | --- | --- |
 | `configuration_invalid` | Check selected role/account, existing bindings, ownership and private modes using [role setup](../backend-role-contract.md); status does not provision missing state |

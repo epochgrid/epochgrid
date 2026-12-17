@@ -1,6 +1,8 @@
 # Milestone 36 — protocol and configuration compatibility freeze
 
-**Initial [wire and IPC fixtures](compatibility.md) implemented. Freeze pending.** The
+**Freeze pending.** The [reference inventory](../scripts/ci/compatibility.json)
+and [offline deployment comparison](compatibility.md#engineering2-offline-deployment-comparison)
+cover initial wire, IPC, capacity, public deployment and offline report fixtures. The
 [roadmap](milestones.md) owns delivery status. This plan defines the compatibility
 commitments needed for the supported release scope; it does not declare the
 current pre-release formats stable or close milestones 34–35.

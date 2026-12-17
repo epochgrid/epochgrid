@@ -743,3 +743,51 @@ async fn artifact_audit_upgrade() -> Result<()> {
     ensure!(fs::read(home.join("auth.database.json"))? == metadata);
     Ok(())
 }
+
+#[tokio::test]
+#[ignore = "requires a disposable broker and keyring"]
+async fn ordinary_delivery_across_client_and_broker_restart() -> Result<()> {
+    use epochgrid_core::{delivery, history, messaging};
+    let dir = tempfile::tempdir()?;
+    let port = TcpListener::bind("127.0.0.1:0")?.local_addr()?.port();
+    transport::dev_config(dir.path(), port)?;
+    let url = format!("nats://127.0.0.1:{port}");
+    let broker = server(dir.path())?;
+    let alice = IdentityStore::open(&dir.path().join("alice"))?;
+    let alice_client = connect(&url, &alice).await?;
+    let daemon = service(dir.path(), &url).await?;
+    register_ready(&alice_client, &alice).await?;
+    let channel = "engineering";
+    let home = dir.path().join("bob");
+    {
+        let bob = IdentityStore::open(&home)?;
+        let client = connect(&url, &bob).await?;
+        transport::register(&client, bob.registration()?).await?;
+        alice.create_group(channel)?;
+        delivery::invite(&alice, &alice_client, channel, "bob", "laptop").await?;
+        delivery::join_next(&bob, &client, "alice", "laptop").await?;
+    }
+    for body in [b"first", b"later"] {
+        messaging::send(&alice, &alice_client, channel, body).await?;
+    }
+    drop(alice_client);
+    drop(daemon);
+    drop(broker);
+    let _broker = server(dir.path())?;
+    let restarted = connect(&url, &alice).await?;
+    let _daemon = service(dir.path(), &url).await?;
+    register_ready(&restarted, &alice).await?;
+    for expected in [2, 0] {
+        let bob = IdentityStore::open(&home)?;
+        let client = connect(&url, &bob).await?;
+        let report = history::catch_up(&bob, &client, channel).await?;
+        ensure!(report.decrypted == expected && report.rejected == 0);
+        let entries = bob.history(channel, 10, None)?;
+        ensure!(entries.len() == 2);
+        ensure!(entries[0].plaintext.as_deref() == Some(b"first".as_slice()));
+        ensure!(entries[1].plaintext.as_deref() == Some(b"later".as_slice()));
+        let mut consumer = history::consumer(&bob, &client).await?;
+        ensure!(consumer.info().await?.num_ack_pending == 0);
+    }
+    Ok(())
+}

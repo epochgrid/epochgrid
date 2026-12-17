@@ -210,9 +210,11 @@ async fn catch_up_tracked(
             &message.payload,
         )?;
         *stage = "message ack";
-        message.double_ack().await.map_err(|e| {
-            anyhow!("CHAT acknowledgment failed; ciphertext is staged locally: {e}")
-        })?;
+        crate::transport::confirm_staged(client, &message)
+            .await
+            .map_err(|e| {
+                anyhow!("CHAT acknowledgment failed; ciphertext is staged locally: {e}")
+            })?;
     }
     *stage = "history processing";
     let mut report = store.process_history(name)?;

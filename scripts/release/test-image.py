@@ -83,7 +83,7 @@ class ImageTests(unittest.TestCase):
                     Cmd=['--help'], StopSignal='SIGINT', Env=['EPOCHGRID_PROFILE=production'],
                     Labels={'org.opencontainers.image.' + key: value for key, value in dict(
                         source='https://github.com/epochgrid/epochgrid', revision=data['commit'],
-                        version=data['version'], licenses='MIT').items()}))
+                        version=data['version'], licenses='MPL-2.0').items()}))
                 raw = json.dumps(config).encode()
                 identity = 'sha256:' + hashlib.sha256(raw).hexdigest()
                 path = Path(temporary) / 'image.tar'

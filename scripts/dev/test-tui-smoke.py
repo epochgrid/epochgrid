@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Deterministic checks of the bounded, loss-tolerant typing probe."""
+"""Deterministic checks for the terminal rehearsal helpers."""
+import io
+import json
+from contextlib import redirect_stdout
 import importlib.util
 from pathlib import Path
 from types import SimpleNamespace
@@ -12,6 +15,37 @@ sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location('tui_smoke', Path(__file__).with_name('tui-smoke.py'))
 smoke = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(smoke)
+
+
+spec = importlib.util.spec_from_file_location('dynamic', Path(__file__).with_name('dynamic-tui-smoke.py'))
+dynamic = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(dynamic)
+
+
+class DynamicTests(unittest.TestCase):
+    def test_timeout_records_fixed_notices_without_terminal_text(self):
+        client = SimpleNamespace(process=SimpleNamespace(poll=lambda: None),
+                                 screen=SimpleNamespace(text='Online draft retained: PRIVATE_DRAFT'))
+        with patch.object(dynamic.tui, 'CLIENTS', [client]), redirect_stdout(io.StringIO()) as output:
+            with self.assertRaises(TimeoutError) as error:
+                dynamic.wait(lambda: False, 'Bob to Alice', timeout=0)
+        self.assertNotIn('PRIVATE_DRAFT', output.getvalue() + str(error.exception))
+        record = json.loads(output.getvalue().split(': ', 1)[1])
+        self.assertEqual(record['category'], 'operation_timeout')
+        self.assertEqual(record['clients'], ['online'])
+        self.assertEqual(record['notices'], [{'client': 0, 'notice': 'draft retained'}])
+
+    def test_final_history_checks_each_message_on_both_clients(self):
+        for last in (0, 1, 2):
+            with self.subTest(last=last), patch.object(dynamic.tui, 'query',
+                    side_effect=[1, 1, 1, last]) as query, redirect_stdout(io.StringIO()) as output:
+                if last == 1:
+                    dynamic.check_history(None, ['first', 'second'])
+                else:
+                    with self.assertRaises(AssertionError):
+                        dynamic.check_history(None, ['first', 'second'])
+                self.assertEqual([c.args[1] for c in query.call_args_list], ['alice', 'alice', 'bob', 'bob'])
+                self.assertNotIn('second', output.getvalue())
 
 
 class TypingProbeTests(unittest.TestCase):

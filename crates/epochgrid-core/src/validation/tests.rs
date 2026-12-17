@@ -164,3 +164,74 @@ fn live_validation_duplicate_swapped_and_locked_credentials() -> Result<()> {
     assert_eq!(std::fs::read(root.path().join("auth.sqlite"))?, database);
     Ok(())
 }
+
+#[test]
+fn engineering_2_offline_reports() -> Result<()> {
+    for (replicas, fixture) in [
+        (
+            1,
+            include_str!("../../../../scripts/ci/compatibility/validation-engineering-2-r1.json"),
+        ),
+        (
+            3,
+            include_str!("../../../../scripts/ci/compatibility/validation-engineering-2-r3.json"),
+        ),
+    ] {
+        let report = Report::parse(fixture.as_bytes())?;
+        assert_eq!(report.mode, "offline");
+        assert!(report.success);
+        let check = |id| report.checks.iter().find(|check| check.id == id).unwrap();
+        assert_eq!(
+            check("local.deployment_manifest").observed,
+            json!({"version":2,"replicas":replicas})
+        );
+        for id in ["coverage.network", "coverage.operator"] {
+            assert_eq!(check(id).status, Status::NotChecked);
+            assert!(!check(id).required);
+        }
+        assert_eq!(
+            serde_json::to_value(&report)?,
+            serde_json::from_str::<Value>(fixture)?
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn engineering_2_operator_handoff_reports() -> Result<()> {
+    for (replicas, fixture) in [
+        (
+            1,
+            include_str!("../../../../scripts/ci/compatibility/pending-engineering-2-r1.json"),
+        ),
+        (
+            3,
+            include_str!("../../../../scripts/ci/compatibility/pending-engineering-2-r3.json"),
+        ),
+    ] {
+        let report = Report::parse(fixture.as_bytes())?;
+        assert_eq!(report.mode, "offline");
+        assert!(!report.success);
+        let failed: Vec<_> = report
+            .checks
+            .iter()
+            .filter(|c| c.status == Status::Failed)
+            .collect();
+        assert_eq!(failed.len(), 1);
+        assert_eq!(failed[0].id, "local.auth_config");
+        assert_eq!(failed[0].observed, "operator_setup_incomplete");
+        assert!(failed[0].required);
+        assert!(
+            report
+                .checks
+                .iter()
+                .any(|c| c.id == "local.deployment_manifest"
+                    && c.observed == json!({"version":2,"replicas": replicas}))
+        );
+        assert_eq!(
+            serde_json::to_value(&report)?,
+            serde_json::from_str::<Value>(fixture)?
+        );
+    }
+    Ok(())
+}

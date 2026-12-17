@@ -5,6 +5,9 @@ frozen [compatibility matrix](milestone-36-plan.md) and the
 [first-run walkthrough](milestone-37-plan.md). A successful rehearsal alone
 does not establish support for a version, platform or recovery path.
 
+Start with the [same-version restart rehearsal](operator/routine-restart.md)
+to establish a baseline before changing binaries, configuration or storage.
+
 ## Operator exercises
 
 Use a disposable deployment with synthetic identities, separate Linux accounts

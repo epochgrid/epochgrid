@@ -8,6 +8,7 @@ import socket
 import select
 import socketserver
 import threading
+import time
 import subprocess
 import tempfile
 
@@ -55,6 +56,49 @@ class ProxyHandler(socketserver.BaseRequestHandler):
             pass  # Connection loss is the fault this fixture injects.
 
 
+def wait(predicate, label, timeout=25):
+    """Retain the stage and final connection state without recording screen contents."""
+    start = time.monotonic()
+    outcome = 'operation_failure'
+    try:
+        tui.wait(predicate, label, timeout=timeout)
+        outcome = 'passed'
+    except (TimeoutError, subprocess.TimeoutExpired):
+        outcome = 'dependency_timeout'
+        raise
+    except tui.WaitTimeout:
+        outcome = 'operation_timeout'
+        raise TimeoutError(f'dynamic TUI timed out during {label}') from None
+    finally:
+        states = []
+        notices = []
+        for index, client in enumerate(tui.CLIENTS):
+            if client.process.poll() is not None:
+                states.append('closed')
+            else:
+                screen = client.screen.text
+                states.append('offline' if 'Offline' in screen else
+                              'online' if 'Online' in screen else 'unknown')
+                if outcome != 'passed':
+                    for marker in ('draft retained', 'sync before send timed out', 'join timed out',
+                                   'invite timed out', 'Sync failed', 'Action failed'):
+                        if marker in screen:
+                            notices.append(dict(client=index, notice=marker))
+        record = dict(operation=label, category=outcome, clients=states, notices=notices,
+                      seconds=round(time.monotonic() - start, 3), deadline=timeout)
+        print('EpochGrid dynamic TUI: ' + json.dumps(record), flush=True)
+
+
+def check_history(root, messages):
+    # Both clients are stopped. A late duplicate must still fail this check.
+    for user in ('alice', 'bob'):
+        counts = [tui.query(root, user, 'SELECT COUNT(*) FROM transcript WHERE plaintext=?',
+                            (message.encode(),)) for message in messages]
+        print('EpochGrid final history: ' + json.dumps(dict(client=user, counts=counts)), flush=True)
+        if counts != [1] * len(messages):
+            raise AssertionError('expected one copy per message')
+
+
 def run(disconnect_before_join=False):
     processes = []
     proxy = None
@@ -87,12 +131,12 @@ def run(disconnect_before_join=False):
                         return True
                 except OSError:
                     return False
-            tui.wait(listening, 'NATS listener', timeout=10)
+            wait(listening, 'NATS listener', timeout=10)
             with (root / 'backend.log').open('wb') as log:
                 daemon = subprocess.Popen([SERVICE, '--home', str(backend), '--server', url,
                     'serve', '--auth-config', str(config_path)], stdout=log, stderr=log)
             processes.append(daemon)
-            tui.wait(lambda: 'service ready' in (root / 'backend.log').read_text(), 'Auth Callout ready', timeout=10)
+            wait(lambda: 'service ready' in (root / 'backend.log').read_text(), 'Auth Callout ready', timeout=10)
             users = {}
             for name in ('alice', 'bob'):
                 token = service('user-invite', '--handle', name).stdout.strip()
@@ -104,26 +148,26 @@ def run(disconnect_before_join=False):
                 proxy = ClientProxy(port)
             bob_url = f'nats://127.0.0.1:{proxy.server_address[1]}' if proxy else url
             bob = tui.Client(root, 'bob', bob_url)
-            tui.wait(lambda: all('Online' in c.screen.text for c in (alice, bob)), 'dynamic TUI online')
+            wait(lambda: all('Online' in c.screen.text for c in (alice, bob)), 'dynamic TUI online')
             alice.type('/create engineering\r')
-            tui.wait(lambda: tui.query(root, 'alice', 'SELECT COUNT(*) FROM groups') == 1, 'create channel')
+            wait(lambda: tui.query(root, 'alice', 'SELECT COUNT(*) FROM groups') == 1, 'create channel')
             alice.type(f'/invite {users["bob"]} laptop\r')
-            tui.wait(lambda: 'Invitation delivered' in alice.screen.text, 'dynamic invitation')
+            wait(lambda: 'Invitation delivered' in alice.screen.text, 'dynamic invitation')
             if disconnect_before_join:
                 proxy.online.clear()
-                tui.wait(lambda: 'Offline' in bob.screen.text, 'Bob observes disconnect')
+                wait(lambda: 'Offline' in bob.screen.text, 'Bob observes disconnect')
             bob.type(f'/join {users["alice"]} laptop\r')
             if disconnect_before_join:
-                tui.wait(lambda: 'Waiting for connection to join channel' in bob.screen.text,
+                wait(lambda: 'Waiting for connection to join channel' in bob.screen.text,
                          'offline join retained')
                 proxy.online.set()
-            tui.wait(lambda: tui.query(root, 'bob', 'SELECT COUNT(*) FROM groups') == 1
+            wait(lambda: tui.query(root, 'bob', 'SELECT COUNT(*) FROM groups') == 1
                      and 'Channel joined' in bob.screen.text
                      and '> #engineering' in bob.screen.text, 'dynamic join')
             if disconnect_before_join:
                 bob.close()
                 bob = tui.Client(root, 'bob', bob_url)
-                tui.wait(lambda: 'Online' in bob.screen.text and '> #engineering' in bob.screen.text,
+                wait(lambda: 'Online' in bob.screen.text and '> #engineering' in bob.screen.text,
                          'joined channel survives restart')
                 assert tui.query(root, 'bob', 'SELECT COUNT(*) FROM groups') == 1
                 tui.finish(root, [alice, bob], processes, [])
@@ -131,26 +175,23 @@ def run(disconnect_before_join=False):
                 return
             secrets = ['DYNAMIC_TUI_ALICE_91F3', 'DYNAMIC_TUI_BOB_28A4', 'DYNAMIC_TUI_OFFLINE_45B1']
             alice.type(secrets[0] + '\r')
-            tui.wait(lambda: tui.has(root, 'bob', secrets[0]) and secrets[0] in bob.screen.text, 'Alice to Bob')
+            wait(lambda: tui.has(root, 'bob', secrets[0]) and secrets[0] in bob.screen.text, 'Alice to Bob')
             bob.type(secrets[1] + '\r')
-            tui.wait(lambda: tui.has(root, 'alice', secrets[1]) and secrets[1] in alice.screen.text, 'Bob to Alice')
+            wait(lambda: tui.has(root, 'alice', secrets[1]) and secrets[1] in alice.screen.text, 'Bob to Alice')
             bob.close()
             alice.type(secrets[2] + '\r')
-            tui.wait(lambda: tui.query(root, 'alice', 'SELECT COUNT(*) FROM transcript WHERE plaintext=? AND stream_sequence IS NOT NULL', (secrets[2].encode(),)) == 1, 'offline message persisted')
+            wait(lambda: tui.query(root, 'alice', 'SELECT COUNT(*) FROM transcript WHERE plaintext=? AND stream_sequence IS NOT NULL', (secrets[2].encode(),)) == 1, 'offline message persisted')
             bob = tui.Client(root, 'bob', url)
-            tui.wait(lambda: all(tui.has(root, 'bob', message) for message in secrets)
+            wait(lambda: all(tui.has(root, 'bob', message) for message in secrets)
                      and secrets[2] in bob.screen.text, 'restart and offline catch-up')
             assert (root / 'nats.conf').read_text() == nats_config
             tui.finish(root, [alice, bob], processes, secrets)
+            check_history(root, secrets)
             print('EpochGrid dynamic TUI create/invite/join, bidirectional MLS chat, restart/offline history and ciphertext-only storage passed')
         except Exception as error:
-            if isinstance(error, subprocess.CalledProcessError):
-                print('Failed command stderr:', (error.stderr or b'').decode(errors='replace'), flush=True)
-            for name in ('backend.log', 'nats.log'):
-                path = root / name
-                if path.exists():
-                    print(f'{name} (last 4000 characters):\n{path.read_text(errors="replace")[-4000:]}', flush=True)
-            raise
+            # Logs, subprocess arguments and PTY output may contain private test data.
+            print('EpochGrid dynamic TUI failure: ' + type(error).__name__, flush=True)
+            raise RuntimeError('dynamic TUI rehearsal failed') from None
         finally:
             if proxy:
                 proxy.close()

@@ -746,3 +746,7 @@ async fn verify_device(
     println!("EpochGrid device verified: {user}/{device}");
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "../../first_run_examples.rs"]
+mod first_run_examples;
