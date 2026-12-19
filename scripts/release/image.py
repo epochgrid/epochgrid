@@ -14,7 +14,7 @@ import tempfile
 from artifact import BINS, PAYLOAD, ROOT, digest, output, source, verify, write_json
 
 DEFINITION = ROOT / 'scripts/release/runtime.Dockerfile'
-BASE = 'ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391'
+BASE = 'ubuntu:24.04@sha256:2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a'
 
 
 OS_PACKAGES = ('ca-certificates', 'libc6', 'libgcc-s1')

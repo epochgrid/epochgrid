@@ -53,7 +53,7 @@ The script checks the revision and binary hashes against the verified
 inventory. Keep the extracted directory unchanged after verification.
 
 ```sh
-docker pull ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
+docker pull ubuntu:24.04@sha256:2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a
 python3 scripts/dev/rehearse-install.py "/path/to/new extracted bundle" \
   --release "/path/to/verified/RELEASE.json" \
   --commit 5215927a849a2ccc1f0ee91a829a1e2605bda710

@@ -13,6 +13,8 @@ from artifact import BINS, ROOT, digest, output, source, verify, write_json
 from inventory import spdx, validate_spdx
 from release import checkout, fields, read_json, require, selection
 
+GRYPE_VERSION = '0.124.0'
+HISTORICAL_GRYPE = ('0.121.3',)
 SUITES = ('smoke', 'configuration_standalone', 'configuration_cluster',
           'operator_jwt_standalone', 'operator_jwt_cluster')
 JOBS = {'build', 'tests', 'byo-nats', 'linux-build', 'linux-qualify', 'image-build', 'image-qualify'}
@@ -88,15 +90,18 @@ def verify_release_evidence(directory, data, *, signing=False):
     return archive
 
 
-def assessment(scans, review, native=(), *, as_of=None):
+def assessment(scans, review, native=(), *, as_of=None, historical=False):
     fields(review, 'schema reviewed_on reviewer dispositions native_review')
     require(type(review['schema']) is int and review['schema'] == 1 and isinstance(review['reviewer'], str) and review['reviewer'].strip(),
             'Missing vulnerability review identity')
     age = ((as_of or datetime.datetime.now(datetime.timezone.utc).date()) - datetime.date.fromisoformat(review['reviewed_on'])).days
     require(0 <= age <= 7, 'Vulnerability review must be dated within seven days')
     observed = set()
+    allowed = (GRYPE_VERSION, *HISTORICAL_GRYPE) if historical else (GRYPE_VERSION,)
+    if scans:
+        require(len({scan['descriptor']['version'] for scan in scans}) == 1, 'Mixed scanner versions')
     for scan in scans:
-        require(scan['descriptor']['name'] == 'grype' and scan['descriptor']['version'] == '0.121.3',
+        require(scan['descriptor']['name'] == 'grype' and scan['descriptor']['version'] in allowed,
                 'Unexpected vulnerability scanner')
         require(scan['descriptor']['db']['status']['valid'] is True, 'Invalid vulnerability database')
         for match in scan['matches']:
@@ -149,14 +154,14 @@ def verify_assessment(directory, components, *, signing=False):
                 'Assessment differs from the selected source review')
     # Preserve historical verification after the publication freshness window.
     expected = assessment(scans, recorded['review'], [c for c in components if c['kind'] == 'native'],
-                          as_of=(now if signing else max(timestamps)).date())
+                          as_of=(now if signing else max(timestamps)).date(), historical=not signing)
     require(recorded == expected, 'Assessment differs from the reviewed findings')
 
 
 def sanitize_scan(raw, sbom):
     """Allowlist scanner evidence; exclude paths, credentials and configuration dumps."""
     descriptor = raw['descriptor']
-    require(descriptor['name'] == 'grype' and descriptor['version'] == '0.121.3', 'Unexpected scanner version')
+    require(descriptor['name'] == 'grype' and descriptor['version'] == GRYPE_VERSION, 'Unexpected scanner version')
     database = descriptor['db']['status']
     require(database['valid'] is True, 'Invalid vulnerability database')
     built = datetime.datetime.fromisoformat(database['built'].replace('Z', '+00:00'))

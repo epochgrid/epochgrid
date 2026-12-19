@@ -1,5 +1,5 @@
 # Disposable test environment; this is not the milestone 33 runtime image.
-FROM ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852 AS runtime
+FROM ubuntu:24.04@sha256:2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 sudo dbus-daemon gnome-keyring libsecret-tools libglib2.0-bin openssl ca-certificates binutils \
     && rm -rf /var/lib/apt/lists/* \

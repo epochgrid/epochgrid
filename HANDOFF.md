@@ -9,8 +9,9 @@ The [R1 exercises](docs/archive/m38-operator-exercises.md) now cover OP-02
 through OP-06 on both formats. [Broker handoff checks](docs/archive/m38-broker-handoff.md) passed
 all eight engineering.3 combinations. Collect second-operator results and
 retest affected steps after corrections. M37 review runs independently against engineering.3. Do not reuse
-the engineering.2 worksheet. Refresh pinned artifact actions before Node 20
-compatibility becomes a release blocker.
+the engineering.2 worksheet. The [release maintenance record](docs/archive/release-maintenance-engineering-3.md)
+covers the Node 24 action pins and engineering.3 rescan. Track existing
+technical debt as post-alpha fixes or features.
 
 ## M37 first-run review
 

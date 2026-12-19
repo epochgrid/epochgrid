@@ -12,7 +12,7 @@ from evidence import verify_release_evidence
 from inventory import validate_spdx
 from release import HEX, REPOSITORY, SHA, WORKFLOW, matches, prerelease, read_json, require, validate_manifest
 
-GH_VERSION = '2.100.0'
+GH_VERSION = '2.108.0'
 REPOSITORY_ID = '1360374944'
 ISSUER = 'https://token.actions.githubusercontent.com'
 PROVENANCE = 'https://slsa.dev/provenance/v1'

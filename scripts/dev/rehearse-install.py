@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 
-BASE = 'ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852'
+BASE = 'ubuntu:24.04@sha256:2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a'
 INSTALL = r'''
 set -eu
 . /etc/os-release
