@@ -48,3 +48,22 @@ OpenMLS and Tokio changes. The application lockfile remains frozen for the
 ongoing operator reviews. No new publication was requested. A read-only
 rehearsal exercises build and scan paths. New signature creation and registry
 attestation upload require a separately authorized publication.
+
+## Hosted follow-up
+
+[First rehearsal](https://github.com/epochgrid/epochgrid/actions/runs/50431853624)
+passed qualification but the new artifact action flattened the single gate
+download. [PR 53](https://github.com/epochgrid/epochgrid/pull/53) selects
+the exact artifact and path and compares restored bytes on every full CI run.
+The [first PR attempt](https://github.com/epochgrid/epochgrid/actions/runs/50433358942/attempts/1)
+had a configuration/R3 authority exit before readiness and a TUI timeout
+waiting for Bob's message on both Alice devices. The unchanged failed-job
+rerun passed. Root causes remain open for post-alpha reliability work.
+
+[Second rehearsal](https://github.com/epochgrid/epochgrid/actions/runs/50435675065)
+stopped at qualification. Both JWT/R3 artifact suites received JetStream
+10039 around the first separate-tenant setup. The native case passed.
+The fixture now checks JetStream account readiness on every broker before
+creating the retained tenant's stream. The first errors lacked operation
+context, so the precise cause is uncertain. Stream creation still runs
+once and failure blocks the release.

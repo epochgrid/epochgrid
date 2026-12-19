@@ -167,6 +167,18 @@ async fn ready(
     .await
     .context("NATS connection readiness timed out")?
 }
+async fn account_ready(js: &async_nats::jetstream::Context) -> Result<()> {
+    tokio::time::timeout(Duration::from_secs(25), async {
+        loop {
+            if js.query_account().await.is_ok() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+    })
+    .await
+    .context("JetStream account readiness")
+}
 async fn denied_admission(root: &Path, url: &str, key: Option<&KeyPair>) -> Result<()> {
     require_denial(root, url, key, None).await
 }
@@ -736,16 +748,7 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
     let admin = ready(root, &urls[0], &admin_key, admin_jwt.as_deref()).await?;
     // Operator pre-provisions the generated native stream specifications.
     let js = async_nats::jetstream::new(admin.clone());
-    tokio::time::timeout(Duration::from_secs(25), async {
-        loop {
-            if js.query_account().await.is_ok() {
-                break;
-            }
-            tokio::time::sleep(Duration::from_millis(100)).await;
-        }
-    })
-    .await
-    .context("JetStream account readiness")?;
+    account_ready(&js).await.context("application account")?;
     // The auth-account credential can connect but cannot inspect application resources.
     // This must report permission denial, rather than turn a successful INFO into a pass.
     let monitor = epochgrid_core::validation::PermissionMonitor::default();
@@ -1216,9 +1219,18 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
     ensure!(!bad.status.success(), "wrong trust admitted");
     // Another account cannot see application messages even with wildcard permission.
     use futures_util::StreamExt;
-    let other = connect(root, &urls[0], &other_key, other_jwt.as_deref()).await?;
+    // JWT accounts can be loaded lazily. Check JetStream on every node
+    // before provisioning, including a possible remote metadata leader.
+    let mut tenant_clients = Vec::new();
+    for (index, url) in urls.iter().enumerate() {
+        let client = connect(root, url, &other_key, other_jwt.as_deref()).await?;
+        account_ready(&async_nats::jetstream::new(client.clone()))
+            .await
+            .with_context(|| format!("retained tenant readiness on node {index}"))?;
+        tenant_clients.push(client);
+    }
     // Deliberately reuse an application stream name in a separate account.
-    let retained = async_nats::jetstream::new(other.clone());
+    let retained = async_nats::jetstream::new(tenant_clients[0].clone());
     retained
         .create_stream(async_nats::jetstream::stream::Config {
             name: "CHAT".into(),
@@ -1226,11 +1238,14 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
             num_replicas: nodes,
             ..Default::default()
         })
-        .await?;
+        .await
+        .context("create retained tenant stream")?;
     let marker = retained
         .publish("retained.marker", "before".into())
         .await?
         .await?;
+    let other = tenant_clients.swap_remove(0);
+    drop(tenant_clients);
     let mut isolated = other.subscribe("epochgrid.v1.>").await?;
     other.flush().await?;
     other
