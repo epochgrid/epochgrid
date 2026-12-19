@@ -99,12 +99,19 @@ Do not extend trust in a suspect CA to preserve availability.
    both online reports and a new client connection. If any fail, leave
    the original server certificate in place and restore the previous
    verified client settings.
-4. Have the operator install the new leaf and chain. Test a fresh connection
+4. Schedule an interruption. Quiesce clients, stop control then authority
+   and confirm clean exits. A broker reload can disconnect authorization
+   subscriptions. During a JWT/R1 rehearsal a fresh client saw
+   `no responders` immediately after reload. Keep the overlap files.
+   Have the operator install the new leaf and chain. Test a fresh connection
    with new-only trust before retiring the old root. Check each advertised
    endpoint using the correct SAN. With independent roots and no alternate
    valid chain, a disposable old-only client must fail. A previously
    established connection cannot demonstrate which CA is now required.
-5. Repeat validation with overlap trust, switch to new-only trust, recreate
+5. Start authority with overlap trust, require reconciliation, then start
+   control. Repeat online validation and fresh client admission on each
+   endpoint. Pause on missing responders even if the TLS probe succeeded.
+   After successful admission, switch to new-only trust, recreate
    roles and clients, and repeat the ordered restart checks. Retain the
    original identities and verify a new send and the previously accepted
    history. Record each endpoint's result and the trust phase without

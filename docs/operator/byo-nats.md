@@ -194,6 +194,30 @@ processes and verify retained history, bidirectional messaging, authorization
 denials and unchanged operator configuration. This is process/node-failure
 qualification, not a guarantee against simultaneous disk loss or loss of quorum.
 
+## Record the operator handoff
+
+For each format, authorization mode and replica count, record the verifier,
+application and broker operators, release digest, guide revision, deployment
+identifier and UTC window. Keep credentials and raw broker logs private.
+
+1. Confirm the selected account mapping, service identity and generated
+   resource specifications with the broker operator. For operator-JWT confirm
+   resolver availability, delegation and the signed service user on all nodes.
+   For configuration authorization confirm the operator installed the
+   reference settings in the intended accounts. Compare all five streams,
+   replica counts, limits and KV history with the deployment manifest.
+2. Follow [planned CA change](tls.md#planned-ca-change). Report fresh trust
+   and admission results per endpoint. Validate acknowledged history across
+   restart and require a new delivery. For R3 verify each leader and all
+   replicas are current before approving the handoff.
+3. During [retirement](retirement.md), require explicit broker authorization
+   refusal for the revoked device on each endpoint alongside a successful
+   retained identity. A timeout or TLS failure is inconclusive.
+4. Have the broker owner verify the inventory again before deleting approved
+   resources. Record the remaining inventory and confirm an independent tenant
+   can read its original marker and write a new one. Keep the disposition
+   record and sanitized outcomes outside the retiring installation.
+
 ## Reproducing qualification
 
 Install the existing Rust, OpenSSL and isolated keyring test dependencies, then:

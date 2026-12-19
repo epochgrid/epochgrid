@@ -620,6 +620,9 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
         sentinel.nats.permissions.bearer_token = Some(true);
         sentinel.nats.permissions.permissions.publish.deny = vec![">".into()];
         sentinel.nats.permissions.permissions.subscribe.deny = vec![">".into()];
+        let mut retained = account(&other);
+        retained.nats.limits.as_mut().unwrap().jetstream =
+            app_claim.nats.limits.as_ref().unwrap().jetstream.clone();
         operator_config = format!(
             "operator: {}\nsystem_account: {}\nresolver: MEM\nresolver_preload: {{\n{}: {}\n{}: {}\n{}: {}\n{}: {}\n}}\ndefault_sentinel: {}\n",
             op.encode(&operator)?,
@@ -631,7 +634,7 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
             sys.public_key(),
             account(&sys).encode(&operator)?,
             other.public_key(),
-            account(&other).encode(&operator)?,
+            retained.encode(&operator)?,
             sentinel.encode(&auth)?
         );
         admin_jwt = Some(user(&admin_key).encode(&app)?);
@@ -651,7 +654,7 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
             .replace(
                 "accounts {",
                 &format!(
-                    "accounts {{ OTHER {{ users: [{{nkey: \"{}\"}}] }}",
+                    "accounts {{ OTHER {{ jetstream: enabled, users: [{{nkey: \"{}\"}}] }}",
                     other_key.public_key()
                 ),
             )
@@ -701,6 +704,7 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
         .map(|p| format!("\"nats://127.0.0.1:{p}\""))
         .collect::<Vec<_>>()
         .join(",");
+    std::fs::copy(root.join("ca.pem"), root.join("route-ca.pem"))?;
     let mut originals = Vec::new();
     for i in 0..nodes {
         let cluster = if nodes > 1 {
@@ -709,7 +713,7 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
                 ports[nodes + i],
                 root.join("route.pem").display(),
                 root.join("server.key").display(),
-                root.join("ca.pem").display()
+                root.join("route-ca.pem").display()
             )
         } else {
             String::new()
@@ -1213,6 +1217,20 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
     // Another account cannot see application messages even with wildcard permission.
     use futures_util::StreamExt;
     let other = connect(root, &urls[0], &other_key, other_jwt.as_deref()).await?;
+    // Deliberately reuse an application stream name in a separate account.
+    let retained = async_nats::jetstream::new(other.clone());
+    retained
+        .create_stream(async_nats::jetstream::stream::Config {
+            name: "CHAT".into(),
+            subjects: vec!["retained.marker".into()],
+            num_replicas: nodes,
+            ..Default::default()
+        })
+        .await?;
+    let marker = retained
+        .publish("retained.marker", "before".into())
+        .await?
+        .await?;
     let mut isolated = other.subscribe("epochgrid.v1.>").await?;
     other.flush().await?;
     other
@@ -1413,6 +1431,12 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
     rejected_startup(root, &urls[survivor], "state_missing").await?;
     denied_admission(root, &urls[survivor], Some(&alice_key)).await?;
     std::fs::write(&manifest_path, saved_manifest)?;
+    let old = std::fs::read(root.join("ca.pem"))?;
+    let new = std::fs::read(root.join("wrong.pem"))?;
+    std::fs::write(root.join("old.pem"), &old)?;
+    let overlap = [old, new.clone()].concat();
+    std::fs::write(root.join("ca.pem"), &overlap)?;
+    worker.stage_trust(&overlap)?;
     std::fs::write(root.join("service.log"), "")?;
     service = tls::daemon(
         tls::backend(root, &urls[survivor], Some(&root.join("ca.pem")), false),
@@ -1430,6 +1454,48 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
     validate_online(root, &urls, true, None).await?;
     sync(root, &urls[survivor], "bob").await?;
     contains(root, "bob", b"after broker loss")?;
+    // The second fixture CA was explicitly rejected earlier. Keep inter-node
+    // mTLS on its original CA while replacing only the client-facing leaf.
+    worker.stop().await?;
+    stop_authority(service)?;
+    rotate_leaf(root, &brokers, &urls, &admin_key, admin_jwt.as_deref()).await?;
+    // Broker reload can drop authorization subscriptions. Restore under
+    // overlapping trust before testing application admission or retiring roots.
+    service = tls::daemon(
+        tls::backend(root, &urls[survivor], Some(&root.join("ca.pem")), false),
+        &root.join("service.log"),
+    )?;
+    backend_ready(root, &mut service).await?;
+    worker.start().await?;
+    diagnostic_status(root, 0).await?;
+    validate_online(root, &urls, true, None).await?;
+    for url in &urls {
+        let bad = tls::run(
+            tls::cli(root, url, "alice", Some(&root.join("old.pem")), false)
+                .args(["identity", "register"]),
+            &[],
+        )
+        .await?;
+        ensure!(!bad.status.success(), "old-only trust admitted");
+        command(root, url, "alice", &["identity", "register"], &[]).await?;
+    }
+    worker.stop().await?;
+    stop_authority(service)?;
+    std::fs::write(root.join("ca.pem"), &new)?;
+    worker.stage_trust(&new)?;
+    service = tls::daemon(
+        tls::backend(root, &urls[survivor], Some(&root.join("ca.pem")), false),
+        &root.join("service.log"),
+    )?;
+    backend_ready(root, &mut service).await?;
+    worker.start().await?;
+    diagnostic_status(root, 0).await?;
+    validate_online(root, &urls, true, None).await?;
+    send(root, &urls[survivor], "alice", b"after rotation").await?;
+    sync(root, &urls[survivor], "bob").await?;
+    contains(root, "bob", b"after broker loss")?;
+    contains(root, "bob", b"after rotation")?;
+    eprintln!("M38 trust rotation passed on {nodes} endpoints");
     command(
         root,
         &urls[survivor],
@@ -1439,9 +1505,16 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
     )
     .await?;
     let bob_key = IdentityStore::open(&root.join("bob"))?.nkey()?;
-    denied_admission(root, &urls[survivor], Some(&bob_key))
-        .await
-        .context("revoked device")?;
+    for url in &urls {
+        denied_admission(root, url, Some(&bob_key))
+            .await
+            .context("revoked device")?;
+        command(root, url, "alice", &["identity", "register"], &[]).await?;
+    }
+    eprintln!("M38 explicit revocation denial and retained admission passed");
+    let js = async_nats::jetstream::new(
+        connect(root, &urls[survivor], &admin_key, admin_jwt.as_deref()).await?,
+    );
     for (name, expected) in resource_configs {
         let mut stream = js.get_stream(name).await?;
         ensure!(
@@ -1475,8 +1548,115 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
             "static device allow-list"
         );
     }
+    worker.stop().await?;
+    stop_authority(service)?;
+    ensure!(
+        js.query_account().await?.streams == STREAMS.len(),
+        "unexpected fixture inventory"
+    );
+    for name in STREAMS {
+        ensure!(
+            js.delete_stream(name).await?.success,
+            "failed to remove {name}"
+        );
+    }
+    ensure!(
+        js.query_account().await?.streams == 0,
+        "application resources remain"
+    );
+    let retained = async_nats::jetstream::new(
+        connect(root, &urls[survivor], &other_key, other_jwt.as_deref()).await?,
+    );
+    let stream = retained.get_stream("CHAT").await?;
+    ensure!(
+        stream
+            .get_raw_message(marker.sequence)
+            .await?
+            .payload
+            .as_ref()
+            == b"before",
+        "other tenant marker lost"
+    );
+    let after = retained
+        .publish("retained.marker", "after".into())
+        .await?
+        .await?;
+    ensure!(
+        after.sequence == marker.sequence + 1
+            && stream
+                .get_raw_message(after.sequence)
+                .await?
+                .payload
+                .as_ref()
+                == b"after",
+        "retained tenant unavailable"
+    );
+    eprintln!("M38 application streams removed, other tenant read/write passed");
     Ok(())
 }
+fn stop_authority(mut service: Process) -> Result<()> {
+    let status = Command::new("python3")
+        .args([
+            "-c",
+            "import os,signal,sys; os.kill(int(sys.argv[1]),signal.SIGINT)",
+            &service.0.id().to_string(),
+        ])
+        .status()?;
+    ensure!(
+        status.success() && service.wait()?.success(),
+        "authority shutdown failed"
+    );
+    Ok(())
+}
+
+async fn rotate_leaf(
+    root: &Path,
+    brokers: &[Option<Process>],
+    urls: &[String],
+    key: &KeyPair,
+    jwt: Option<&str>,
+) -> Result<()> {
+    tls::success(
+        tls::run(
+            Command::new("openssl").current_dir(root).args([
+                "x509",
+                "-req",
+                "-in",
+                "server.csr",
+                "-CA",
+                "wrong.pem",
+                "-CAkey",
+                "wrong.key",
+                "-CAcreateserial",
+                "-days",
+                "2",
+                "-extfile",
+                "extensions",
+                "-out",
+                "next.pem",
+            ]),
+            &[],
+        )
+        .await?,
+    )?;
+    std::fs::rename(root.join("next.pem"), root.join("server.pem"))?;
+    let next = root.join("new-trust");
+    std::fs::create_dir(&next)?;
+    std::fs::copy(root.join("wrong.pem"), next.join("ca.pem"))?;
+    for (broker, url) in brokers.iter().zip(urls) {
+        let pid = broker.as_ref().context("missing broker")?.0.id();
+        tls::success(
+            tls::run(
+                Command::new(std::env::var("NATS_SERVER")?).args(["-sl", &format!("reload={pid}")]),
+                &[],
+            )
+            .await?,
+        )?;
+        ready(&next, url, key, jwt).await?;
+    }
+    Ok(())
+}
+
 async fn qualify(operator: bool, nodes: usize) -> Result<()> {
     let root = tempfile::tempdir()?;
     let result = tokio::time::timeout(
