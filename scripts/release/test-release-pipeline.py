@@ -83,7 +83,7 @@ class PolicyTests(unittest.TestCase):
             self.check()
 
     def test_failed_crypto_is_not_parsed(self):
-        with patch.object(v.subprocess, 'check_output', return_value='gh version 2.100.0 (date)\n'), \
+        with patch.object(v.subprocess, 'check_output', return_value='gh version 2.108.0 (date)\n'), \
              patch.object(v.subprocess, 'run', side_effect=subprocess.CalledProcessError(1, 'gh')), \
              patch.object(v, 'verified_statement') as policy:
             with self.assertRaises(subprocess.CalledProcessError):
@@ -91,7 +91,7 @@ class PolicyTests(unittest.TestCase):
             policy.assert_not_called()
 
     def test_verifier_flags_and_tool_version(self):
-        with patch.object(v.subprocess, 'check_output', return_value='gh version 2.100.0 (date)\n'), \
+        with patch.object(v.subprocess, 'check_output', return_value='gh version 2.108.0 (date)\n'), \
              patch.object(v.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, json.dumps(self.result))) as run:
             v.attest('artifact', self.commit, v.PROVENANCE, self.sha, self.run)
             command = run.call_args.args[0]
@@ -192,13 +192,17 @@ class EvidenceTests(unittest.TestCase):
                     e.verify_release_evidence(root, data)
 
     def test_vulnerability_dispositions(self):
-        scan = dict(descriptor=dict(name='grype', version='0.121.3', db={'status': {'valid': True}}),
+        scan = dict(descriptor=dict(name='grype', version=e.GRYPE_VERSION, db={'status': {'valid': True}}),
                     matches=[dict(vulnerability={'id': 'CVE-1'}, artifact=dict(name='openssl', version='1'))])
         review = dict(schema=1, reviewed_on=datetime.date.today().isoformat(), reviewer='reviewer', dispositions=[], native_review=[])
         with self.assertRaises(ValueError):
             e.assessment([scan], review)
         review['dispositions'] = [dict(id='CVE-1', package='openssl', version='1', decision='accepted-risk', rationale='test fixture')]
         self.assertEqual(e.assessment([scan], review)['result'], 'reviewed')
+        scan['descriptor']['version'] = '0.121.3'
+        with self.assertRaisesRegex(ValueError, 'scanner'):
+            e.assessment([scan], review)
+        scan['descriptor']['version'] = e.GRYPE_VERSION
         review['reviewed_on'] = '2000-01-01'
         with self.assertRaises(ValueError):
             e.assessment([scan], review)
@@ -220,6 +224,10 @@ class EvidenceTests(unittest.TestCase):
                                             db={'status': dict(valid=True, built='2025-01-01T00:00:00Z')}))
                 save(kind + '-vulnerabilities.json', scan)
             e.verify_assessment(root, [])
+            save('image-vulnerabilities.json', {**scan, 'descriptor': {**scan['descriptor'], 'version': e.GRYPE_VERSION}})
+            with self.assertRaisesRegex(ValueError, 'Mixed scanner'):
+                e.verify_assessment(root, [])
+            save('image-vulnerabilities.json', scan)
             with self.assertRaisesRegex(ValueError, 'Stale'):
                 e.verify_assessment(root, [], signing=True)
             with self.assertRaisesRegex(ValueError, 'Native source'):
@@ -255,7 +263,7 @@ class EvidenceTests(unittest.TestCase):
             path = Path(directory) / 'sbom.json'
             path.write_text('{}')
             now = datetime.datetime.now(datetime.timezone.utc).isoformat()
-            raw = dict(descriptor=dict(name='grype', version='0.121.3', timestamp=now,
+            raw = dict(descriptor=dict(name='grype', version=e.GRYPE_VERSION, timestamp=now,
                        configuration={'secret': 'must-not-leak'}, db={'status': dict(valid=True, built=now,
                        schemaVersion='v6', path='/private/cache')}), matches=[])
             result = e.sanitize_scan(raw, path)

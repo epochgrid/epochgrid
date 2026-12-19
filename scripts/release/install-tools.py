@@ -8,10 +8,10 @@ import tarfile
 import urllib.request
 
 TOOLS = {
-    'gh': ('https://github.com/cli/cli/releases/download/v2.100.0/gh_2.100.0_linux_amd64.tar.gz',
-           'e4d4bb4498e8d007abe545b6568926793ace1b6447da598294a610018cb164be', 'gh_2.100.0_linux_amd64/bin/gh'),
-    'grype': ('https://github.com/anchore/grype/releases/download/v0.121.3/grype_0.121.3_linux_amd64.tar.gz',
-             'e9da18cc1429e786722e32161288103600efffd8e483c90761f90485bd1bec85', 'grype'),
+    'gh': ('https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.tar.gz',
+           '09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e', 'gh_2.108.0_linux_amd64/bin/gh'),
+    'grype': ('https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_linux_amd64.tar.gz',
+             'eac3d7bfde660dcf286c32da3e470e1dd957fe5fe31bf4b32967587b35fb28fe', 'grype'),
 }
 
 

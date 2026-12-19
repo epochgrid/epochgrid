@@ -1,6 +1,6 @@
 # Only the dependency stage has package management. The context contains
 # the already verified Linux payload, never a source checkout or toolchain.
-FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 AS dependencies
+FROM ubuntu:24.04@sha256:2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a AS dependencies
 RUN set -eu; \
     apt-get update; \
     apt-get install -y --no-install-recommends ca-certificates libc6 libgcc-s1; \

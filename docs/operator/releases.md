@@ -30,9 +30,14 @@ A failed, skipped, cancelled, missing or foreign report blocks progress.
 First dispatch with `mode=rehearse` and the exact workspace version. This path
 has read-only repository credentials. It builds the bundle and image once,
 assembles sanitized qualification reports, generates SPDX inventories, scans them
-with the pinned Grype version and retains `release-proposal-SHA-ATTEMPT` for seven days.
+with pinned Grype 0.124.0 and retains `release-proposal-SHA-ATTEMPT` for seven days.
 `PROPOSAL.json` has no registry digest and is deliberately not a signed release
 manifest. Rehearsal never creates registry tags, Git tags or Releases.
+
+Consumer verification can reconstruct historical Grype 0.121.3 evidence
+for engineering.3. New assembly and signing require 0.124.0. Both inventories
+must use the same scanner version. Keep the verifier and tool installer
+from the same reviewed checkout.
 
 Inspect both vulnerability scan files and the inventory, including build-only
 Rust dependencies and the separately recorded SQLCipher, SQLite, OpenSSL and
@@ -133,7 +138,7 @@ by another release dispatch.
 
 Use a trusted checkout of the verification scripts (review its revision separately
 from the downloaded release). Python 3.11+, `jsonschema`, GNU `readelf`/binutils and
-GitHub CLI 2.100.0 are required. The checksum-pinned installer can install `gh`
+GitHub CLI 2.108.0 are required. The checksum-pinned installer can install `gh`
 into a new directory:
 
 ```sh
