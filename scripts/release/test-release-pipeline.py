@@ -3,6 +3,7 @@
 import copy
 import datetime
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -100,6 +101,43 @@ class PolicyTests(unittest.TestCase):
                 self.assertIn(flag, command)
         with patch.object(v.subprocess, 'check_output', return_value='gh version 2.99.0 (date)\n'), self.assertRaises(ValueError):
             v.attest('artifact', self.commit, v.PROVENANCE, self.sha)
+
+    def test_public_transport_reuses_bundles_but_rechecks_policy(self):
+        raw = json.dumps({'attestations': [{'bundle': {'test': i}} for i in (1, 2)]}).encode()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(v.urllib.request, 'urlopen',
+                return_value=io.BytesIO(raw)) as fetch, patch.object(v.subprocess, 'check_output',
+                return_value=f'gh version {v.GH_VERSION} (date)'), patch.object(v.subprocess, 'run',
+                return_value=subprocess.CompletedProcess([], 0, json.dumps(self.result))) as run:
+            root = Path(tmp)
+            v.attest('artifact', self.commit, v.PROVENANCE, self.sha, self.run, bundles=root)
+            with self.assertRaisesRegex(ValueError, 'complete release policy'):
+                v.attest('artifact', self.commit, v.DISTRIBUTION, self.sha, self.run, bundles=root)
+            self.assertEqual(fetch.call_count, 1)
+            self.assertIn('/attestations/sha256:' + self.sha, fetch.call_args.args[0])
+            self.assertEqual(run.call_count, 2)
+            command = run.call_args.args[0]
+            self.assertIn('--deny-self-hosted-runners', command)
+            self.assertIn('--signer-digest', command)
+            path = Path(command[command.index('--bundle') + 1])
+            self.assertEqual([json.loads(line) for line in path.read_text().splitlines()],
+                             [{'test': 1}, {'test': 2}])
+
+    def test_public_transport_refuses_unusable_data(self):
+        for items in ([], [{}], [{'verificationResult': {}}], [{'bundle': 'unverified'}]):
+            raw = json.dumps({'attestations': items}).encode()
+            with tempfile.TemporaryDirectory() as tmp, patch.object(v.urllib.request, 'urlopen',
+                    return_value=io.BytesIO(raw)), self.assertRaises(ValueError):
+                v.fetch_bundles(Path(tmp), self.sha)
+
+    def test_login_failure_has_safe_recovery(self):
+        error = subprocess.CalledProcessError(4, ['gh', 'attestation'], stderr='private diagnostic')
+        args = ['verify-release.py', '--assets', '.', '--commit', self.commit, '--version', '1.0.0-rc.1']
+        with patch('sys.argv', args), patch('sys.stderr', new_callable=io.StringIO) as err, \
+             patch.object(v, 'verify_release', side_effect=error), self.assertRaises(SystemExit):
+            v.main()
+        self.assertIn('gh auth login', err.getvalue())
+        self.assertIn('--anonymous', err.getvalue())
+        self.assertNotIn('private diagnostic', err.getvalue())
 
     def test_manifest_not_read_before_authentication(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -290,9 +328,18 @@ class RecoveryTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         (self.root / 'RELEASE.json').write_text('{}')
-        self.data = dict(identity=dict(tag='v1.0.0-rc.1', commit='a' * 40))
+        self.data = dict(identity=dict(tag='v1.0.0-rc.1', commit='a' * 40),
+                         assets=[dict(role='archive', sha256='b'*64)],
+                         image=dict(repository='ghcr.io/epochgrid/epochgrid', registry_digest='sha256:'+'c'*64))
         self.release = dict(id=1, draft=True, prerelease=True, body=p.marker(self.data, self.root),
                             author={'login': 'github-actions[bot]'})
+
+    def test_visible_release_identifiers(self):
+        visible, hidden = self.release['body'].split('<!-- epochgrid-run ')
+        for expected in ['a'*40, 'b'*64, 'ghcr.io/epochgrid/epochgrid@sha256:'+'c'*64,
+                         p.digest(self.root / 'RELEASE.json')]:
+            self.assertIn(expected, visible)
+        self.assertIn('epochgrid-release-v1', hidden)
 
     def test_settings_credential_is_read_only_and_separate(self):
         with patch.dict(os.environ, GH_TOKEN='publication-test', RELEASE_SETTINGS_TOKEN='settings-test'), \

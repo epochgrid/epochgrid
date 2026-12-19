@@ -1,5 +1,16 @@
 # Working handoff
 
+## Independent review follow-up
+
+The independent AI review on guide revision `90dec92` reported incomplete
+M37 and M38 acceptance despite passing latest worksheet observations.
+IR-01 through IR-05 prompted changes to public verification, visible release
+identifiers, JWT account setup, broker capacity checks and offline identity
+comparison. The immutable engineering.3 release remains the test subject.
+Use [the fresh review instructions](independent_review.md) for a new reviewer.
+Preserve previous observations separately. Independent human review, retests
+and remaining second-operator evidence are still required.
+
 ## Engineering.3 published and M38 started
 
 [Engineering.3](https://github.com/epochgrid/epochgrid/releases/tag/v0.1.0-engineering.3)

@@ -60,6 +60,30 @@ NATS authentication deadlines large enough for the configured service, and clock
 synchronization healthy: EpochGrid rejects stale callout requests and requires an
 expiry no more than 60 seconds ahead.
 
+## Prepare account subjects
+
+For operator-JWT use Ed25519 account NKeys. The broker operator can run
+this example with `nsc` 2.16.0 and `jq` in a **fresh disposable operator
+profile**. It creates private keys. Use a dedicated Linux account with a
+private home and no existing operator store. For an existing broker use
+the approved accounts and verify their complete public subjects instead.
+
+```sh
+umask 077
+nsc add operator --name Review --alg ed25519 --sys
+nsc add account --name AUTH --alg ed25519
+nsc add account --name APP --alg ed25519
+nsc describe account --name AUTH --json | jq -er '.sub | select(test("^A[A-Z2-7]{55}$"))'
+nsc describe account --name APP --json | jq -er '.sub | select(test("^A[A-Z2-7]{55}$"))'
+```
+
+Require two distinct successful outputs. Give only those public subjects
+to the authority as `AUTH_ACCOUNT_PUBLIC_NKEY` and `APP_ACCOUNT_PUBLIC_NKEY`
+respectively. This checks shape only. Never truncate, pad or extract a prefix
+from an unfamiliar key. Stop and check the selected operator, algorithm and
+account if either result is absent. The operator still needs to configure
+delegation, limits, the service user, the sentinel and each resolver below.
+
 ## Operator-JWT mode
 
 Operator mode uses account JWT external-authorization settings instead of a server
@@ -132,6 +156,44 @@ the requesting server and temporary connection key. Admitted user JWTs specify
 the application `issuer_account`, signed by the delegated key; account-name
 audience placement is used only in configuration mode. Requests and responses
 remain XKey-encrypted in both modes. No device-side JWT files are required.
+
+## Check JetStream before provisioning
+
+The broker operator checks storage before creating the first resource.
+Use trusted TLS contexts for a system administrator and a separate
+application-account administrator. Keep these credentials off EpochGrid
+hosts. With the NATS CLI, select the correct context for each operation.
+
+```sh
+nats --context "$SYSTEM_CONTEXT" server report jetstream
+nats --context "$APP_ADMIN_CONTEXT" account info
+```
+
+If system reporting is unavailable, obtain the equivalent server configuration,
+usage and health from the broker owner. Never broaden application permissions
+to run an administrative check.
+
+1. Confirm JetStream is enabled on each intended node and in the application
+   account. Compare the account file and memory allowances with configured
+   server limits and remaining capacity after other reservations. Check actual
+   free disk and account usage as well. Investigate an unavailable account
+   or an allowance larger than the backing budget before creating streams.
+2. Sum the five generated stream limits. The default logical budget is
+   83 MiB (64 + 16 + 1 + 1 + 1). For R3 budget for three copies and
+   [recovery headroom](capacity.md). Check placement per node. A logical
+   total alone cannot establish physical capacity.
+3. Check account readiness through each endpoint, using the matching
+   endpoint-specific administrator context. Require a usable JetStream
+   account and a healthy cluster metadata leader for R3. If you see
+   `no responders` or JetStream error 10039, check the selected account,
+   resolver propagation, API permissions, server budgets and leader health.
+   A successful TLS connection alone cannot confirm JetStream readiness.
+4. After provisioning, inspect each stream with
+   `nats --context "$APP_ADMIN_CONTEXT" stream info "$STREAM"`. Compare
+   storage, maximum bytes and replica count to its generated definition.
+   Require a leader and two current followers for R3. If provisioning
+   stopped midway, inventory existing resources before resuming. Preserve
+   acknowledged data and never delete streams to clear a quota error.
 
 ## JetStream resource contract
 

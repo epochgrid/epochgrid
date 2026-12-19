@@ -113,13 +113,21 @@ def current(data):
 
 
 def marker(data, directory):
+    manifest_sha = digest(directory / 'RELEASE.json')
     record = json.dumps(dict(kind='epochgrid-release-v1', identity=data['identity'],
-                             manifest_sha256=digest(directory / 'RELEASE.json')), sort_keys=True)
+                             manifest_sha256=manifest_sha), sort_keys=True)
     commit = data['identity']['commit']
+    archive = next(asset for asset in data['assets'] if asset['role'] == 'archive')
+    image = data['image']
     return ('Unaudited engineering prerelease for Ubuntu 24.04 x86-64. Alpha review remains open.\n\n'
             'Includes short-lease regression fixes, compatibility checks and first-run recovery guidance. '
             'Use fresh homes and the same verified build for every role. No in-place upgrade from engineering.2. '
             'Dynamic attachments are excluded and live typing is deferred.\n\n'
+            f'- Source commit `{commit}`\n'
+            f'- RELEASE.json SHA-256 `{manifest_sha}`\n'
+            f'- Linux archive SHA-256 `{archive["sha256"]}`\n'
+            f'- Registry image `{image["repository"]}@{image["registry_digest"]}`\n\n'
+            f'[Consumer verification](https://github.com/epochgrid/epochgrid/blob/{commit}/docs/operator/releases.md#verify-as-a-consumer) · '
             f'[MPL-2.0 source](https://github.com/epochgrid/epochgrid/tree/{commit}) · '
             f'[First-run guide](https://github.com/epochgrid/epochgrid/blob/{commit}/docs/operator/first-run.md) · '
             f'[Known limitations](https://github.com/epochgrid/epochgrid/blob/{commit}/docs/technical-debt.md)\n\n'
