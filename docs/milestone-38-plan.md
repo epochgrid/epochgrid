@@ -4,8 +4,9 @@
 passed automated checks on both formats for configuration/R1. Independent
 M37 review continues separately. Keep OP-01 open for those results.
 [Automated OP-02 through OP-06 exercises](archive/m38-operator-exercises.md)
-passed on both configuration/R1 formats after corrections. Broader broker
-handoff coverage and second-operator review remain open.
+passed on both configuration/R1 formats after corrections. The [broker handoff and retirement](archive/m38-broker-handoff.md)
+passed engineering checks for both formats, both authorization modes and
+R1/R3. Second-operator review and disposition of findings remain open.
 
 Validate the shipped instructions against the
 frozen [compatibility matrix](milestone-36-plan.md) and the

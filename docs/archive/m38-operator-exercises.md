@@ -36,8 +36,8 @@ fresh fixtures after the correction.
 
 ## Open acceptance work
 
-Repeat the handoff with JWT/R1 and configuration and JWT/R3. Record broker
-evidence of denial, retained tenant checks and resource disposition. A second
+The subsequent [broker matrix](m38-broker-handoff.md) records engineering
+checks of denial, retained tenant access and resource disposition. A second
 operator must follow the revised guides, review exclusions and record results
 against the [acceptance table](../milestone-38-plan.md). Independent M37
 first-run review remains separate.

@@ -1,0 +1,82 @@
+[
+  {
+    "suite": "operator_jwt_standalone",
+    "format": "bundle",
+    "start": "2026-12-19T01:40:02.182316+00:00",
+    "harness": "ff9a63fcaa0cabc4f96c3af05ac95fccd611976116bd996d4af2b77aac0aa901",
+    "result": "failed",
+    "seconds": 69.09
+  },
+  {
+    "suite": "operator_jwt_standalone",
+    "format": "bundle",
+    "start": "2026-12-19T01:49:47.012565+00:00",
+    "harness": "cad34ced59e2232ea2aa564155eb9204a0a17ca6cbbcdd75fbcd08fb43a12205",
+    "result": "passed",
+    "seconds": 80.23
+  },
+  {
+    "suite": "operator_jwt_standalone",
+    "format": "image",
+    "start": "2026-12-19T01:49:53.576305+00:00",
+    "harness": "cad34ced59e2232ea2aa564155eb9204a0a17ca6cbbcdd75fbcd08fb43a12205",
+    "result": "failed",
+    "seconds": 2.36
+  },
+  {
+    "suite": "configuration_cluster",
+    "format": "bundle",
+    "start": "2026-12-19T01:51:07.240621+00:00",
+    "harness": "cad34ced59e2232ea2aa564155eb9204a0a17ca6cbbcdd75fbcd08fb43a12205",
+    "result": "passed",
+    "seconds": 80.93
+  },
+  {
+    "suite": "operator_jwt_standalone",
+    "format": "image",
+    "start": "2026-12-19T01:51:51.724708+00:00",
+    "harness": "cad34ced59e2232ea2aa564155eb9204a0a17ca6cbbcdd75fbcd08fb43a12205",
+    "result": "passed",
+    "seconds": 109.96
+  },
+  {
+    "suite": "operator_jwt_cluster",
+    "format": "bundle",
+    "start": "2026-12-19T01:52:28.173000+00:00",
+    "harness": "cad34ced59e2232ea2aa564155eb9204a0a17ca6cbbcdd75fbcd08fb43a12205",
+    "result": "passed",
+    "seconds": 92.25
+  },
+  {
+    "suite": "configuration_cluster",
+    "format": "image",
+    "start": "2026-12-19T01:53:41.688287+00:00",
+    "harness": "cad34ced59e2232ea2aa564155eb9204a0a17ca6cbbcdd75fbcd08fb43a12205",
+    "result": "passed",
+    "seconds": 120.97
+  },
+  {
+    "suite": "configuration_standalone",
+    "format": "bundle",
+    "start": "2026-12-19T01:54:00.418518+00:00",
+    "harness": "cad34ced59e2232ea2aa564155eb9204a0a17ca6cbbcdd75fbcd08fb43a12205",
+    "result": "passed",
+    "seconds": 69.3
+  },
+  {
+    "suite": "operator_jwt_cluster",
+    "format": "image",
+    "start": "2026-12-19T01:55:42.661778+00:00",
+    "harness": "cad34ced59e2232ea2aa564155eb9204a0a17ca6cbbcdd75fbcd08fb43a12205",
+    "result": "passed",
+    "seconds": 128.71
+  },
+  {
+    "suite": "configuration_standalone",
+    "format": "image",
+    "start": "2026-12-19T01:57:51.371783+00:00",
+    "harness": "cad34ced59e2232ea2aa564155eb9204a0a17ca6cbbcdd75fbcd08fb43a12205",
+    "result": "passed",
+    "seconds": 97.94
+  }
+]

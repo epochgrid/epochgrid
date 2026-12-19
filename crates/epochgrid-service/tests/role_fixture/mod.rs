@@ -270,6 +270,11 @@ impl Worker {
         Ok(worker)
     }
 
+    pub fn stage_trust(&self, pem: &[u8]) -> Result<()> {
+        fs::write(self.public.path().join("ca.pem"), pem)?;
+        Ok(())
+    }
+
     pub fn set_running(&mut self, running: bool) -> Result<()> {
         self.generation += 1;
         let staged = self.public.path().join("command.next");
