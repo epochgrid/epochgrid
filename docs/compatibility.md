@@ -242,12 +242,19 @@ Use the resulting verified RELEASE.json and separately observed artifact
 digests for each role. Supply the archive SHA-256 or registry manifest digest
 as `sha256:<64 lowercase hex digits>`. Do not substitute a container config
 ID, version string or tag. Repeat `--client` for each client in stable order.
+For the two-client walkthrough set `RECORD` to a new file in a private directory.
+Run the fresh command once, then use only the comparison command on restart.
 
 ```sh
-python3 scripts/release/transition.py --release "$RELEASE" --fresh \
-  --authority "$AUTH_DIGEST" --control "$CONTROL_DIGEST" --client "$CLIENT_DIGEST"
+# Empty homes only
+(umask 077; set -C; python3 scripts/release/transition.py --release "$RELEASE" --fresh \
+  --authority "$AUTH_DIGEST" --control "$CONTROL_DIGEST" \
+  --client "$ALICE_DIGEST" --client "$BOB_DIGEST" > "$RECORD")
+
+# Existing homes, before starting any role
 python3 scripts/release/transition.py --release "$RELEASE" --previous "$RECORD" \
-  --authority "$AUTH_DIGEST" --control "$CONTROL_DIGEST" --client "$CLIENT_DIGEST"
+  --authority "$AUTH_DIGEST" --control "$CONTROL_DIGEST" \
+  --client "$ALICE_DIGEST" --client "$BOB_DIGEST"
 ```
 
 Use the first form only for confirmed new homes. Save successful JSON output

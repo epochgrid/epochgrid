@@ -51,7 +51,9 @@ identity comparison in FR-06. Expected refusals count as a pass only when
 the documented preservation and recovery checks also succeed.
 
 Append one object to the relevant `attempts` list per observation, for example
-`{"seconds": 12, "result": "blocked"}`. Round duration up to whole seconds.
+`{"seconds": 12, "result": "blocked"}`. Measure each step separately and round up to whole seconds. If a timer
+was missed, preserve the untimed observation privately and repeat the step
+with a timer. Do not estimate timings from a group of commands.
 Use only `pass`, `fail` or `blocked`. Append retests after failures. Preserve
 prior worksheets when the revision changes. Keep a separately reviewed
 sanitized issue reference for each failure, keyed by deployment, step and

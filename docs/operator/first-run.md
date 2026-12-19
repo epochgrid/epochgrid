@@ -6,20 +6,30 @@ insufficient to start a trusted installation. For this review select `v0.1.0-eng
 [GitHub Releases](https://github.com/epochgrid/epochgrid/releases).
 Stop if the signed release is unavailable. Start with fresh homes and a
 new worksheet. Keep engineering.2 observations separate.
-Obtain the expected revision and artifact digests independently.
+Use the [expected identifiers](releases.md#expected-engineering3-identifiers)
+from an independently reviewed copy of these guides. Keep the release source
+SHA separate from the documentation SHA. A public reviewer can
+[verify without logging in](releases.md#verify-without-a-github-account).
 
 ## 1. Prepare the installation
 
-Have a verifier follow [consumer verification](releases.md#verify-as-a-consumer)
-with a separately trusted copy of the release tools. Transfer only verified bytes and
-their expected digests to the target hosts. The application hosts need no
-compiler or source checkout. The verifier should also export the matching
-operator guides and `compose.runtime.yaml` for offline use. On the verifier,
-run [deployment preflight](../compatibility.md#deployment-preflight) with
-`--fresh` and both clients in Alice, Bob order. Save the deployment record.
-Prepare the [review worksheet](../milestone-37-plan.md#review-worksheet)
-before timing the first step. Before restarting, compare the observed digests with `--previous`. Stop on
-any difference. A matching version string alone cannot identify the build.
+On the verifier, time [consumer verification](releases.md#verify-as-a-consumer)
+using a separately trusted copy of the release tools. Keep a private note of
+this time and any interruptions. Once the manifest is verified, prepare the
+[worksheet](../milestone-37-plan.md#review-worksheet) and time each observation
+individually. Preserve earlier attempts. Start a new worksheet if the guide
+revision changes.
+
+Transfer only verified application bytes and expected digests to the target
+hosts. Export the operator guides and `compose.runtime.yaml` for offline use.
+The application hosts need no compiler or source checkout.
+
+Run [deployment preflight](../compatibility.md#deployment-preflight) on the
+verifier before opening any homes. Supply the separately observed digest for
+each role, keeping clients in Alice, Bob order. Save a private record per
+deployment. Before any restart, including after an interrupted startup, use
+`--previous` with that record. Stop on any difference. A matching version
+string alone cannot identify the build.
 
 Use Ubuntu 24.04 x86-64 with separate authority and control Linux accounts
 on one host. Provide independent [unlocked Secret Service sessions](../secret-storage.md)
@@ -89,6 +99,16 @@ session with `test -r "$EPOCHGRID_TLS_CA_PATH"` when configured. For containers
 perform the session check on the host as the corresponding UID and verify the
 mounts. Do not grant a service account Docker access.
 
+Before enrollment, confirm each owner can unlock the same collection again.
+Keep a private unlock method available throughout the trial. If a provider
+starts slowly, wait for the original collection and repeat the check. An
+unlock command returning zero alone is insufficient. If the bus disappears,
+pause maintenance, restore the account's original collection and check the
+session again. For [Compose](containers.md#runtime-contract-established-by-the-proof)
+refresh stale mounts. Compare the saved inventory **before** any relaunch,
+then run offline checks, ordered startup and online validation again. Never
+reinitialize a home to recover from a missing session.
+
 ## 2. Establish the backend
 
 ### Initialize under the authority account
@@ -102,7 +122,9 @@ operator. This example uses `EPOCHGRID`.
 epochgrid-service --home "$AUTH_HOME" auth-init --auth-mode configuration --target-account EPOCHGRID --replicas "$REPLICAS"
 ```
 
-In operator-JWT mode obtain both public account NKeys from the broker operator.
+In operator-JWT mode obtain both complete public account NKeys from the
+broker operator. Follow the [Ed25519 example](byo-nats.md#prepare-account-subjects)
+before initialization. Never trim an identifier to fit.
 
 ```sh
 epochgrid-service --home "$AUTH_HOME" auth-init --auth-mode operator-jwt --auth-account "$AUTH_ACCOUNT_PUBLIC_NKEY" --target-account "$APP_ACCOUNT_PUBLIC_NKEY" --replicas "$REPLICAS"
@@ -115,7 +137,8 @@ attempt found an existing installation, stop and inspect it. Never reset it.
 
 Give the broker operator only the public `deployment-artifacts/` directory.
 The operator applies the [account and JetStream resources](byo-nats.md)
-and verifies [capacity](capacity.md) and replica count. In operator-JWT mode
+and checks [server and account limits](byo-nats.md#check-jetstream-before-provisioning)
+before creating streams. Verify [capacity](capacity.md) and replica count. In operator-JWT mode
 expect `INCOMPLETE` and a failing offline check until the operator completes
 [signing](byo-nats.md#operator-jwt-mode). The authority installs the returned
 non-bearer service JWT in `auth.json.operator_jwt.connection_jwt`. Keep signing
@@ -167,7 +190,10 @@ Require both checks to exit zero. Authority `coverage.network` and
 ### Start the authority first
 
 Run the service in the foreground or under its supervisor. Keep that session
-open. Run status in a second terminal in the same authority session.
+open. A shell background job can exit when the launching terminal closes.
+Use one persistent terminal per role plus a second terminal in each role's
+session for checks. If a process exits, inspect its supervisor and run the
+saved inventory comparison before restarting.
 
 ```sh
 epochgrid-service --home "$AUTH_HOME" --server "$SERVER" serve-authority --auth-config "$AUTH_HOME/auth.json"
@@ -178,7 +204,9 @@ epochgrid-service --home "$AUTH_HOME" status --role authority --format json
 ```
 
 Before control starts, exit 1 is expected while waiting for the worker.
-Check that `observations.reconciled` is true. Stop and investigate any
+Wait for `observations.reconciled` to become true and record this observation
+before starting control. Allow time for broker election and replica catch-up.
+If your startup deadline expires, inspect broker and role diagnostics. Stop and investigate any
 other failure using [diagnostics](diagnostics.md).
 
 ### Start control and verify both roles
@@ -280,7 +308,10 @@ Both users start the TUI.
 epochgrid --home "$CLIENT_HOME" --server "$SERVER" tui
 ```
 
-Select engineering and exchange a unique test message each way. Close Bob's
+Use `/help` for commands, Tab to cycle to `engineering` and `/status` to
+inspect the session. Exchange a unique test message each way. Use Up/Down
+to scroll, Page Up for older history and Page Down to return to the latest
+messages. Check beyond the visible screen before reporting a missing message. Close Bob's
 client and send one more message from Alice. Wait until it appears in the
 transcript and the draft field clears. Keep Alice online while reopening
 Bob's client. Check that Bob has one copy of each accepted message. A preserved draft requires
@@ -315,10 +346,13 @@ are disabled. Live typing is outside the acceptance scope.
 Use only a disposable client. Stop its TUI. Read the
 [backup ownership and recovery limits](backup.md) before proceeding.
 Set `PACKAGE` and `SECRET_FILE` to new file paths in separate private
-locations. Record the original device fingerprint from step 3 privately.
+locations. Record the original `user_id`, `device_id` and fingerprint
+privately. The following filter prints only the two identifiers. Use Python 3
+on the host for this filter, including when piping output from a container.
 
 ```sh
 umask 077
+epochgrid --home "$CLIENT_HOME" identity show | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["user_id"], d["device_id"])'
 epochgrid --home "$CLIENT_HOME" recovery export --output "$PACKAGE" --secret-file "$SECRET_FILE"
 ```
 
@@ -329,10 +363,11 @@ for this host. Keep this rehearsal offline and leave the source home intact.
 ```sh
 epochgrid --home "$RESTORE_HOME" recovery restore --input "$PACKAGE" --secret-file "$SECRET_FILE"
 epochgrid --home "$RESTORE_HOME" recovery status
+epochgrid --home "$RESTORE_HOME" identity show | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["user_id"], d["device_id"])'
 ```
 
-Check that the user and device match, status reports messaging disabled
-and all 64 fingerprint digits match. Stop on any difference. Record only
+Compare the two `identity show` results exactly. Use `recovery status` to
+check that messaging is disabled and all 64 fingerprint digits match. Stop on any difference. Record only
 the comparison result. Account for the extra credential in the rehearsal
 keyring when retiring the disposable environment.
 

@@ -7,7 +7,10 @@ leaves device authorizations in place.
 1. Inventory the deployment with the broker owner. Record the exact account,
    streams, consumers, buckets, credentials, volumes, homes and Secret Service
    entries owned by the installation. Identify shared resources and retained
-   [backups](backup.md). Pause new writes and inventory pending work.
+   [backups](backup.md). Before cleanup, agree who receives the export,
+   who verifies it separately, how long evidence is retained and who may
+   approve disposal. If expiry is unknown, preserve the evidence and record
+   the unresolved decision. Pause new writes and inventory pending work.
 2. While authority, control and NATS are healthy, verify the target user and
    device label against enrollment records. Using the authorized administration
    identity in the authority account, revoke each retiring device. For example,

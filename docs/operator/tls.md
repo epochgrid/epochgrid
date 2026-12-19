@@ -87,7 +87,12 @@ Do not extend trust in a suspect CA to preserve availability.
    TLS-first settings, current root fingerprints and certificate expiry.
    Obtain the new trust anchor independently from the PKI owner. Keep the
    old configuration available until the change is accepted. Only the
-   broker operator handles server keys.
+   broker operator handles server keys. Before staging trust, ask the PKI
+   owner to check the replacement CA has CA basic constraints and certificate
+   signing key usage. Validate the final chain and DNS SAN with a strict
+   check such as `openssl verify -x509_strict -purpose sslserver -verify_hostname "$BROKER_DNS" -CAfile "$NEW_ROOT" -untrusted "$INTERMEDIATES" "$LEAF"`.
+   Omit `-untrusted "$INTERMEDIATES"` for a directly signed leaf. Restart
+   the rehearsal from the original trust state if the replacement CA changes.
 2. Stage separate old-only, overlap and new-only trust files. The overlap
    file contains both verified CA chains in PEM format. Check readability
    under each actual UID. Set `EPOCHGRID_TLS_CA_PATH` to the overlap file

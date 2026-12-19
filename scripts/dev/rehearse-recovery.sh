@@ -16,6 +16,7 @@ secret="$root/secrets/client.egsecret"
 
 source_report=$("$keyring" bash -ec '
   "$1" --home "$2" identity init alice --device laptop >/dev/null
+  "$1" --home "$2" identity show > "$2.identity"
   "$1" --home "$2" device fingerprint
   "$1" --home "$2" recovery export --output "$3" --secret-file "$4" >/dev/null
 ' export "$client" "$root/original home" "$package" "$secret")
@@ -27,8 +28,21 @@ fingerprint=$(sed -n 's/^Fingerprint: //p' <<<"$source_report")
 
 restored=$("$keyring" bash -ec '
   "$1" --home "$2" recovery restore --input "$3" --secret-file "$4"
+  "$1" --home "$2" identity show > "$2.identity"
   "$1" --home "$2" recovery status
 ' restore "$restore_client" "$root/restored home" "$package" "$secret")
+python3 - "$root/original home.identity" "$root/restored home.identity" <<'PYTHON'
+import json
+from pathlib import Path
+import sys
+
+def identity(path):
+    payload = json.loads(Path(path).read_text())
+    return payload['user_id'], payload['device_id']
+
+if identity(sys.argv[1]) != identity(sys.argv[2]):
+    raise SystemExit('Restored user or device differs')
+PYTHON
 for expected in 'EpochGrid recovery-only identity restored: alice/laptop' \
     'EpochGrid recovery-only home: identity administration; messaging disabled' \
     "Device fingerprint: $fingerprint"; do
