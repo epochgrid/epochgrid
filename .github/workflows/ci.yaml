@@ -334,3 +334,6 @@ jobs:
           path: target/release-gate/gate.json
           if-no-files-found: error
           retention-days: 7
+      - uses: ./.github/actions/qualification-gate
+      - name: Verify the gate can be restored for evidence assembly
+        run: cmp target/release-gate/gate.json "target/release-reports/qualification-gate-$GITHUB_SHA/gate.json"

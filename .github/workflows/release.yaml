@@ -81,10 +81,7 @@ jobs:
         with:
           pattern: image-results-*
           path: target/release-reports
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: qualification-gate-*
-          path: target/release-reports
+      - uses: ./.github/actions/qualification-gate
       - uses: ./.github/actions/release-tools
         with:
           scanner: 'true'
