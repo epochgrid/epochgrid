@@ -901,7 +901,7 @@ CREATE TABLE authorization_groups(gid TEXT PRIMARY KEY);")?;
         let root = tempfile::tempdir()?;
         let home = root.path().join("authority");
         let mut registry = crate::identity_model::AuthRegistry::open(&home)?;
-        registry.invite("secret-sentinel", 60)?;
+        let token = registry.invite("secret-sentinel", 60)?;
         let state = registry.audit_info()?;
         drop(registry);
         assert_eq!(inspect(&home)?.store_id, state.store_id);
@@ -916,6 +916,11 @@ CREATE TABLE authorization_groups(gid TEXT PRIMARY KEY);")?;
         )?;
         let contents = std::fs::read_to_string(&output)?;
         assert!(!contents.contains("secret-sentinel"));
+        assert!(!token.is_empty());
+        assert!(
+            !contents.contains(token.as_str()),
+            "invitation disclosed in audit export"
+        );
         assert!(
             contents
                 .lines()

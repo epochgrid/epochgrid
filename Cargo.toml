@@ -4,7 +4,7 @@ exclude = ["vendor/openmls_sqlite_storage"]
 resolver = "3"
 
 [workspace.package]
-version = "0.1.0-engineering.3"
+version = "0.1.0-alpha.1"
 edition = "2024"
 rust-version = "1.92"
 license = "MPL-2.0"

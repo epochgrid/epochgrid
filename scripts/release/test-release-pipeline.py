@@ -328,7 +328,7 @@ class RecoveryTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         (self.root / 'RELEASE.json').write_text('{}')
-        self.data = dict(identity=dict(tag='v1.0.0-rc.1', commit='a' * 40),
+        self.data = dict(identity=dict(tag='v1.0.0-alpha.1', version='1.0.0-alpha.1', commit='a' * 40),
                          assets=[dict(role='archive', sha256='b'*64)],
                          image=dict(repository='ghcr.io/epochgrid/epochgrid', registry_digest='sha256:'+'c'*64))
         self.release = dict(id=1, draft=True, prerelease=True, body=p.marker(self.data, self.root),
@@ -340,6 +340,8 @@ class RecoveryTests(unittest.TestCase):
                          p.digest(self.root / 'RELEASE.json')]:
             self.assertIn(expected, visible)
         self.assertIn('epochgrid-release-v1', hidden)
+        self.assertIn('Unaudited alpha', visible)
+        self.assertNotIn('engineering prerelease', visible)
 
     def test_settings_credential_is_read_only_and_separate(self):
         with patch.dict(os.environ, GH_TOKEN='publication-test', RELEASE_SETTINGS_TOKEN='settings-test'), \

@@ -5,6 +5,26 @@ This is the evidence register for [milestone 35](milestone-35-plan.md), not an
 alpha-readiness or release decision. [Technical debt](technical-debt.md) owns
 TD-001/002/003. No risk disposition or narrower support scope is accepted here.
 
+## Alpha candidate coverage
+
+The current inventory requires 48 unit cases. The frozen sample below used 38.
+Run the same inventory gate on the candidate and retain the broker jobs for
+native, extracted and container deployments. Compare [claim boundaries](threat-model.md#scope-and-evidence).
+
+- AQ-GROUP-02 checks the expiry of the issued device grant and refusal of a
+  fresh request. AQ-GROUP-03 reopens a revoked home before the membership
+  commit arrives, checks that new traffic is inaccessible and requires a
+  retained member to read that same traffic after catch-up. These checks
+  do not measure the disconnect time on a live broker.
+- AQ-DIRECTORY-02/03 require a failed comparison to leave first contact
+  unverified and reject expired discovery material.
+- AQ-OUTPUT-03 covers private error text. AQ-AUDIT-04 checks the actual issued
+  token and synthetic handle against a completed export. Treat every export
+  as sensitive even when those exact strings are absent.
+- AQ-AUDIT-05/06/07 cover incomplete exports, reserve exhaustion and repair
+  leases. AQ-RECOVERY-02/03 distinguish restored administrative control and
+  retained trust decisions from unavailable messaging state.
+
 ## Evidence review on 2026-12-22
 
 The original [engineering.3 publication run](https://github.com/epochgrid/epochgrid/actions/runs/50143721166)

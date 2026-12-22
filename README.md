@@ -11,8 +11,9 @@ devices per user.
 
 NATS provides transport and persistence; OpenMLS provides group encryption and
 cryptographic membership. Messages are encrypted on clients before reaching the
-broker. The metadata backend manages public identity information without access
-to message plaintext. Local message history and private state use SQLCipher,
+broker. The directory stores public identities. Compare device fingerprints over an
+independent channel before relying on identity. Brokers see routing metadata,
+and invited service participants can read group content. Local message history and private state use SQLCipher,
 with keys held in Linux Secret Service.
 
 **EpochGrid is unaudited development software. Do not use it for sensitive or

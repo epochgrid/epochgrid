@@ -29,6 +29,13 @@ fn fingerprints_verification_key_change_and_restart() -> Result<()> {
             .verify_device("bob", "laptop", &"0".repeat(64))
             .is_err()
     );
+    assert_eq!(
+        alice
+            .device_trust("bob", "laptop")?
+            .context("missing after mismatch")?
+            .state,
+        "unverified"
+    );
     alice.verify_device(
         "bob",
         "laptop",

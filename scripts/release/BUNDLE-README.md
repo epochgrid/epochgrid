@@ -1,7 +1,7 @@
 # EpochGrid Linux qualification bundle
 
-This bundle targets Ubuntu 24.04 x86-64. It is a CI qualification candidate, not
-an alpha release. A `local` build is for local testing only. See BUILD.json for
+This bundle targets Ubuntu 24.04 x86-64. Treat a candidate as unpublished until
+you verify its signed release manifest and distribution attestations. A `local` build is for local testing only. See BUILD.json for
 source identity, toolchain, native library requirements and file checksums.
 
 Verify the sibling SHA256SUMS before extracting. Checksums detect corruption;

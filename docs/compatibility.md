@@ -30,7 +30,7 @@ report covers its named checks only.
 | No installed release | Use a single verified distribution and follow [first run](operator/first-run.md). |
 | Same release, same artifact digest and intact homes | Use [routine restart](operator/routine-restart.md). |
 | Same version but different commit or digest | Treat as a different build. Stop before replacing binaries or opening existing homes. |
-| Published engineering.2 to a future alpha | No approved in-place upgrade. Keep existing data intact and use separate disposable homes for evaluation. |
+| Published engineering.2 or engineering.3 to alpha | No approved in-place upgrade. Keep existing data intact and use separate disposable homes for evaluation. |
 
 Record the exact source revision, archive SHA-256 or registry digest and
 installed roles. See [consumer verification](operator/releases.md#verify-as-a-consumer).

@@ -8,9 +8,11 @@ are documented under [Auth Callout](operator/auth-callout.md).
 The broker-config mutation described below is retained only in the explicit
 `--dev-static` fixture. Production admission/reconnect denial uses Auth Callout
 (Milestone 21). Milestone 22 connects exact grants, filtered consumers and signed
-Welcome relay to normal clients. A revoked device cannot reconnect; existing
-connections expire within their configured lease. Remaining coordinators remove
-revoked MLS leaves and publish the next epoch without a NATS reload.
+Welcome relay to normal clients. After the authority records revocation it denies fresh
+device grants. An existing connection can retain its grant until the broker
+enforces expiry. For future group traffic, a remaining coordinator must process
+revocation and commit MLS removal. An offline coordinator can delay that step.
+Previously delivered content can remain on the device.
 
 
 Revocation is an irreversible signed request by an active installation of the same

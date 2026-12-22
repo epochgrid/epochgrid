@@ -207,9 +207,12 @@ fn group_claims_are_exact_and_revocation_invalidates_reconnect() -> Result<()> {
     }
     .sign(&f.device)?;
     f.registry.apply_policy(&policy)?;
+    let issued_after = now()?;
     let response = f.send(&f.request()?, true)?;
     let user = Claims::<User>::decode(&response.nats.jwt)?;
     let permissions = user.nats.permissions.permissions;
+    let expiry = user.exp.context("group grant must expire")?;
+    assert!((issued_after + 30..=now()? + 30).contains(&expiry));
     let expected: Vec<_> = ["message", "handshake", "ephemeral"]
         .into_iter()
         .map(|kind| format!("epochgrid.v1.group.{gid}.{kind}"))
