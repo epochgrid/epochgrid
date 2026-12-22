@@ -1,7 +1,35 @@
 # Threat model
 
+## Scope and evidence
+
+This model covers fresh Linux deployments with verified TLS, operator-owned
+NATS, dynamic admission and separate authority and control accounts. The
+operator controls broker availability, routing and retention. Host administrators
+with access to a client process or its unlocked credentials are inside the
+endpoint trust boundary. Broker-only access and endpoint administration have
+different consequences. An invited service that receives plaintext is an endpoint.
+
+| Security question | What to check | Where the assurance stops |
+| --- | --- | --- |
+| Can a network observer read the transport? | AQ-TLS-01/02 check configuration and trust refusal. Check every advertised endpoint and the TLS-first setting. | The broker terminates TLS. Standard NATS INFO precedes TLS. A trusted server can observe metadata. |
+| Can a broker read chat content? | AQ-OUTPUT-01 inspects a selected CHAT publication and process output for known markers. Require delivery to Bob as a positive control. | Exact byte searches miss transformed disclosures. A participant can disclose content. These checks cannot establish forward secrecy. |
+| Can a control worker grant access independently? | AQ-WORKER-02 checks worker grants. AQ-WORKER-01 checks admission after worker loss and recovery. | A live worker sees forwarded requests and can disrupt service. Worker loss does not invalidate every existing connection. |
+| What happens after device revocation? | AQ-GROUP-02 checks changed authorization. Require explicit fresh broker refusal on each endpoint and successful registration by a retained client. | Existing claims may outlive the decision. Group exclusion depends on a separate MLS transition. |
+| What survives a storage failure? | AQ-AUDIT-01/02 check authorization changes and retained intent. AQ-CONFIDENTIALITY-01/02 check encrypted storage. | A local export is sensitive plaintext. Known gaps, editable records, file metadata and loss of unflushed observations remain. |
+| Does a ready process establish delivery? | Compare local status with online validation and a fresh send and receive. AQ-DIAGNOSTICS-01 checks lease isolation. | A status socket can answer during a broker outage. A confirmed send cannot establish that a human read it. |
+
+The [case inventory](../scripts/ci/adversarial-cases.json) names the unit
+checks. The [qualification register](adversarial-qualification.md) distinguishes
+historical results from current assertions. Apply evidence only to its tested
+revision, distribution and topology. Dynamic attachments and live typing are
+outside the alpha scope. Historical development behavior below is labeled
+separately where it differs from dynamic deployments.
+
+## Message confidentiality and identity
+
 EpochGrid is designed to protect application message content from network
-observers, NATS servers, JetStream compromise and infrastructure administrators.
+observers, NATS servers, JetStream compromise and broker administrators without
+endpoint access.
 The implemented two-device flow uses OpenMLS encryption. The fresh CLI acceptance
 test verifies MLS PrivateMessage framing in CHAT and checks four known plaintext
 markers and both client NKey seeds are absent from every stream payload, subject
@@ -38,16 +66,16 @@ inside MLS group IDs, public credentials/KeyPackages, or traffic analysis.
 The explicitly selected development Compose profile has no TLS and binds loopback.
 NKeys do not encrypt transport. Milestone 23 requires verified TLS by default for
 all shipped network paths; [TLS configuration](operator/tls.md) explains trust,
-minimum version and rotation. Dynamic CLI/TUI chat is implemented; later release
-deployment and release gates remain unfinished.
+minimum version and rotation. Dynamic CLI/TUI chat is implemented. Independent operator acceptance
+and alpha publication remain open.
 
 Development group permissions use namespace wildcards, so enrolled devices can
 observe unrelated lab ciphertext or inject invalid traffic. MLS rejects invalid
 content. Dynamic CLI/TUI clients use exact group grants and backend-owned filtered
 consumers. They cannot publish to another inbox, read another consumer or create
 consumers; signed Welcome relay checks current group membership. Static fixtures
-still permit peer-inbox publication. KeyPackage reservation abuse, request flooding
-and broader availability controls remain work for the resource-limits milestone.
+still permit peer-inbox publication. Capacity limits bound selected resources. Sustained traffic or reservation
+pressure can still deny service.
 
 Endpoint compromise can expose private keys and the retained plaintext transcript.
 MLS key erasure does not erase the separately retained local plaintext history.
@@ -75,8 +103,7 @@ Transcripts and a local undisplayed queue survive restart. A crash between outpu
 and its local display marker may repeat terminal output, but history is retained.
 There is no distributed exactly-once display guarantee. Milestone 7 clients did not
 retain plaintext, and their already-consumed messages are shown as unavailable.
-Broker retention/deletion, complete power-loss fault injection and retention quotas
-remain limitations; Milestone 12 adds ordered catch-up across membership additions. Backups
+Broker deletion, finite retention and physical power loss can interrupt recovery. Milestone 12 adds ordered catch-up across membership additions. Backups
 restoring old ratchet state are not safe recovery. No exactly-once delivery or comprehensive crash-safety claim is
 made. Key rotation and package replenishment/expiry remain open. Milestone 15
 recovers control credentials and trust metadata without restoring old ratchets.
@@ -105,7 +132,7 @@ verification, key-change detection and a bounded authenticated log. Milestone 14
 epoch, not prior history. Earlier framed traffic is skipped without authentication
 because the new device has no historical keys. Creator Commits are authenticated and
 merged atomically with local progress. Offline ciphertext from before a membership
-change may be undecryptable afterward. Transport suppression/reordering and group
+change may be undecryptable afterward. Transport suppression/reordering and development-only group
 permission wildcards remain availability/metadata limitations. Revocation does not provide historical erasure. See [multi-device boundaries](multi-device.md).
 
 
@@ -121,17 +148,30 @@ existing MLS leaf. TUI audit failures are prominent; local transcripts remain
 readable. The service still cannot read application plaintext. See [verification security boundaries](device-verification.md).
 
 
-Milestone 14 records signed revocation intent before native NATS credential removal
-and durable-consumer deletion. A successful response confirms network enforcement;
-offline MLS groups advance when their coordinator returns. Updated clients block new
-encryption with known revoked leaves and block queued old-epoch application ciphertext.
-A revoked coordinator is replaced deterministically, with signing-key authority pinned
-across leaf-slot reuse. Remaining members process MLS removal Commits and advance epochs.
-Neither removal nor network exclusion erases historical plaintext or endpoint backups.
+## Device revocation and group removal
 
-The service now holds a restricted system-account reload NKey and controls one broker's
-public authorization include. It remains unable to derive group secrets. An administrator
-can defeat NATS exclusion; post-removal confidentiality relies on MLS. An active same-user
+For [dynamic admission](operator/auth-callout.md), track three distinct events.
+
+1. The authority records signed revocation and denies fresh admission in the
+   registry. Startup reconciles the signed log before admitting devices.
+   Confirm broker authorization refusal alongside a retained client's success.
+   A timeout or TLS failure alone says nothing about revocation.
+2. An already issued device grant can remain usable until its expiry. Its
+   configured lifetime is 2–60 seconds, default 30. That interval bounds the
+   grant under an enforcing broker. It does not bound the time for every
+   client to learn of revocation or a disconnected group to change epochs.
+3. An active coordinator must advance the MLS group. Clients that know about
+   revoked leaves block new encryption and queued old-epoch application
+   ciphertext as described in the [revocation contract](device-revocation.md).
+   Group removal cannot erase previously received plaintext or backups.
+
+The older static development fixture edits one broker's authorization include
+and uses a system-account reload credential. Dynamic EpochGrid deployments
+leave broker configuration under operator control. A broker administrator
+can defeat transport exclusion. Post-removal confidentiality depends on
+the actual group transition and the conduct of remaining participants.
+
+An active same-user
 device or directory operator can authorize revocation. Signed revocation checkpoints
 retain rollback evidence but do not prove freshness or prevent withheld revocations and
 isolated split views. See [revocation design, upgrade and limitations](device-revocation.md).
@@ -240,22 +280,21 @@ reconciles the signed revocation log before allowing devices. Enrollment tokens 
 single-device bearer credentials; interception before enrollment can hijack admission.
 Use TLS and secure token delivery. Callout account/issuer/XKey compromise is highly
 privileged. This does not replace manual MLS identity verification or transparency.
-Dynamic group permissions and filtered durable delivery are implemented. Local
-secret protection and the remaining alpha release gates are unfinished.
+Dynamic group permissions and filtered durable delivery are implemented. Local key protection depends on the OS session and keyring boundaries above.
 
 Milestone 22 policy projection: an active coordinator can sign public transport
 membership updates. The service checks admission, policy generation and MLS epoch
 monotonicity, but cannot validate private MLS group state from this metadata alone.
 Transport membership is therefore defense in depth, not proof of MLS membership.
 Revocation atomically removes projected access and selects the lowest remaining
-leaf as coordinator. Existing NATS claims expire before changed permissions take
-effect; MLS rekeying is performed by an active client coordinator during sync.
+leaf as coordinator. Existing NATS claims can retain their previous permissions until
+expiry; MLS rekeying is performed by an active client coordinator during sync.
 Durable consumer filters are reconciled before new admission. Changed filters
 replay matching ciphertext and retain local deduplication; already delivered bytes
 cannot be recalled. Policy metadata cannot prove that a malicious coordinator
 performed the corresponding MLS transition. Signed Welcome relay checks current
 coordinator, recipient membership and epoch; it provides no plaintext bypass.
-The operator-managed control credential renews on a fixed 60-second lease, outside
+The operator-managed backend integration connection uses a fixed 60-second lease, outside
 the device revocation model, and must be protected and rotated by the operator.
 
 

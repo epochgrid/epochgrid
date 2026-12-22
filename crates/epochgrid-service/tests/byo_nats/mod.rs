@@ -255,14 +255,18 @@ async fn backend_ready(root: &Path, service: &mut Process) -> Result<()> {
     .context("backend admission readiness timed out")?
 }
 async fn command(root: &Path, url: &str, who: &str, args: &[&str], input: &[u8]) -> Result<()> {
-    tls::success(
-        tls::run(
-            tls::cli(root, url, who, Some(&root.join("ca.pem")), false).args(args),
-            input,
-        )
-        .await?,
+    let result = tls::run(
+        tls::cli(root, url, who, Some(&root.join("ca.pem")), false).args(args),
+        input,
     )
-    .with_context(|| format!("{who}: {}", args.join(" ")))
+    .await?;
+    ensure!(
+        result.status.success(),
+        "{who}: {} failed ({})",
+        args[0],
+        result.status
+    );
+    Ok(())
 }
 // AQ-RUNTIME-01 runs through the selected native, bundle or image client.
 async fn reject_consumed_invitation(root: &Path, url: &str, token: &str) -> Result<()> {
@@ -483,10 +487,34 @@ async fn rejected_startup(root: &Path, url: &str, code: &str) -> Result<()> {
     .await?;
     ensure!(
         !result.status.success() && String::from_utf8_lossy(&result.stderr).contains(code),
-        "startup should reject {code}: {}",
-        String::from_utf8_lossy(&result.stderr)
+        "startup should reject {code} (exit {})",
+        result.status
     );
     denied_admission(root, url, Some(&KeyPair::new_user())).await?;
+    Ok(())
+}
+
+fn check_output(bytes: &[u8], markers: &[&[u8]]) -> Result<()> {
+    for marker in markers {
+        ensure!(!marker.is_empty(), "empty disclosure marker");
+        ensure!(
+            !bytes.windows(marker.len()).any(|w| w == *marker),
+            "sensitive marker exposed"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn disclosure_check_covers_raw_bytes_without_echoing_matches() -> Result<()> {
+    let markers: [&[u8]; 3] = [b"message-marker", b"first-seed", b"second-seed"];
+    check_output(b"ordinary output", &markers)?;
+    for marker in markers {
+        let bytes = [b"\xff".as_slice(), marker, b"\0"].concat();
+        let error = check_output(&bytes, &markers).unwrap_err();
+        assert_eq!(error.to_string(), "sensitive marker exposed");
+    }
+    ensure!(check_output(b"", &[b""]).is_err(), "empty marker accepted");
     Ok(())
 }
 
@@ -972,13 +1000,15 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
     send(root, &urls[0], "alice", PRIVATE_MESSAGE).await?;
     let end = chat.info().await?.state.last_sequence;
     ensure!(end > start, "no retained chat publication inspected");
-    let device_seed = IdentityStore::open(&root.join("alice"))?.nkey()?.seed()?;
-    let check = |bytes: &[u8]| -> Result<()> {
-        for marker in [PRIVATE_MESSAGE, device_seed.as_bytes()] {
-            ensure!(
-                !bytes.windows(marker.len()).any(|w| w == marker),
-                "sensitive marker exposed"
-            );
+    let alice_seed = IdentityStore::open(&root.join("alice"))?.nkey()?.seed()?;
+    let bob_seed = IdentityStore::open(&root.join("bob"))?.nkey()?.seed()?;
+    let markers = [PRIVATE_MESSAGE, alice_seed.as_bytes(), bob_seed.as_bytes()];
+    let check = |bytes: &[u8]| check_output(bytes, &markers);
+    let check_logs = || -> Result<()> {
+        check(&std::fs::read(root.join("service.log"))?).context("authority log")?;
+        for node in 0..nodes {
+            check(&std::fs::read(root.join(format!("nats-{node}.log")))?)
+                .with_context(|| format!("broker {node} log"))?;
         }
         Ok(())
     };
@@ -994,12 +1024,8 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
             }
         }
     }
-    check(&std::fs::read(root.join("service.log"))?)?;
-    for node in 0..nodes {
-        check(&std::fs::read(root.join(format!("nats-{node}.log")))?)?;
-    }
-    check(&serde_json::to_vec(&diagnostic_status(root, 0).await?)?)?;
-    println!("AQ-OUTPUT-01 passed");
+    check_logs()?;
+    check_diagnostic_output(root, &markers).await?;
     sync(root, &urls[0], "bob").await?;
     contains(root, "bob", PRIVATE_MESSAGE)?;
     send(root, &urls[0], "bob", b"bidirectional reply").await?;
@@ -1452,6 +1478,8 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
     let overlap = [old, new.clone()].concat();
     std::fs::write(root.join("ca.pem"), &overlap)?;
     worker.stage_trust(&overlap)?;
+    // Inspect the original process output before resetting its readiness log.
+    check_logs()?;
     std::fs::write(root.join("service.log"), "")?;
     service = tls::daemon(
         tls::backend(root, &urls[survivor], Some(&root.join("ca.pem")), false),
@@ -1526,6 +1554,9 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
             .context("revoked device")?;
         command(root, url, "alice", &["identity", "register"], &[]).await?;
     }
+    check_diagnostic_output(root, &markers)
+        .await
+        .context("post-revocation")?;
     eprintln!("M38 explicit revocation denial and retained admission passed");
     let js = async_nats::jetstream::new(
         connect(root, &urls[survivor], &admin_key, admin_jwt.as_deref()).await?,
@@ -1606,6 +1637,8 @@ async fn workflow(root: &Path, operator_mode: bool, nodes: usize) -> Result<()> 
                 == b"after",
         "retained tenant unavailable"
     );
+    check_logs()?;
+    println!("AQ-OUTPUT-01 passed");
     eprintln!("M38 application streams removed, other tenant read/write passed");
     Ok(())
 }
@@ -1682,16 +1715,13 @@ async fn qualify(operator: bool, nodes: usize) -> Result<()> {
     .context("BYO qualification exceeded 240s")
     .and_then(|r| r);
     if result.is_err() {
-        // No protocol payload/debug logging: only bounded process diagnostics.
-        for name in
-            std::iter::once("service.log".into()).chain((0..nodes).map(|i| format!("nats-{i}.log")))
+        // A disclosure failure must not copy the offending bytes into CI.
+        for name in std::iter::once("service.log".to_owned())
+            .chain((0..nodes).map(|i| format!("nats-{i}.log")))
         {
-            let text = std::fs::read_to_string(root.path().join(&name)).unwrap_or_default();
-            let lines = text.lines().rev().take(30).collect::<Vec<_>>();
-            eprintln!(
-                "{name}:\n{}",
-                lines.into_iter().rev().collect::<Vec<_>>().join("\n")
-            );
+            if let Ok(meta) = std::fs::metadata(root.path().join(&name)) {
+                eprintln!("{name}: {} bytes withheld", meta.len());
+            }
         }
     }
     result
@@ -1718,10 +1748,24 @@ async fn operator_jwt_cluster() -> Result<()> {
 }
 
 /// No endpoint, keyring, or database needed for the local operational snapshot.
+async fn check_diagnostic_output(root: &Path, markers: &[&[u8]]) -> Result<()> {
+    let (report, stdout) = diagnostic_output(root, 0).await?;
+    check_output(&stdout, markers).context("authority status bytes")?;
+    // Retain the original normalized check, including decoded JSON escapes.
+    check_output(&serde_json::to_vec(&report)?, markers).context("authority status fields")
+}
+
 async fn diagnostic_status(
     root: &Path,
     expected: i32,
 ) -> Result<epochgrid_core::diagnostics::Report> {
+    Ok(diagnostic_output(root, expected).await?.0)
+}
+
+async fn diagnostic_output(
+    root: &Path,
+    expected: i32,
+) -> Result<(epochgrid_core::diagnostics::Report, Vec<u8>)> {
     use epochgrid_core::diagnostics::{Report, Role};
     let result = tls::run(
         Command::new(crate::service_binary())
@@ -1739,7 +1783,7 @@ async fn diagnostic_status(
     ensure!(
         result.status.code() == Some(expected),
         "unexpected diagnostic exit: {}",
-        String::from_utf8_lossy(&result.stdout)
+        result.status
     );
     ensure!(result.stderr.is_empty(), "diagnostic stderr must be empty");
     let report = Report::parse(&result.stdout, Role::Authority)?;
@@ -1747,5 +1791,5 @@ async fn diagnostic_status(
         !String::from_utf8_lossy(&result.stdout).contains("PRIVATE_MARKER"),
         "diagnostic disclosure"
     );
-    Ok(report)
+    Ok((report, result.stdout))
 }

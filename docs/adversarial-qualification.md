@@ -5,6 +5,23 @@ This is the evidence register for [milestone 35](milestone-35-plan.md), not an
 alpha-readiness or release decision. [Technical debt](technical-debt.md) owns
 TD-001/002/003. No risk disposition or narrower support scope is accepted here.
 
+## Evidence review on 2026-12-22
+
+The original [engineering.3 publication run](https://github.com/epochgrid/epochgrid/actions/runs/50143721166)
+at `6cad24b` recorded AQ-RUNTIME-01, AQ-OUTPUT-01 and AQ-WORKER-01 in
+each of twelve successful broker jobs (native, bundle and image across both
+authorization modes and both replica counts). [PR 55](https://github.com/epochgrid/epochgrid/actions/runs/50542385725)
+also exercised the subsequent M38 handoff checks. The PR head `0aed07f`
+and merged `55716a8` have identical trees. The original publication did
+not run the later handoff assertions or the expanded output test below.
+
+On a working tree based on `55716a8`, ten exact local tests passed individually
+under isolated Secret Service sessions with a 180-second watchdog per case.
+The selection covered AQ-WORKER-02, AQ-GROUP-02, AQ-DIAGNOSTICS-01,
+AQ-AUDIT-01/02, AQ-CONFIDENTIALITY-01/02, AQ-LEASE-03, AQ-TLS-01 and
+AQ-OUTPUT-02. This was a focused check of existing controls. The frozen
+five-run result below stays bound to its original revision.
+
 ## V2 qualification result
 
 **Five of five first attempts passed** on Ubuntu 24.04 at protected main
@@ -224,10 +241,20 @@ This token check does not cover other sensitive values or broker storage.
 All twelve BYO combinations must also report both markers and pass the
 enclosing case. For the first send, inspect every newly retained CHAT
 sequence including payload, subject, header names and values. Require at
-least one publication. Search for the known plaintext and disposable Alice
-seed, including service and broker logs and the authority report at that
-point. Verify Bob decrypts the expected message. AQ-CONFIDENTIALITY-01/02
-cover database, WAL and stopped files separately. Exact byte comparisons
+least one publication. The original check searched for known plaintext and
+Alice's disposable seed and inspected a reserialized authority report.
+
+The expanded check includes both disposable device seeds and compares
+both raw and normalized authority status after the first send and after revocation.
+Check authority and broker logs after the send, before resetting the authority
+log on restart and after scoped retirement while the brokers are still running.
+Require Bob to decrypt the selected message. Emit the pass marker only after
+the last log check. On failure withhold raw log tails from CI. This coverage
+excludes arbitrary worker output, other streams and later shutdown output.
+The local detector regression includes synthetic matches inside binary data
+and requires a fixed error without the matched bytes.
+
+AQ-CONFIDENTIALITY-01/02 cover database, WAL and stopped files separately. Exact byte comparisons
 cannot detect every transformed disclosure.
 
 The worker runs as a separate UID. Require denied authority file and keyring
