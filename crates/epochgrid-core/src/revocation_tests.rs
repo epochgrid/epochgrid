@@ -101,11 +101,24 @@ fn revoke_leaf_atomic_remove_restart_and_future_secrecy() -> Result<()> {
     alice.connection.execute_batch("DROP TRIGGER fail_remove")?;
     assert!(alice.reconcile_revocations("engineering")?);
     assert!(!alice.reconcile_revocations("engineering")?);
+    // The removed device has yet to receive the membership commit.
+    drop(desktop);
+    let desktop = IdentityStore::open(&dir.path().join("desktop"))?;
+    assert_eq!(desktop.group_epoch("engineering")?, 2);
+    assert!(desktop.is_revoked(&target)?);
     let commit = queued(&alice, "handshake")?;
+    let pending = alice.encrypt_message("engineering", b"before catch-up")?;
+    assert!(desktop.decrypt_message("engineering", &pending).is_err());
     for local in [&bob, &desktop] {
         local.stage_chat(3, &group.subject("handshake"), &commit)?;
         assert_eq!(local.process_history("engineering")?.rejected, 0);
     }
+    assert_eq!(
+        bob.decrypt_message("engineering", &pending)?
+            .context("missing after catch-up")?
+            .plaintext,
+        b"before catch-up"
+    );
     assert!(!desktop.load_group(&group)?.is_active());
     let fresh_event = alice.seal_ephemeral(
         "engineering",

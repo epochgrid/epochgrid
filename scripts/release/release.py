@@ -40,6 +40,20 @@ def prerelease(version):
     return 'v' + version
 
 
+def readiness(version):
+    prerelease(version)
+    channel = version.split('-', 1)[1]
+    require(matches(r'(engineering|alpha)\.[1-9][0-9]*', channel), 'Unsupported release channel')
+    return 'alpha' if channel.startswith('alpha.') else 'engineering-prerelease'
+
+
+def check_dispatch(version, mode, accepted):
+    channel = readiness(version)
+    require(mode in ('publish', 'rehearse'), 'Unknown release mode')
+    if mode == 'publish' and channel == 'alpha':
+        require(accepted == 'true', 'Confirm independent acceptance and alpha approval before publication')
+
+
 def unique_object(pairs):
     value = {}
     for key, item in pairs:
@@ -114,7 +128,7 @@ def validate_manifest(data, expected, directory):
             and matches(r'ubuntu:24\.04@sha256:' + HEX, image['base'])
             and matches(HEX, image['transport_sha256']), 'Invalid image digests')
     fields(data['support'], 'scope limitations readiness')
-    require(data['support']['readiness'] == 'engineering-prerelease', 'Alpha/stable readiness is not authorized')
+    require(data['support']['readiness'] == readiness(expected['version']), 'Readiness differs from release channel')
     require(all(isinstance(data['support'][key], list) and data['support'][key]
                 and all(isinstance(x, str) and x.strip() for x in data['support'][key])
                 for key in ('scope', 'limitations')), 'Missing supported scope/limitations')
@@ -161,6 +175,8 @@ def main():
     os.chdir(ROOT)
     try:
         identity = selection(os.environ, args.version)
+        if args.command == 'preflight':
+            check_dispatch(args.version, os.environ.get('RELEASE_MODE'), os.environ.get('ALPHA_ACCEPTED'))
         selected = checkout(identity)
         if args.command == 'check-manifest':
             manifest = validate_manifest(read_json(args.manifest), identity, args.assets)

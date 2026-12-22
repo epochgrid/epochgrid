@@ -1,4 +1,4 @@
-name: Engineering release
+name: EpochGrid prerelease
 on:
   workflow_dispatch:
     inputs:
@@ -7,16 +7,20 @@ on:
         type: string
         required: true
       mode:
-        description: Rehearse or publish the qualified engineering prerelease
+        description: Rehearse or publish the qualified prerelease
         type: choice
         options: [rehearse, publish]
         default: rehearse
+      confirm_alpha_acceptance:
+        description: For alpha publication only, confirm independent M37 and M38 sign-off and explicit release approval
+        type: boolean
+        default: false
       allow_same_run_resume:
         description: Permit failed draft/publish job reruns to resume this run's signed bytes (never rebuild)
         type: boolean
         default: false
       confirm_public_distribution:
-        description: Confirm public GHCR ownership/access, immutable release setup and engineering publication
+        description: Confirm public GHCR ownership/access, immutable release setup and public distribution
         type: boolean
         default: false
 permissions:
@@ -41,6 +45,9 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
       - name: Select protected main revision and validate version
+        env:
+          RELEASE_MODE: ${{ inputs.mode }}
+          ALPHA_ACCEPTED: ${{ inputs.confirm_alpha_acceptance }}
         run: python3 scripts/release/release.py preflight --version "$RELEASE_VERSION"
       - name: Check publication prerequisites without changing settings
         if: ${{ inputs.mode == 'publish' }}

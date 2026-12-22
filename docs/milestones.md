@@ -1,6 +1,6 @@
 # Roadmap and deployment status
 
-Status reviewed against `main` at `6cad24b` (PR #48) on 2026-12-17 UTC.
+See the [alpha candidate checklist](alpha-candidate.md) for preparation since PR #56.
 This is the single current project-status and delivery-plan index. Merged means
 present in main; it does not imply production readiness or a qualified release.
 GHCR is public. On 2026-12-15 the anonymous manifest for the original candidate

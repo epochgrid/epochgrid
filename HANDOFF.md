@@ -1,5 +1,8 @@
 # Working handoff
 
+See the [alpha candidate checklist](docs/alpha-candidate.md) before dispatch.
+Keep engineering.3 as the independent review target.
+
 ## Independent review follow-up
 
 The independent AI review on guide revision `90dec92` reported incomplete

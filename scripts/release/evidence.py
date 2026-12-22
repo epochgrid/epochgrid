@@ -11,7 +11,7 @@ import tempfile
 
 from artifact import BINS, ROOT, digest, output, source, verify, write_json
 from inventory import spdx, validate_spdx
-from release import checkout, fields, read_json, require, selection
+from release import checkout, fields, read_json, require, selection, readiness
 
 GRYPE_VERSION = '0.124.0'
 HISTORICAL_GRYPE = ('0.121.3',)
@@ -246,6 +246,8 @@ def assemble(args):
         if args.review:
             review_result = assessment(scans, read_json(args.review), [x for x in build['components'] if x['kind'] == 'native'])
         add('vulnerability-assessment.json', 'vulnerability-assessment', data=review_result)
+        channel = readiness(identity['version'])
+        label = 'Unaudited alpha for evaluation only' if channel == 'alpha' else 'Unaudited engineering prerelease'
         data = dict(schema=1, policy_version=1, identity=identity, source_sha256=selected['source_sha256'],
                     target=selected['target'], build=dict(manifest_sha256=built['manifest_sha256'],
                     binary_sha256=built['binary_sha256'], lock_sha256=build['lock_sha256']),
@@ -253,13 +255,13 @@ def assemble(args):
                     registry_digest=None, config_id=built['image_id'], base=built['base'],
                     transport_sha256=built['transport_sha256']), assets=assets,
                     support=dict(scope=['Ubuntu 24.04 x86-64; operator-owned NATS; separate Linux roles/keyrings'],
-                    limitations=['Unaudited engineering prerelease', 'Fresh installs and unchanged restarts only',
+                    limitations=[label, 'Fresh installs and unchanged restarts only',
                                  'Dynamic attachments excluded and live typing deferred',
                                  'Shared keyring reliability remains under review (TD-003)'],
-                    readiness='engineering-prerelease'))
+                    readiness=channel))
         write_json(args.output / 'PROPOSAL.json', data)
-        if args.require_review:
-            require(review_result['result'] == 'reviewed', 'Publishing requires a reviewed vulnerability assessment')
+        if args.require_review or channel == 'alpha':
+            verify_assessment(args.output, build['components'], signing=True)
 
 
 def main():

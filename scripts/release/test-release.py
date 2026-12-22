@@ -30,7 +30,7 @@ class ReleaseTests(unittest.TestCase):
                                         registry_digest='sha256:' + '1' * 64, config_id='sha256:' + '2' * 64,
                                         base='ubuntu:24.04@sha256:' + '3' * 64, transport_sha256='4' * 64),
                              support=dict(scope=['Ubuntu 24.04 x86-64'], limitations=['TD-001/002/003 open'],
-                                          readiness='engineering-prerelease'), assets=[])
+                                          readiness='alpha'), assets=[])
         for role, name in (
                 ('archive', f'epochgrid-0.1.0-alpha.1-candidate.{"a" * 40}-{r.TARGET}.tar.gz'),
                 ('qualification', 'qualification.json'), ('notices', 'THIRD_PARTY_NOTICES'),
@@ -44,6 +44,21 @@ class ReleaseTests(unittest.TestCase):
 
     def validate(self, manifest=None):
         return r.validate_manifest(self.manifest if manifest is None else manifest, self.identity, self.root)
+
+    def test_channel_and_approval(self):
+        self.assertEqual(r.readiness('0.1.0-engineering.3'), 'engineering-prerelease')
+        r.check_dispatch('0.1.0-engineering.3', 'publish', 'false')
+        for bad in ('alpha', 'alpha.0', 'alpha.1.rc', 'beta.1', 'Alpha.1'):
+            with self.assertRaises(ValueError):
+                r.check_dispatch('0.1.0-' + bad, 'publish', 'true')
+        version = self.identity['version']
+        r.check_dispatch(version, 'rehearse', 'false')
+        r.check_dispatch(version, 'publish', 'true')
+        for value in (None, 'false', '1', True):
+            with self.assertRaises(ValueError):
+                r.check_dispatch(version, 'publish', value)
+        with self.assertRaises(ValueError):
+            r.check_dispatch(version, None, 'true')
 
     def test_first_run_worksheet(self):
         initial = first_run.worksheet(self.manifest, 'f' * 40)
@@ -122,7 +137,7 @@ class ReleaseTests(unittest.TestCase):
                             (('identity', 'workflow'), '.github/workflows/ci.yaml'),
                             (('image', 'registry_digest'), '2' * 64),
                             (('image', 'repository'), 'ghcr.io/fork/epochgrid'),
-                            (('support', 'readiness'), 'alpha'), (('support', 'limitations'), [])]:
+                            (('support', 'readiness'), 'engineering-prerelease'), (('support', 'limitations'), [])]:
             data = copy.deepcopy(self.manifest)
             obj = data
             for key in path[:-1]:

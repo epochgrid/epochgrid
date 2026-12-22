@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "reviewed_on": "2026-12-15",
+  "reviewed_on": "2026-12-22",
   "reviewer": "OpenAI Codex (automated source and applicability review)",
   "native_review": [
     {
       "name": "OpenSSL",
       "version": "3.6.3",
       "source_sha256": "ff7458826442f4a4af143895019845eb0da9f2474066ca0a3c04ee72022b299b",
-      "rationale": "The locked openssl-src 300.6.1 supplies 3.6.3 to the SQLCipher provider. Examined the provider and https://openssl-library.org/news/openssl-3.6-notes/ for later fixes. The database uses AES-256-CBC, HMAC, PBKDF2 and random bytes. The TLS client uses rustls. OpenSSL TLS, QUIC, CMS, certificate processing, AEAD and CFB are outside this usage. Revisit on provider or binding changes."
+      "rationale": "The locked openssl-src 300.6.1 supplies 3.6.3 to the SQLCipher provider. Rechecked the locked provider source hash and https://openssl-library.org/news/vulnerabilities-3.6/ for applicability. The database uses AES-256-CBC, HMAC, PBKDF2 and random bytes. The TLS client uses rustls. OpenSSL TLS, QUIC, CMS, certificate processing, AEAD and CFB are outside this usage. Revisit on provider or binding changes."
     },
     {
       "name": "ring-vendored-crypto",
@@ -19,7 +19,7 @@
       "name": "SQLCipher",
       "version": "4.20.0",
       "source_sha256": "bf268f140499ea4f911af0c87f370c07f0ac8bb444b0f56d9d2bb8a90cbeaa46",
-      "rationale": "The locked sqlcipher-src 420.0.0 amalgamation reports 4.20.0. libsqlite3-sys builds it with vendored OpenSSL for Linux. Wrong-key rejection, integrity and cross-version reads with 4.10.0 and the existing migrations passed in a disposable database."
+      "rationale": "The locked sqlcipher-src 420.0.0 amalgamation reports 4.20.0. libsqlite3-sys builds it with vendored OpenSSL for Linux. The December 22 review matched the source tree hash to the earlier build. Wrong-key rejection, integrity and cross-version reads with 4.10.0 and the existing migrations passed in a disposable database."
     },
     {
       "name": "SQLite",

@@ -12,7 +12,7 @@ import urllib.request
 
 from artifact import ROOT, digest, output, source, write_json
 from evidence import verify_release_evidence
-from release import checkout, read_json, require, selection, validate_manifest
+from release import checkout, read_json, require, selection, validate_manifest, readiness
 
 
 def module(name):
@@ -119,9 +119,11 @@ def marker(data, directory):
     commit = data['identity']['commit']
     archive = next(asset for asset in data['assets'] if asset['role'] == 'archive')
     image = data['image']
-    return ('Unaudited engineering prerelease for Ubuntu 24.04 x86-64. Alpha review remains open.\n\n'
+    label = ('Unaudited alpha for evaluation only. Do not use for sensitive or production communications.'
+             if readiness(data['identity']['version']) == 'alpha' else 'Unaudited engineering prerelease.')
+    return (f'{label} Ubuntu 24.04 x86-64 only.\n\n'
             'Includes short-lease regression fixes, compatibility checks and first-run recovery guidance. '
-            'Use fresh homes and the same verified build for every role. No in-place upgrade from engineering.2. '
+            'Use fresh homes and the same verified build for every role. No in-place upgrade from earlier builds. '
             'Dynamic attachments are excluded and live typing is deferred.\n\n'
             f'- Source commit `{commit}`\n'
             f'- RELEASE.json SHA-256 `{manifest_sha}`\n'
@@ -198,7 +200,7 @@ def prepare(directory, data, resume):
         # A lost response after tag creation is deliberately not guessed away.
         api(REPO + '/git/refs', 'POST', {'ref': 'refs/tags/' + tag, 'sha': data['identity']['commit']})
         release = api(REPO + '/releases', 'POST', dict(tag_name=tag, target_commitish=data['identity']['commit'],
-                      name=tag + ' engineering prerelease', body=record, draft=True, prerelease=True, make_latest='false'))
+                      name=tag + ' prerelease', body=record, draft=True, prerelease=True, make_latest='false'))
     expected = assets(directory, data)
     present = set(compare_remote_assets(release, expected))
     require(release['draft'] is True or present == set(expected), 'Published release cannot be repaired')
