@@ -449,6 +449,27 @@ mod tests {
             )?,
             rows[3].2
         );
+        // Model interruption after the policy rows, before CHAT confirmation.
+        // A restart must select the original commit before its dependent relay.
+        for row in &rows[..2] {
+            restored
+                .connection
+                .execute("UPDATE outbox SET sent=1 WHERE id=?1", [row.0])?;
+        }
+        drop(restored);
+        let resumed = IdentityStore::open(&root.path().join("alice"))?;
+        let pending = resumed
+            .connection
+            .prepare(crate::delivery::PENDING_OUTBOX)?
+            .query_map([0, relay.id, 2], |r| {
+                Ok((
+                    r.get::<_, i64>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, Vec<u8>>(2)?,
+                ))
+            })?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        assert_eq!(pending, rows[2..]);
         Ok(())
     }
 }

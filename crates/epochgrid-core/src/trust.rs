@@ -178,6 +178,7 @@ impl IdentityStore {
         Ok(())
     }
     pub fn accept_checkpoint(&self, snapshot: &Snapshot) -> Result<()> {
+        self.directory_snapshot.replace(None);
         snapshot.validate()?;
         self.pin_directory(&snapshot.checkpoint.signer)?;
         // Persist changed-device evidence even when prefix verification subsequently fails.
@@ -191,6 +192,42 @@ impl IdentityStore {
             "UPDATE transparency_state SET checkpoint=?1 WHERE id=1",
             [postcard::to_allocvec(&snapshot.checkpoint)?],
         )?;
+        self.directory_snapshot.replace(Some(snapshot.clone()));
+        Ok(())
+    }
+
+    // Validate historical membership against the pinned append-only directory.
+    // Package expiry governs new invitations, not previously committed history.
+    pub(crate) fn require_member_binding(
+        &self,
+        credential: &openmls::prelude::Credential,
+        signing_key: &[u8],
+    ) -> Result<()> {
+        let cached = self.directory_snapshot.borrow();
+        if cached.is_none() && !self.dynamic_authorization()? && self.directory_key()?.is_none() {
+            // Standalone development fixtures have no directory.
+            return Ok(());
+        }
+        let snapshot = cached
+            .as_ref()
+            .context("refresh the authenticated directory before processing membership")?;
+        let encoded = credential.tls_serialize_detached()?;
+        let basic = openmls::prelude::BasicCredential::try_from(credential.clone())
+            .map_err(|_| crate::messaging::InvalidMessage)?;
+        let record = snapshot
+            .entries
+            .iter()
+            .find(|r| {
+                basic.identity()
+                    == format!("{}/{}", r.payload.user_id, r.payload.device_id).as_bytes()
+            })
+            .context("MLS member absent from directory snapshot; refresh and retry")?;
+        let package = KeyPackageIn::tls_deserialize_exact(&record.payload.mls_key_package)?;
+        ensure!(
+            record.payload.mls_credential == encoded
+                && package.unverified_credential().signature_key.as_slice() == signing_key,
+            crate::messaging::InvalidMessage
+        );
         Ok(())
     }
     pub fn transparency_failure(&self, message: &str) -> Result<()> {

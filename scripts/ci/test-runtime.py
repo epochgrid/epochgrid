@@ -33,7 +33,7 @@ class RuntimeTests(unittest.TestCase):
                              f'Review docs/mls-profile.md for {name} changes')
         cases = json.loads((root / 'scripts/ci/adversarial-cases.json').read_text())
         profile = (root / 'docs/mls-profile.md').read_text()
-        for number in range(1, 7):
+        for number in range(1, 11):
             key = f'AQ-MLS-{number:02}'
             self.assertEqual(cases[key][0], 'epochgrid_core')
             self.assertIn(f'| {key} |', profile)

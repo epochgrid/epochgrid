@@ -60,7 +60,7 @@ phase() {
   case "$1" in
     mls-profile)
       python3 scripts/ci/test-runtime.py
-      for id in AQ-MLS-0{1..6}; do
+      for id in AQ-MLS-{01..10}; do
         case_name=$(jq -er --arg id "$id" '.[$id][1]' scripts/ci/adversarial-cases.json)
         python3 scripts/dev/run-bounded.py 600 scripts/dev/with-test-keyring.sh \
           cargo test --locked -p epochgrid-core --lib "$case_name" -- --exact | require_one_test_result

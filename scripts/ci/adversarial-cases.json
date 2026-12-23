@@ -1,4 +1,8 @@
 {
+  "AQ-MLS-07": ["epochgrid_core", "authorization::delivery::tests::durable_epoch_order_and_relay_authentication"],
+  "AQ-MLS-08": ["epochgrid_core", "revocation_tests::creator_revocation_successor_and_reused_leaf_slot"],
+  "AQ-MLS-09": ["epochgrid_core", "revocation_tests::historical_creator_commits_and_stale_peer_outbox"],
+  "AQ-MLS-10": ["epochgrid_core", "revocation_tests::unsupported_mls_identity_rotation_cannot_escape_revocation_binding"],
   "AQ-MLS-02": ["epochgrid_core", "identity::tests::persisted_identity_and_binding"],
   "AQ-MLS-03": ["epochgrid_core", "delivery::tests::welcome_authentication_rollback_and_retry"],
   "AQ-MLS-04": ["epochgrid_core", "delivery::tests::direct_openmls_peer_round_trip"],

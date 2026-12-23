@@ -138,6 +138,9 @@ impl IdentityStore {
                     && sender.credential() == package.leaf_node().credential(),
                 "Welcome signer is not the expected inviter"
             );
+            for member in staged.members() {
+                self.require_member_binding(&member.credential, &member.signature_key)?;
+            }
             let coordinator_key = sender.signature_key().as_slice().to_vec();
             ensure!(
                 staged.members().count() >= 2,
@@ -183,6 +186,8 @@ fn lost_ack_after_reconnect(kind: PublishErrorKind, before: u64, after: u64) -> 
     kind == PublishErrorKind::TimedOut && after > before
 }
 
+pub(crate) const PENDING_OUTBOX: &str = "SELECT id,subject,payload FROM outbox WHERE sent=0 AND id>?1 AND id<=?2 AND id NOT IN (SELECT id FROM blocked_outbox) ORDER BY id LIMIT ?3";
+
 async fn flush_once(
     store: &IdentityStore,
     client: &async_nats::Client,
@@ -201,9 +206,7 @@ async fn flush_once(
             .query_row("SELECT COALESCE(MAX(id),0) FROM outbox", [], |r| r.get(0))?;
     let mut after = 0i64;
     loop {
-        let mut statement = store
-        .connection
-        .prepare("SELECT id,subject,payload FROM outbox WHERE sent=0 AND id>?1 AND id<=?2 AND id NOT IN (SELECT id FROM blocked_outbox) ORDER BY id LIMIT ?3")?;
+        let mut statement = store.connection.prepare(PENDING_OUTBOX)?;
         let rows = statement
             .query_map(
                 rusqlite::params![after, high, crate::capacity::OUTBOX_BATCH as u64],

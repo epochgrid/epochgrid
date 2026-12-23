@@ -218,6 +218,7 @@ pub async fn audit(
     }
     .await;
     if let Err(error) = &result {
+        local.directory_snapshot.replace(None);
         local.transparency_failure(&format!("TRANSPARENCY FAILURE: {error}"))?;
     }
     result

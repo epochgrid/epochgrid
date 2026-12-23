@@ -56,6 +56,7 @@ pub struct IdentityStore {
     _lock: crate::file_lock::ExclusiveLock,
     pub(crate) vault: Vault,
     key: RefCell<Option<nkeys::KeyPair>>,
+    pub(crate) directory_snapshot: RefCell<Option<crate::transparency::Snapshot>>,
     pub provider: Provider,
 }
 impl IdentityStore {
@@ -110,6 +111,7 @@ impl IdentityStore {
             _lock: lock,
             vault: Vault::new(dir),
             key: RefCell::new(None),
+            directory_snapshot: RefCell::new(None),
             provider: Provider {
                 crypto: RustCrypto::default(),
                 storage,
