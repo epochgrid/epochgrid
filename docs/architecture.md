@@ -1,5 +1,7 @@
 # EpochGrid architecture
 
+[MLS implementation profile, test evidence and open findings](mls-profile.md)
+
 Production backend privilege separation uses an authority and a control worker
 under distinct Linux accounts and Secret Service sessions. The authority keeps
 registry/signing and JetStream reconciliation; the worker forwards enumerated

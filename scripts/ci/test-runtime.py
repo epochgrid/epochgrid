@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import tempfile
 import tarfile
+import tomllib
 import unittest
 from unittest.mock import patch
 
@@ -21,6 +22,22 @@ isolated_spec.loader.exec_module(isolated)
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_reviewed_mls_profile(self):
+        root = runtime.ROOT
+        packages = tomllib.loads((root / 'Cargo.lock').read_text())['package']
+        expected = {'openmls': '0.9.0', 'openmls_sqlite_storage': '0.3.0',
+                    'openmls_traits': '0.6.0', 'openmls_basic_credential': '0.6.0',
+                    'openmls_rust_crypto': '0.6.0'}
+        for name, version in expected.items():
+            self.assertEqual([p['version'] for p in packages if p['name'] == name], [version],
+                             f'Review docs/mls-profile.md for {name} changes')
+        cases = json.loads((root / 'scripts/ci/adversarial-cases.json').read_text())
+        profile = (root / 'docs/mls-profile.md').read_text()
+        for number in range(1, 7):
+            key = f'AQ-MLS-{number:02}'
+            self.assertEqual(cases[key][0], 'epochgrid_core')
+            self.assertIn(f'| {key} |', profile)
+
     def test_online_check_only_once_after_ipc_ready(self):
         from subprocess import CalledProcessError, CompletedProcess
         from unittest.mock import Mock

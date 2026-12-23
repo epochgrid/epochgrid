@@ -7,7 +7,7 @@ TD-001/002/003. No risk disposition or narrower support scope is accepted here.
 
 ## Alpha candidate coverage
 
-The current inventory requires 48 unit cases. The frozen sample below used 38.
+The current inventory requires 53 unit cases including the [MLS profile](mls-profile.md). The alpha rehearsal at `286b32a` required 48. The frozen sample below used 38.
 Run the same inventory gate on the candidate and retain the broker jobs for
 native, extracted and container deployments. Compare [claim boundaries](threat-model.md#scope-and-evidence).
 

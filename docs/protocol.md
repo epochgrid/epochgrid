@@ -1,5 +1,7 @@
 # EpochGrid protocol v1 — current implementation
 
+[MLS implementation profile, test evidence and open findings](mls-profile.md)
+
 See [milestone status](milestones.md) for implemented versus unfinished deployment
 paths. This pre-release protocol is not yet frozen; the
 [milestone 36 plan](milestone-36-plan.md) defines the compatibility acceptance gates.

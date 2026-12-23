@@ -58,6 +58,13 @@ ordinary_delivery_checks() {
 phase() {
   export EPOCHGRID_CHECK_LABEL="$1"
   case "$1" in
+    mls-profile)
+      python3 scripts/ci/test-runtime.py
+      for id in AQ-MLS-0{1..6}; do
+        case_name=$(jq -er --arg id "$id" '.[$id][1]' scripts/ci/adversarial-cases.json)
+        python3 scripts/dev/run-bounded.py 600 scripts/dev/with-test-keyring.sh \
+          cargo test --locked -p epochgrid-core --lib "$case_name" -- --exact | require_one_test_result
+      done ;;
     compatibility)
       unset EPOCHGRID_IMAGE_BIN_DIR EPOCHGRID_RELEASE_BIN_DIR
       python3 scripts/dev/run-bounded.py 900 cargo build --locked -p epochgrid-service --bin epochgrid-service

@@ -1,4 +1,9 @@
 {
+  "AQ-MLS-02": ["epochgrid_core", "identity::tests::persisted_identity_and_binding"],
+  "AQ-MLS-03": ["epochgrid_core", "delivery::tests::welcome_authentication_rollback_and_retry"],
+  "AQ-MLS-04": ["epochgrid_core", "delivery::tests::direct_openmls_peer_round_trip"],
+  "AQ-MLS-05": ["epochgrid_core", "epochs::tests::third_device_commit_rollback_epoch_floor_and_restart"],
+  "AQ-MLS-06": ["epochgrid_core", "ephemeral::tests::authenticated_events_loss_and_restart_leave_durable_ratchets_intact"],
   "AQ-GROUP-03": ["epochgrid_core", "revocation_tests::revoke_leaf_atomic_remove_restart_and_future_secrecy"],
   "AQ-DIRECTORY-02": ["epochgrid_core", "trust_tests::fingerprints_verification_key_change_and_restart"],
   "AQ-DIRECTORY-03": ["epochgrid_core", "trust_tests::expired_packages_remain_auditable_but_cannot_be_used_for_discovery"],
