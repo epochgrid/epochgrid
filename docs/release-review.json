@@ -25,7 +25,7 @@
       "name": "SQLite",
       "version": "3.54.1",
       "source_sha256": "bf268f140499ea4f911af0c87f370c07f0ac8bb444b0f56d9d2bb8a90cbeaa46",
-      "rationale": "SQLCipher embeds SQLite 3.54.1. The application ships the library only. See the four scanner dispositions and https://sqlite.org/cves.html for the applicable interfaces and fixed releases."
+      "rationale": "SQLCipher embeds SQLite 3.54.1. The application ships the library only. See the scanner dispositions and https://sqlite.org/cves.html for the applicable interfaces and fixed releases."
     }
   ],
   "dispositions": [
@@ -56,6 +56,13 @@
       "version": "3.54.1",
       "decision": "not-affected",
       "rationale": "SQLite lists the lookaside configuration correction in 3.49.1. The embedded 3.54.1 is later than the affected 3.49.0. The scanner range omits the upper bound. https://sqlite.org/cves.html"
+    },
+    {
+      "id": "BIT-sqlite-2026-152923",
+      "package": "SQLite",
+      "version": "3.54.1",
+      "decision": "not-affected",
+      "rationale": "Application applicability review 2026-12-24, https://www.cve.org/CVERecord?id=CVE-2026-152923. The embedded version is in range and both f21e0f8 binaries contain ENABLE_FTS5. The affected FTS5 query path is absent from the supported deployment. Neither application nor the vendored storage provider defines FTS tables or executes FTS ranking queries. Clients and services do not expose a general SQL interface. This decision covers application-created homes only. Reassess before adding full-text search, external database import or operator SQL access. Track the upstream fix on dependency refresh."
     }
   ]
 }
