@@ -1,5 +1,7 @@
 # Documentation map
 
+[MLS implementation profile, test evidence and open findings](mls-profile.md)
+
 Use the [roadmap](milestones.md) for milestone status and remaining delivery work.
 The [README demo](../README.md#local-development) uses static development fixtures;
 operator setup uses dynamic admission and separate backend roles. See the

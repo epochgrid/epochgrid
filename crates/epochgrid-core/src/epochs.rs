@@ -68,6 +68,10 @@ impl IdentityStore {
             return Err(InvalidMessage.into());
         };
         self.validate_commit_author(&descriptor, index, &commit, sequence)?;
+        for add in commit.add_proposals() {
+            let leaf = add.add_proposal().key_package().leaf_node();
+            self.require_member_binding(leaf.credential(), leaf.signature_key().as_slice())?;
+        }
         self.block_revoked_outbox()?;
         group
             .merge_staged_commit(&self.provider, *commit)
@@ -100,15 +104,38 @@ mod tests {
         let ar = alice.init("alice", "laptop")?;
         let br = bob.init("bob", "laptop")?;
         let dr = desktop.init("alice", "desktop")?;
+        let directory = nkeys::KeyPair::new_user();
+        let first =
+            crate::transparency::Snapshot::signed(vec![ar.clone(), br.clone()], &directory)?;
+        let complete = crate::transparency::Snapshot::signed(
+            vec![ar.clone(), br.clone(), dr.clone()],
+            &directory,
+        )?;
+        bob.accept_checkpoint(&first)?;
+        desktop.accept_checkpoint(&first)?;
+        let a_leaf = KeyPackageIn::tls_deserialize_exact(&ar.payload.mls_key_package)?
+            .unverified_credential();
+        let b_leaf = KeyPackageIn::tls_deserialize_exact(&br.payload.mls_key_package)?
+            .unverified_credential();
+        assert!(
+            desktop
+                .require_member_binding(&a_leaf.credential, b_leaf.signature_key.as_slice())
+                .is_err()
+        );
         let group = alice.create_group("engineering")?;
         alice.prepare_invitation("engineering", &br)?;
         bob.accept_welcome(&queued(&alice, "inbox")?, &ar)?;
         let old = alice.encrypt_message("engineering", b"before desktop joined")?;
         bob.decrypt_message("engineering", &old)?;
+        let delayed = alice.encrypt_message("engineering", b"delayed previous epoch")?;
         assert!(bob.prepare_invitation("engineering", &dr).is_err());
         alice.prepare_invitation("engineering", &dr)?;
         let commit = queued(&alice, "handshake")?;
-        desktop.accept_welcome(&queued(&alice, "inbox")?, &ar)?;
+        let welcome = queued(&alice, "inbox")?;
+        assert!(desktop.accept_welcome(&welcome, &ar).is_err());
+        assert!(desktop.groups()?.is_empty());
+        desktop.accept_checkpoint(&complete)?;
+        desktop.accept_welcome(&welcome, &ar)?;
         let mut tampered = commit.clone();
         let last = tampered.last_mut().ok_or_else(|| anyhow!("empty Commit"))?;
         *last ^= 1;
@@ -117,6 +144,10 @@ mod tests {
         assert_eq!(bob.rejected_history("engineering")?, 1);
         assert_eq!(bob.group_epoch("engineering")?, 1);
         bob.stage_chat(2, &group.subject("handshake"), &commit)?;
+        assert!(bob.process_history("engineering").is_err());
+        assert_eq!(bob.group_epoch("engineering")?, 1);
+        assert_eq!(bob.rejected_history("engineering")?, 1);
+        bob.accept_checkpoint(&complete)?;
         bob.connection.execute_batch("CREATE TRIGGER fail_received BEFORE INSERT ON received BEGIN SELECT RAISE(ABORT,'injected persistence failure'); END;")?;
         assert!(bob.process_history("engineering").is_err());
         assert_eq!(bob.group_epoch("engineering")?, 1);
@@ -141,6 +172,43 @@ mod tests {
         let alice = IdentityStore::open(a.path())?;
         let bob = IdentityStore::open(b.path())?;
         let desktop = IdentityStore::open(d.path())?;
+        // Check the roster after both join paths and restart, including
+        // both installations with the same user name.
+        let mut expected = Vec::new();
+        for registration in [&ar, &br, &dr] {
+            crate::identity::verify(registration)?;
+            let package =
+                KeyPackageIn::tls_deserialize_exact(&registration.payload.mls_key_package)?;
+            expected.push((
+                registration.payload.mls_credential.clone(),
+                package
+                    .unverified_credential()
+                    .signature_key
+                    .as_slice()
+                    .to_vec(),
+            ));
+        }
+        expected.sort();
+        for store in [&alice, &bob, &desktop] {
+            use openmls::prelude::tls_codec::Serialize as _;
+            let loaded = store.load_group(&group)?;
+            let mut actual = loaded
+                .members()
+                .map(|m| Ok((m.credential.tls_serialize_detached()?, m.signature_key)))
+                .collect::<Result<Vec<_>>>()?;
+            actual.sort();
+            assert_eq!(actual, expected);
+            assert_eq!(
+                loaded.past_epoch_deletion_policy(),
+                &PastEpochDeletionPolicy::MaxEpochs(0)
+            );
+            assert_eq!(
+                loaded.configuration().sender_ratchet_configuration(),
+                &SenderRatchetConfiguration::new(5, 1000)
+            );
+        }
+        assert!(bob.decrypt_message("engineering", &delayed).is_err());
+        assert_eq!(bob.group_epoch("engineering")?, 2);
         let reply = desktop.encrypt_message("engineering", b"desktop reply")?;
         for store in [&alice, &bob] {
             assert_eq!(

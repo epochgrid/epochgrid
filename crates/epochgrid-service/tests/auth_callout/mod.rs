@@ -58,6 +58,48 @@ fn daemon(root: &Path, url: &str) -> Result<Process> {
             .spawn()?,
     ))
 }
+// async-nats 0.50 can return a handle on INFO before the server's
+// authorization response. Only the first connection may supply evidence.
+async fn require_revoked_denial(url: &str, store: &IdentityStore) -> Result<()> {
+    let (tx, mut rx) = tokio::sync::mpsc::channel(1);
+    let result = transport::connection_options(url, &store.nkey()?)?
+        .reconnect_delay_callback(|_| Duration::from_secs(30))
+        .event_callback(move |event| {
+            let tx = tx.clone();
+            async move {
+                match event {
+                    async_nats::Event::ServerError(error) => {
+                        let _ = tx.try_send(matches!(
+                            error,
+                            async_nats::ServerError::AuthorizationViolation
+                        ));
+                    }
+                    async_nats::Event::Disconnected | async_nats::Event::Closed => {
+                        let _ = tx.try_send(false);
+                    }
+                    _ => {}
+                }
+            }
+        })
+        .connect(url)
+        .await;
+    match result {
+        Err(error) => ensure!(
+            error.kind() == async_nats::ConnectErrorKind::AuthorizationViolation,
+            "revoked admission failed without authorization denial: {:?}",
+            error.kind()
+        ),
+        Ok(_client) => ensure!(
+            tokio::time::timeout(Duration::from_secs(8), rx.recv())
+                .await
+                .context("revoked device received no explicit denial")?
+                == Some(true),
+            "revoked connection ended without explicit authorization denial"
+        ),
+    }
+    Ok(())
+}
+
 async fn errors_at_least(errors: &AtomicUsize, count: usize) -> Result<()> {
     tokio::time::timeout(Duration::from_secs(3), async {
         while errors.load(Ordering::SeqCst) < count {
@@ -502,10 +544,9 @@ async fn workflow(root: &Path) -> Result<()> {
     epochgrid_core::revocation::revoke(&admin, &control, &b.user_id, &b.device_id)
         .await
         .context("revoke bob")?;
-    ensure!(
-        transport::connect(&url, &bob).await.is_err(),
-        "revoked device reconnected"
-    );
+    require_revoked_denial(&url, &bob)
+        .await
+        .context("after revocation")?;
     tokio::time::timeout(Duration::from_secs(5), async {
         while disconnected.load(Ordering::SeqCst) == 0 {
             tokio::time::sleep(Duration::from_millis(20)).await;
@@ -572,7 +613,9 @@ async fn workflow(root: &Path) -> Result<()> {
     drop(backend);
     backend = daemon(root, &url)?;
     // A revoked identity remains denied while the service replays durable state.
-    ensure!(transport::connect(&url, &bob).await.is_err());
+    require_revoked_denial(&url, &bob)
+        .await
+        .context("after restart")?;
     ensure!(
         backend.0.try_wait()?.is_none(),
         "backend restart failed: {}",

@@ -1,6 +1,6 @@
 # Open technical debt
 
-This register owns the named TD-001/002/003 limitations, failure evidence and
+This register owns the named technical limitations, failure evidence and
 restoration criteria. Other release work is tracked in the [roadmap](milestones.md).
 Historical failures remain evidence; they are not erased by later passing reruns.
 
@@ -13,6 +13,8 @@ Historical failures remain evidence; they are not erased by later passing reruns
 | TD-001 | Deferred | UI Reliability | Live typing indicators unreliable; disabled by default |
 | TD-002 | Hosted sample passed | CI/Authorization | Retain required short-lease checks and prior failures |
 | TD-003 | In progress | CI Reliability | Cold sample passed. Shared-daemon reliability and historical cause remain open |
+| TD-004 | Post-alpha | MLS-R4 | Single initial KeyPackage without automated replenishment |
+| TD-005 | Post-alpha | MLS-R5 | Independent MLS interoperability unverified |
 
 **Status reviewed** on 2026-12-17 UTC. The [M35 sample](adversarial-qualification.md#v2-qualification-result)
 passed 5/5, including dynamic authorization, join, bidirectional chat, offline
@@ -371,3 +373,24 @@ The offline encrypted queue failure (TD-003 case #3 in PR #15) is **distinct fro
 - [Milestone Status](milestones.md) — Timeline of alpha/MVP releases and debt tracking
 - [Operator Guide: Auth Callout](operator/auth-callout.md) — Dynamic walkthrough and usage notes
 - [CI execution](ci-strategy.md) — Implemented isolation, deadlines and remaining measurement work
+
+## Post-alpha MLS work
+
+### TD-004 — KeyPackage replenishment (MLS-R4)
+
+The initial package is reserved for a group. Exact retries are supported.
+New invitations can be blocked by exhaustion or expiry. Preserve one-use
+semantics. Design authenticated replenishment, expiry and inventory reporting.
+Close after demonstrating distinct packages for successive groups, concurrent
+claims, interrupted retries, expired package replacement and restart without
+reissuing a consumed package. See the [wire contract](protocol.md).
+
+### TD-005 — Independent implementation exchange (MLS-R5)
+
+[The direct peer test](mls-profile.md#functional-evidence) uses OpenMLS on
+both sides. Select a separately implemented MLS 1.0 peer and record versions,
+suite, credential, extension and framing choices. Require reproducible
+KeyPackage exchange, join, bidirectional messages, Add and Remove transitions
+and matched epoch observations. Publish sanitized fixtures and results,
+including unsupported features. Distinguish MLS exchange from compatibility
+with EpochGrid directory, NATS and application formats.

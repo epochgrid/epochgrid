@@ -138,6 +138,9 @@ impl IdentityStore {
                     && sender.credential() == package.leaf_node().credential(),
                 "Welcome signer is not the expected inviter"
             );
+            for member in staged.members() {
+                self.require_member_binding(&member.credential, &member.signature_key)?;
+            }
             let coordinator_key = sender.signature_key().as_slice().to_vec();
             ensure!(
                 staged.members().count() >= 2,
@@ -183,6 +186,8 @@ fn lost_ack_after_reconnect(kind: PublishErrorKind, before: u64, after: u64) -> 
     kind == PublishErrorKind::TimedOut && after > before
 }
 
+pub(crate) const PENDING_OUTBOX: &str = "SELECT id,subject,payload FROM outbox WHERE sent=0 AND id>?1 AND id<=?2 AND id NOT IN (SELECT id FROM blocked_outbox) ORDER BY id LIMIT ?3";
+
 async fn flush_once(
     store: &IdentityStore,
     client: &async_nats::Client,
@@ -201,9 +206,7 @@ async fn flush_once(
             .query_row("SELECT COALESCE(MAX(id),0) FROM outbox", [], |r| r.get(0))?;
     let mut after = 0i64;
     loop {
-        let mut statement = store
-        .connection
-        .prepare("SELECT id,subject,payload FROM outbox WHERE sent=0 AND id>?1 AND id<=?2 AND id NOT IN (SELECT id FROM blocked_outbox) ORDER BY id LIMIT ?3")?;
+        let mut statement = store.connection.prepare(PENDING_OUTBOX)?;
         let rows = statement
             .query_map(
                 rusqlite::params![after, high, crate::capacity::OUTBOX_BATCH as u64],
@@ -326,6 +329,75 @@ pub async fn join_next(
 #[cfg(test)]
 mod tests {
     use super::*;
+    // Bypass EpochGrid's join and message wrappers on the receiving side.
+    #[test]
+    fn direct_openmls_peer_round_trip() -> Result<()> {
+        let root = tempfile::tempdir()?;
+        let mut alice = IdentityStore::open(&root.path().join("alice"))?;
+        let mut bob = IdentityStore::open(&root.path().join("bob"))?;
+        alice.init("alice", "laptop")?;
+        let recipient = bob.init("bob", "desktop")?;
+        let descriptor = alice.create_group("review")?;
+        alice.prepare_invitation("review", &recipient)?;
+        let bytes: Vec<u8> = alice.connection.query_row(
+            "SELECT payload FROM outbox WHERE subject LIKE '%inbox'",
+            [],
+            |r| r.get(0),
+        )?;
+        let Body::Welcome { payload } = wire::decode(&bytes)? else {
+            anyhow::bail!("missing Welcome envelope");
+        };
+        // RFC 9420 MLSMessage prefix: mls10, mls_welcome.
+        assert!(payload.starts_with(&[0, 1, 0, 3]));
+        let MlsMessageBodyIn::Welcome(welcome) =
+            MlsMessageIn::tls_deserialize_exact(&payload)?.extract()
+        else {
+            anyhow::bail!("missing MLS Welcome");
+        };
+        let config = MlsGroupJoinConfig::builder()
+            .use_ratchet_tree_extension(true)
+            .wire_format_policy(PURE_CIPHERTEXT_WIRE_FORMAT_POLICY)
+            .build();
+        let mut peer = bob.transaction(|| {
+            StagedWelcome::new_from_welcome(&bob.provider, &config, welcome, None)
+                .map_err(|_| anyhow!("stage Welcome"))?
+                .into_group(&bob.provider)
+                .map_err(|_| anyhow!("join group"))
+        })?;
+        assert_eq!(peer.group_id().as_slice(), descriptor.mls_id);
+        assert_eq!(peer.epoch().as_u64(), 1);
+        assert_eq!(
+            peer.ciphersuite(),
+            Ciphersuite::MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519
+        );
+        let bytes = alice.encrypt_message("review", b"hello peer")?;
+        assert!(bytes.starts_with(&[0, 1, 0, 2]));
+        let message = MlsMessageIn::tls_deserialize_exact(&bytes)?
+            .try_into_protocol_message()
+            .map_err(|_| anyhow!("protocol message"))?;
+        let reply = bob.transaction(|| {
+            let processed = peer
+                .process_message(&bob.provider, message)
+                .map_err(|_| anyhow!("peer receive"))?;
+            let ProcessedMessageContent::ApplicationMessage(body) = processed.into_content() else {
+                anyhow::bail!("expected application data");
+            };
+            let event = crate::relationships::ApplicationEvent::decode(&body.into_bytes())?
+                .context("missing event")?;
+            assert_eq!(event.content, b"hello peer");
+            Ok(peer
+                .create_message(&bob.provider, &bob.signer()?.0, b"legacy reply")
+                .map_err(|_| anyhow!("peer send"))?
+                .to_bytes()?)
+        })?;
+        let received = alice
+            .decrypt_message("review", &reply)?
+            .context("missing reply")?;
+        assert_eq!(received.sender, "bob/desktop");
+        assert_eq!(received.plaintext, b"legacy reply");
+        Ok(())
+    }
+
     #[test]
     fn ack_recovery_requires_timeout_and_new_admission() {
         assert!(lost_ack_after_reconnect(PublishErrorKind::TimedOut, 1, 2));

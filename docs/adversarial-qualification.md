@@ -7,7 +7,7 @@ TD-001/002/003. No risk disposition or narrower support scope is accepted here.
 
 ## Alpha candidate coverage
 
-The current inventory requires 48 unit cases. The frozen sample below used 38.
+The current inventory requires 57 unit cases including the [MLS profile](mls-profile.md). The alpha rehearsal at `286b32a` required 48. The frozen sample below used 38.
 Run the same inventory gate on the candidate and retain the broker jobs for
 native, extracted and container deployments. Compare [claim boundaries](threat-model.md#scope-and-evidence).
 
@@ -382,3 +382,19 @@ configuration or storage semantics. Supported scope is still proposed, not revie
 Ubuntu 24.04 x86-64, Secret Service, SQLCipher, separate authority/worker UIDs, local
 peer-authenticated IPC, verified TLS, operator-owned NATS configuration/JWT R1/R3.
 No feature exclusion has been used to waive a reachable failing path.
+
+## Revoked admission after restart, 2026-12-23
+
+[PR 58 first receiver-check run](https://github.com/epochgrid/epochgrid/actions/runs/51404682744/job/158835753255)
+failed at the post-restart assertion that connecting Bob must return an
+immediate error. The log establishes that a client handle was returned.
+It does not record whether admission completed. The locked async-nats 0.50
+connector reads one server operation after CONNECT and PING and can return
+a handle on INFO. The original event sequence is unknown.
+
+The [dynamic workflow](../crates/epochgrid-service/tests/auth_callout/mod.rs)
+now requires an explicit authorization violation on both fresh connections
+after revocation and restart. A returned handle requires the server error
+within eight seconds. Disconnect, generic failure and silence fail the test.
+Reconnect delay exceeds the observation window. The focused local run passed.
+Keep the original observation separate from subsequent runs.

@@ -1,5 +1,7 @@
 # EpochGrid
 
+[MLS implementation profile, test evidence and open findings](docs/mls-profile.md)
+
 [![CI](https://github.com/epochgrid/epochgrid/actions/workflows/ci.yaml/badge.svg?event=pull_request)](https://github.com/epochgrid/epochgrid/actions/workflows/ci.yaml)
 [![Rust toolchain](https://img.shields.io/badge/Rust-1.98.1-orange?logo=rust)](rust-toolchain.toml)
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-blue.svg)](LICENSE)
