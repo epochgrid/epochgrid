@@ -11,6 +11,19 @@ from an independently reviewed copy of these guides. Keep the release source
 SHA separate from the documentation SHA. A public reviewer can
 [verify without logging in](releases.md#verify-without-a-github-account).
 
+## Role index
+
+This walkthrough uses several roles. Find your role here, then follow the linked sections in order.
+
+| Role | What they do | Sections |
+| --- | --- | --- |
+| Verifier | Verifies the signed release and runs deployment preflight before any homes are opened. | [1. Prepare the installation](#1-prepare-the-installation) |
+| Broker operator | Provides the NATS broker with TLS and JetStream and agrees the broker mode before state is created. | [1. Prepare the installation](#1-prepare-the-installation), [byo-nats.md](byo-nats.md) |
+| Authority | Holds the authority account and state on the target host. Never share its session bus or state with clients. | [1. Prepare the installation](#1-prepare-the-installation) |
+| Control | Holds the separate control account on the target host, with its own unlocked Secret Service session. | [1. Prepare the installation](#1-prepare-the-installation) |
+| Alice and Bob | The two example clients, kept in Alice, Bob order for digests and enrollment. | [1. Prepare the installation](#1-prepare-the-installation) |
+| Disposable recovery client | A throwaway client used only to rehearse recovery, then discarded. | [recovery.md](../recovery.md), [encrypted-recovery.md](../encrypted-recovery.md) |
+
 ## 1. Prepare the installation
 
 On the verifier, time [consumer verification](releases.md#verify-as-a-consumer)
