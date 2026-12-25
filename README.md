@@ -116,6 +116,11 @@ See the [documentation map](docs/README.md) for the operator reading order and
 
 ## Contributing
 
+[Report a bug, request a feature or suggest a documentation fix](https://github.com/epochgrid/epochgrid/issues/new/choose).
+To help with existing work, browse the [community board](https://github.com/orgs/epochgrid/projects/1/views/2)
+and comment on a ticket before you start. Keep vulnerabilities and private data
+out of public reports. Follow the [security policy](SECURITY.md) for private disclosure.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for environment setup and contribution
 guidelines. Run the local verification suite with:
 
@@ -137,8 +142,6 @@ Integration checks require the test infrastructure described in the
 [development guide](docs/development.md) and
 [role verification setup](docs/backend-role-contract.md#verification-environment).
 CI runs on pull requests; the badge above reflects PR workflow runs.
-
-Report vulnerabilities through the process in [SECURITY.md](SECURITY.md).
 
 ## License
 
