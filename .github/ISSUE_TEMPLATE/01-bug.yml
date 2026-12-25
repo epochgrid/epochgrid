@@ -1,0 +1,29 @@
+name: Bug report
+description: Report unexpected behavior in EpochGrid.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. [Report vulnerabilities privately](https://github.com/epochgrid/epochgrid/security/policy).
+        Use synthetic examples. Omit credentials, NATS seeds, recovery material, databases and private messages.
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment
+      description: Include the release or commit, OS and how you ran EpochGrid, if known.
+      placeholder: Ubuntu 24.04, source build, development demo, TUI
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you do before the problem appeared? Mention how often it happens.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+      description: Describe what you expected and what happened. Include only sanitized error text.
+    validations:
+      required: true

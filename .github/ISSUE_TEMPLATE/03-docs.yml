@@ -1,0 +1,22 @@
+name: Documentation feedback
+description: Flag missing steps, unclear instructions or outdated examples.
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use public links and fictional examples only. [Report vulnerabilities privately](https://github.com/epochgrid/epochgrid/security/policy).
+  - type: input
+    id: location
+    attributes:
+      label: Guide, section or topic
+      description: Link to the page or describe where you looked.
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What was missing or confusing?
+      description: Tell us what you were trying to do and where you got stuck. Suggested wording is welcome.
+    validations:
+      required: true

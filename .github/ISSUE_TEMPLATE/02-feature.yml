@@ -1,0 +1,28 @@
+name: Feature request
+description: Propose a new capability or an improvement to an existing workflow.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [roadmap](https://github.com/epochgrid/epochgrid/blob/main/docs/milestones.md) for related work.
+        Use fictional examples. [Report vulnerabilities privately](https://github.com/epochgrid/epochgrid/security/policy).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Who needs this and why?
+      description: Describe a task that is difficult or impossible today.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would success look like?
+      description: Give an example of what someone could do after this change.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Workarounds and tradeoffs
+      description: What have you tried? Mention any compatibility or privacy considerations.
