@@ -1,55 +1,40 @@
 # EpochGrid
 
-[MLS implementation profile, test evidence and open findings](docs/mls-profile.md)
-
 [![CI](https://github.com/epochgrid/epochgrid/actions/workflows/ci.yaml/badge.svg?event=pull_request)](https://github.com/epochgrid/epochgrid/actions/workflows/ci.yaml)
 [![Rust toolchain](https://img.shields.io/badge/Rust-1.98.1-orange?logo=rust)](rust-toolchain.toml)
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-blue.svg)](LICENSE)
 
-EpochGrid is an end-to-end encrypted messaging system built with Rust, NATS, and
-Messaging Layer Security (MLS). It provides command-line and terminal clients for
-group conversations, with persistent history, offline delivery, and independent
-devices per user.
+EpochGrid is an end-to-end encrypted group messaging system written in Rust.
+Chat in a terminal or script the CLI. Each device keeps its own history and
+catches up on missed messages when it reconnects.
 
-NATS provides transport and persistence; OpenMLS provides group encryption and
-cryptographic membership. Messages are encrypted on clients before reaching the
-broker. The directory stores public identities. Compare device fingerprints over an
-independent channel before relying on identity. Brokers see routing metadata,
-and invited service participants can read group content. Local message history and private state use SQLCipher,
-with keys held in Linux Secret Service.
+**Unaudited development software. Do not use for sensitive or production communications.**
 
-**EpochGrid is unaudited development software. Do not use it for sensitive or
-production communications.** See the [security policy](SECURITY.md) and
-[threat model](docs/threat-model.md).
+## Try EpochGrid
 
-[Website](https://epochgrid.org) · [Architecture](docs/architecture.md) ·
-[Documentation](docs/README.md) · [Linux bundles](docs/operator/linux-artifacts.md) · [Runtime image](docs/operator/containers.md) · [Roadmap](docs/milestones.md) · [Contributing](CONTRIBUTING.md)
+- **[Run a local chat](#local-development)** to exchange messages between Alice
+  and Bob on one Linux machine. The demo builds from source and starts a
+  loopback-only NATS broker with static credentials.
+- **[Test an operator deployment](#test-an-operator-deployment)** to evaluate
+  the signed Linux bundle or container with your own NATS broker.
 
-## Evaluate the engineering prerelease
+## Local development
 
-For a disposable Ubuntu 24.04 x86-64 evaluation, start with
-[engineering.3](https://github.com/epochgrid/epochgrid/releases/tag/v0.1.0-engineering.3),
-[verify the release](docs/operator/releases.md#verify-as-a-consumer) and
-follow the [first-run walkthrough](docs/operator/first-run.md). Use fresh
-homes. The published bundle and image require no source checkout on the
-application hosts.
+### 1. Prepare three terminals
 
-## Getting started from source
+Use Linux with an [unlocked Secret Service keyring](docs/secret-storage.md).
+Install Git, rustup, a C toolchain, make, Perl, Docker Engine with Compose v2,
+Bash, Python 3, OpenSSL, curl, tar and sha256sum.
 
-Host clients and services require Linux and an unlocked Secret Service keyring.
-Install rustup, a C toolchain, make, Perl, Docker Engine with Compose v2, Bash,
-Python 3, OpenSSL, curl, tar, and sha256sum. The Rust toolchain is pinned in
-[rust-toolchain.toml](rust-toolchain.toml). See [keyring setup](docs/secret-storage.md)
-before running the examples.
+Clone once in terminal 1.
 
-### Local development
+```bash
+git clone https://github.com/epochgrid/epochgrid.git
+cd epochgrid
+```
 
-This walkthrough uses a static, loopback-only development fixture. For an
-operator-managed deployment, follow the [Auth Callout setup guide](docs/operator/auth-callout.md)
-and [separate backend role setup](docs/backend-role-contract.md#setup-under-separate-linux-accounts).
-
-Run commands from the repository root. In **each terminal**, use the same Linux
-login and unlocked keyring session, and set:
+Open terminals 2 and 3 in the same repository directory. Use the same Linux
+login and keyring session. Run this block in **all three terminals**.
 
 ```bash
 export EPOCHGRID_PROFILE=development
@@ -57,91 +42,80 @@ export EPOCHGRID_NATS_URL=nats://127.0.0.1:4222
 unset EPOCHGRID_TLS_CA_PATH EPOCHGRID_TLS_FIRST EPOCHGRID_TLS_MIN_VERSION
 ```
 
-Build the binaries, create development identities, and start NATS:
+### 2. Start the broker and backend
+
+In **terminal 1**, build the binaries, create the demo identities and start
+NATS. Leave the backend running.
 
 ```bash
-./scripts/dev/bootstrap-nats.sh
+./scripts/dev/bootstrap-nats.sh && python3 scripts/dev/wait-nats.py && \
+  ./target/debug/epochgrid-service --dev-static
 ```
 
-Start the backend in a separate terminal and leave it running:
+### 3. Create a channel and connect both clients
 
-```bash
-./target/debug/epochgrid-service --dev-static
-```
-
-Register the two development devices:
+In **terminal 2**, register both devices, create the channel, invite Bob
+and accept as Bob. Then open Alice’s client.
 
 ```bash
 ./scripts/dev/create-alice.sh
 ./scripts/dev/create-bob.sh
-```
-
-Create a channel, invite Bob, and accept the invitation:
-
-```bash
 ./target/debug/epochgrid --home .dev/alice channel create engineering
 ./target/debug/epochgrid --home .dev/alice channel invite engineering bob
 ./target/debug/epochgrid --home .dev/bob channel join --from alice
+./target/debug/epochgrid --home .dev/alice tui
 ```
 
-Open each client in its own terminal:
+In **terminal 3**, open Bob’s client.
 
 ```bash
-# Alice
-./target/debug/epochgrid --home .dev/alice tui
-
-# Bob (in another terminal)
 ./target/debug/epochgrid --home .dev/bob tui
 ```
 
-Use `/help` for commands and `/quit` to exit. Keep the device homes, keyring, and
-NATS data across restarts; reopen the clients to resume an existing conversation.
-Run only one client process per device home. See [terminal controls](docs/tui.md)
-and [restart and recovery](docs/recovery.md) for details.
+### 4. Test messaging and offline delivery
+
+1. In `engineering`, type a message as Alice and press Enter. Reply as Bob.
+   Both clients should show both messages.
+2. Enter `/quit` as Bob. Send another message as Alice, then rerun Bob’s
+   `tui` command. The missed message should appear once.
+
+Use `/help` for [terminal controls](docs/tui.md). Run one client per device
+home. Keep `.dev/`, the keyring and NATS data for [restarts](docs/recovery.md).
+
+## Test an operator deployment
+
+On disposable Ubuntu 24.04 x86-64 hosts, choose the
+[Linux bundle](docs/operator/linux-artifacts.md) or [container](docs/operator/containers.md)
+from [engineering.3](https://github.com/epochgrid/epochgrid/releases/tag/v0.1.0-engineering.3).
+[Verify the release](docs/operator/releases.md#verify-as-a-consumer), then
+follow the [first-run guide](docs/operator/first-run.md) with fresh homes
+and [operator-managed NATS](docs/operator/byo-nats.md). Application hosts
+need no source checkout.
+
+## How encryption works
+
+Clients use OpenMLS to implement Messaging Layer Security (MLS). They encrypt
+messages before sending them to NATS. The broker
+sees routing metadata. Invited service participants can read group messages.
+[Verify device fingerprints](docs/device-verification.md) over an independent
+channel. SQLCipher protects local history and private state with keys held
+in Linux Secret Service.
+
+[Architecture](docs/architecture.md) · [Threat model](docs/threat-model.md) ·
+[MLS implementation profile and test evidence](docs/mls-profile.md)
 
 ## Documentation
 
-See the [documentation map](docs/README.md) for the operator reading order and
-[current roadmap](docs/milestones.md) for delivery status.
-
-| Topic | Guides |
-| --- | --- |
-| Design | [Architecture](docs/architecture.md), [protocol](docs/protocol.md), [security boundaries](docs/threat-model.md) |
-| Clients | [Terminal client](docs/tui.md), [multiple devices](docs/multi-device.md), [message relationships](docs/message-relations.md), [receipts](docs/receipts.md) |
-| Identity and recovery | [Device verification](docs/device-verification.md), [revocation](docs/device-revocation.md), [encrypted recovery](docs/encrypted-recovery.md), [local storage](docs/secret-storage.md) |
-| Integrations | [Attachments](docs/attachments.md), [service participants](docs/service-participants.md) |
-| Deployment | [NATS requirements](docs/operator/byo-nats.md), [authentication](docs/operator/auth-callout.md), [backend roles](docs/backend-role-contract.md), [TLS](docs/operator/tls.md) |
-| Operations | [Validation](docs/operator/validation.md), [diagnostics](docs/operator/diagnostics.md), [capacity](docs/operator/capacity.md), [audit](docs/operator/audit.md) |
-| Development | [Development guide](docs/development.md), [CI](docs/ci-strategy.md), [roadmap](docs/milestones.md), [known limitations](docs/technical-debt.md) |
+[Website](https://epochgrid.org) · [All guides](docs/README.md) ·
+[Roadmap](docs/milestones.md) · [Known limitations](docs/technical-debt.md)
 
 ## Contributing
 
-[Report a bug, request a feature or suggest a documentation fix](https://github.com/epochgrid/epochgrid/issues/new/choose).
-To help with existing work, browse the [community board](https://github.com/orgs/epochgrid/projects/1/views/2)
-and comment on a ticket before you start. Keep vulnerabilities and private data
-out of public reports. Follow the [security policy](SECURITY.md) for private disclosure.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for environment setup and contribution
-guidelines. Run the local verification suite with:
-
-```bash
-./scripts/dev/verify.sh
-```
-
-To run formatting, linting, build, unit, and NATS integration checks individually:
-
-```bash
-cargo fmt --check
-cargo clippy --workspace --all-targets --all-features -- -D warnings
-./scripts/dev/verify.sh build
-./scripts/dev/verify.sh unit
-./scripts/dev/verify.sh nats
-```
-
-Integration checks require the test infrastructure described in the
-[development guide](docs/development.md) and
-[role verification setup](docs/backend-role-contract.md#verification-environment).
-CI runs on pull requests; the badge above reflects PR workflow runs.
+[Open an issue](https://github.com/epochgrid/epochgrid/issues/new/choose) or
+pick a [community ticket](https://github.com/orgs/epochgrid/projects/1/views/2)
+and comment before starting. See [Contributing](CONTRIBUTING.md) for setup
+and [development checks](docs/development.md). Report vulnerabilities
+[privately](SECURITY.md).
 
 ## License
 
